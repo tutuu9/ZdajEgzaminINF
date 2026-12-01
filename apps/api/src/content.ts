@@ -99,7 +99,8 @@ export async function bootstrap(): Promise<Bootstrap> {
       lessonOrder(a) - lessonOrder(b) ||
       a.title.localeCompare(b.title, 'pl'),
   );
-  const reviewQuestionIds = questions.filter(isCkeQuestion).map((question) => question.id);
+  const ckeQuestions = questions.filter(isCkeQuestion);
+  const reviewQuestionIds = ckeQuestions.map((question) => question.id);
   const publicTasks = tasks.filter(isCkeTask).map(toPublicTask);
   const paperAvailable = (catalogId: string) =>
     publicTasks.some((task) => task.sourceCatalogId === catalogId) &&
@@ -138,6 +139,7 @@ export async function bootstrap(): Promise<Bootstrap> {
     exercises: [],
     questionCount: reviewQuestionIds.length,
     reviewQuestionIds,
+    theoryTopicIds: [...new Set(ckeQuestions.map((question) => question.topicId))],
     ...(sqlPracticeAvailable(sqlJoinPractice) ? { shortPractice: sqlJoinPractice } : {}),
     ...(sqlPracticeAvailable(sqlGroupByPractice) ? { groupByPractice: sqlGroupByPractice } : {}),
     ...(postPracticeAvailable ? { postPractice: riverPostPractice } : {}),

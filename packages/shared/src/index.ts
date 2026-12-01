@@ -435,6 +435,8 @@ export interface Bootstrap {
   questionCount: number;
   /** IDs of the current CKE questions. Answers and revisions are served through theory tickets. */
   reviewQuestionIds: string[];
+  /** Topics with current published CKE theory questions. */
+  theoryTopicIds?: string[];
   shortPractice?: SqlJoinPractice;
   groupByPractice?: SqlShortPractice;
   postPractice?: PostShortPractice;

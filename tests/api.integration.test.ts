@@ -872,6 +872,9 @@ describe('real Nest API and PostgreSQL boundaries', () => {
     expect(data.tasks).toHaveLength(15);
     expect(data.questionCount).toBe(seed.officialQuestions.length);
     expect(data.questionCount).toBe(64);
+    expect([...(data.theoryTopicIds ?? [])].sort()).toEqual(
+      [...new Set(seed.officialQuestions.map(({ topicId }) => topicId))].sort(),
+    );
     expect(data.exercises).toEqual([]);
     expect(data.tasks.map((task) => task.id).sort()).toEqual(
       seed.officialTasks.map((task) => task.id).sort(),

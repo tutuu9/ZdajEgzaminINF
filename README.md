@@ -8,10 +8,10 @@ New assignments use **15 original CKE practical papers and 64 published CKE theo
 
 ## What is included
 
-- **Powtórz błędy** in theory and **Moje prace** starts a training series of up to five current CKE questions from submitted attempts stored in the browser. A correct answer on a later submitted attempt takes that question out of the queue.
+- **Powtórz błędy** in **Na dziś**, theory and **Moje prace** draws up to five questions from the same CKE review queue in this browser. After you correct a mistake, the question returns two local calendar days later. A correct answer in any submitted series on or after that day completes the review. A new mistake starts the cycle again.
 - **Przećwicz ten etap** in a completed practical report opens the relevant course stage with a copy of your files when you mark a result as partial or missing.
 - The [handbook](docs/handbook.md) includes PHP chapters on XAMPP, POST forms, MariaDB, rendering query results and debugging.
-- **Plan nauki** saves your exam date and minutes per day in this browser. After a simulated exam, marking SQL or PHP as partial or missing can suggest one practice step from another CKE paper. The plan can resume that step from your saved project.
+- **Na dziś** lets you choose a theory topic on your first visit. Once you have submitted a theory series, it offers due questions, a saved practical lesson or a short exercise. The optional **Plan nauki** settings save an exam date and daily study time in this browser. Marking SQL or PHP as partial or missing after a simulated exam can suggest a step from another CKE paper.
 - **Mam 15 minut** offers `JOIN` with **Chat** and **Baza Smoków**, `GROUP BY` with **Poziomy rzek** and **Moje zadania**, and PHP `POST` with **Poziomy rzek**. The SQL exercises give feedback on query structure and save drafts locally. The PHP exercise opens a single course step with a starter form and links to the original paper.
 - **Baza i PHP** runs selected SQL or the whole draft against your own MariaDB dump. Open a PHP page, follow project links and submit text forms from its preview. Each run starts with a fresh database. In **Poziomy rzek**, **Nauka** can compare the output of query 3 with a reference on the imported data and show column or row differences. See [local setup](docs/local-development.md#php-and-sql-workbench) and the [limited public pilot](docs/checking.md#limited-public-runtime-pilot).
 - Three learning levels and **Nauka**, **Trening** and practical **Egzamin** modes.

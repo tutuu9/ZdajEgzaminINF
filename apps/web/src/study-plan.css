@@ -42,9 +42,21 @@
   min-width: 0;
 }
 .study-plan-fields input,
+.study-plan-topic select,
 .study-plan .button {
   min-height: 44px;
 }
+.study-plan-topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+.study-plan-topic .field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
 .study-plan p.study-plan-error {
   color: var(--danger);
   margin-bottom: 12px;

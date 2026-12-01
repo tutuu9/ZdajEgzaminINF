@@ -5,11 +5,15 @@ import {
   type AttemptSnapshot,
   type QuestionRevision,
 } from '@zdaj/shared';
-import { readProgressBackup } from '../apps/web/src/backup-merge';
+import { planBackupMerge, readProgressBackup } from '../apps/web/src/backup-merge';
 import { practiceStepForResult } from '../apps/web/src/practice-results';
-import { dailyStudyAction, daysUntilExam } from '../apps/web/src/study-plan';
+import {
+  dailyStudyAction,
+  daysUntilExam,
+  examPracticeSuggestion,
+} from '../apps/web/src/study-plan';
 import { studySequence } from '../apps/web/src/study-progress';
-import { theoryReviewQuestions } from '../apps/web/src/theory-review';
+import { theoryReview } from '../apps/web/src/theory-review';
 import {
   catalog,
   examStudyGuides,
@@ -18,6 +22,8 @@ import {
   questions,
   riverPostPractice,
   sqlGroupByPractice,
+  sqlJoinPractice,
+  topics,
 } from '../packages/content/src/index';
 
 const paper = toPublicTask(officialTasks.find(({ id }) => id === 'inf03-08-25-06-sg')!);
@@ -43,6 +49,7 @@ function theory(
     submittedAt,
     deadlineAt: null,
     ticket: { ...ticket, id },
+    questions: results.map(([question]) => toPublicQuestion(question)),
     hintCount: 0,
     theoryResult: {
       correct,
@@ -61,7 +68,9 @@ function theory(
         correct: answer === true,
         correctOptionId: question.correctOptionId,
         explanation: question.explanation,
-        optionExplanations: {},
+        optionExplanations: Object.fromEntries(
+          question.options.map(({ id, explanation }) => [id, explanation]),
+        ),
       })),
     },
   };
@@ -81,14 +90,81 @@ describe('repeat incorrect CKE answers', () => {
       [omitted!, null],
     ]);
     const available = [fixed!, omitted!, ...remaining, questions[0]!].map(({ id }) => id);
-    const queue = theoryReviewQuestions([original, newer], available);
+    const { hasHistory, questionIds: queue } = theoryReview([newer, original], available, today);
+    expect(hasHistory).toBe(true);
     expect(queue).toHaveLength(5);
     expect(queue).toContain(omitted!.id);
     expect(queue).not.toContain(fixed!.id);
     expect(queue).not.toContain(unavailable!.id);
     expect(queue).not.toContain(questions[0]!.id);
     expect(new Set(queue).size).toBe(queue.length);
-    expect(theoryReviewQuestions([newer], available)).toEqual([]);
+    expect(theoryReview([newer], available, today).questionIds).toEqual([]);
+    expect(theoryReview([original, newer], [questions[0]!.id], today)).toEqual({
+      hasHistory: false,
+      questionIds: [],
+    });
+  });
+
+  it('schedules a corrected mistake for the second local day and restarts it after another error', () => {
+    const question = officialQuestions[0]!;
+    const available = [question.id];
+    const attempts = [
+      theory('mistake', new Date('2027-03-26T14:00:00').toISOString(), [[question, false]]),
+      theory('correction', new Date('2027-03-27T23:50:00').toISOString(), [[question, true]]),
+      theory('early-correct', new Date('2027-03-28T15:00:00').toISOString(), [[question, true]]),
+    ];
+    expect(theoryReview(attempts, available, '2027-03-28').questionIds).toEqual([]);
+    expect(theoryReview(attempts, available, '2027-03-29').questionIds).toEqual(available);
+    expect(theoryReview(attempts, available, '2027-03-30').questionIds).toEqual(available);
+
+    attempts.push(
+      theory('ordinary-series', new Date('2027-03-30T12:00:00').toISOString(), [[question, true]]),
+    );
+    expect(theoryReview(attempts, available, '2027-03-30').questionIds).toEqual([]);
+    attempts.push(
+      theory('new-error', new Date('2027-03-30T14:00:00').toISOString(), [[question, false]]),
+    );
+    expect(theoryReview(attempts, available, '2027-03-30').questionIds).toEqual(available);
+    attempts.push(
+      theory('new-correction', new Date('2027-03-30T15:00:00').toISOString(), [[question, true]]),
+    );
+    expect(theoryReview(attempts, available, '2027-03-31').questionIds).toEqual([]);
+    expect(theoryReview(attempts, available, '2027-04-01').questionIds).toEqual(available);
+  });
+
+  it('reconstructs the schedule from a restored backup and ignores incomplete series', () => {
+    const question = officialQuestions[0]!;
+    const available = [question.id];
+    const wrong = theory('wrong', new Date('2027-01-11T12:00:00').toISOString(), [
+      [question, false],
+    ]);
+    const fixed = theory('fixed', new Date('2027-01-12T12:00:00').toISOString(), [
+      [question, true],
+    ]);
+    const draft: AttemptSnapshot = {
+      ...fixed,
+      id: 'draft',
+      submittedAt: undefined,
+      theoryResult: undefined,
+    };
+    const backup = readProgressBackup(
+      JSON.parse(
+        JSON.stringify({
+          format: 'zdaj-egzamin-inf',
+          version: 2,
+          exportedAt: time,
+          attempts: [fixed, wrong, draft],
+          level: 'beginner',
+          completedLessons: [],
+          learning: {},
+        }),
+      ),
+    );
+    const imported = planBackupMerge([], {}, backup).attempts;
+    expect(theoryReview(imported, available, '2027-01-13').questionIds).toEqual([]);
+    expect(theoryReview(imported, available, '2027-01-14').questionIds).toEqual(available);
+    expect(planBackupMerge(imported, {}, backup).attempts).toEqual([]);
+    expect(theoryReview([draft], available, today).hasHistory).toBe(false);
   });
 });
 
@@ -182,7 +258,7 @@ describe('the daily study plan', () => {
         groupByPractice: sqlGroupByPractice,
         postPractice: riverPostPractice,
       };
-      expect(dailyStudyAction(plan, today, [exam], data)).toMatchObject({
+      expect(examPracticeSuggestion(plan, today, [exam], data)).toMatchObject({
         kind: 'follow-up',
         href: '/praktyka/inf03-02-25-06-sg?tryb=nauka&widok=nauka&etap=queries&krok=group',
       });
@@ -210,7 +286,7 @@ describe('the daily study plan', () => {
           },
         },
       };
-      expect(dailyStudyAction(plan, today, [exam, fixed], data)).toMatchObject({
+      expect(examPracticeSuggestion(plan, today, [exam, fixed], data)).toMatchObject({
         kind: 'follow-up',
         href: '/praktyka/inf03-03-24-06-sg?tryb=nauka&widok=nauka&etap=php-form&krok=read-option',
       });
@@ -224,22 +300,33 @@ describe('the daily study plan', () => {
     expect(daysUntilExam('2027-02-29', '2027-02-28')).toBeNaN();
   });
 
-  it('chooses review, a course step or an SQL section based on time and progress', () => {
+  it('offers a topic without a date and keeps its repeat action alongside exam advice', () => {
     const question = officialQuestions[0]!;
-    const data = { tasks: [paper], reviewQuestionIds: [question.id] };
+    const data = {
+      tasks: [paper],
+      reviewQuestionIds: [question.id],
+      topics,
+      theoryTopicIds: [question.topicId],
+      catalog,
+    };
     const history = [theory('older', time, [[question, false]])];
+    expect(dailyStudyAction(null, today, [], data)).toEqual({
+      kind: 'topic',
+      topics: topics.filter(({ id }) => id === question.topicId),
+      count: 5,
+    });
     expect(
       dailyStudyAction({ examDate: '2027-02-01', minutesPerDay: 10 }, today, history, data),
     ).toEqual({ kind: 'review', questionIds: [question.id] });
-    expect(
-      dailyStudyAction({ examDate: '2027-02-01', minutesPerDay: 10 }, today, [], data),
-    ).toMatchObject({ kind: 'course', href: expect.stringContaining('tryb=nauka') });
-    expect(
-      dailyStudyAction({ examDate: '2027-01-15', minutesPerDay: 30 }, today, history, data),
-    ).toMatchObject({ kind: 'practice', href: expect.stringContaining('tryb=trening') });
-    expect(
-      dailyStudyAction({ examDate: '2027-01-11', minutesPerDay: 30 }, today, history, data),
-    ).toBeUndefined();
+    const near = { examDate: '2027-01-15', minutesPerDay: 30 };
+    expect(dailyStudyAction(near, today, history, data)?.kind).toBe('review');
+    expect(examPracticeSuggestion(near, today, history, data)).toMatchObject({
+      kind: 'practice',
+      href: expect.stringContaining('tryb=trening'),
+    });
+    const past = { examDate: '2027-01-11', minutesPerDay: 30 };
+    expect(dailyStudyAction(past, today, history, data)?.kind).toBe('review');
+    expect(examPracticeSuggestion(past, today, history, data)).toBeUndefined();
   });
 
   it('resumes the saved step and advances to another paper after a course is complete', () => {
@@ -263,10 +350,21 @@ describe('the daily study plan', () => {
       workspace: { view: 'preview', activeFile: '', previewEntry: '', editors: {} },
       study,
     };
-    const data = { tasks: [paper, next], reviewQuestionIds: [] };
-    const plan = { examDate: '2027-02-01', minutesPerDay: 20 };
-    expect(dailyStudyAction(plan, today, [attempt], data)).toEqual({
-      kind: 'course',
+    const question = officialQuestions[0]!;
+    const answered = theory('answered', time, [[question, true]]);
+    const data = {
+      tasks: [paper, next],
+      topics,
+      theoryTopicIds: [question.topicId],
+      reviewQuestionIds: [question.id],
+    };
+    expect(
+      dailyStudyAction(null, today, [answered, attempt], {
+        ...data,
+        shortPractice: sqlJoinPractice,
+      }),
+    ).toEqual({
+      kind: 'continue',
       title: positions[1]!.activity.title,
       href: `/praktyka/${paper.id}?proba=${attempt.id}&widok=nauka`,
     });
@@ -285,7 +383,17 @@ describe('the daily study plan', () => {
         ]),
       ),
     };
-    expect(dailyStudyAction(plan, today, [attempt], data)).toMatchObject({
+    expect(
+      dailyStudyAction(null, today, [answered, attempt], {
+        ...data,
+        shortPractice: sqlJoinPractice,
+      }),
+    ).toEqual({
+      kind: 'short-practice',
+      title: 'SQL JOIN w 15 minut',
+      href: '/nauka/15-minut/join',
+    });
+    expect(dailyStudyAction(null, today, [answered, attempt], data)).toMatchObject({
       kind: 'course',
       title: next.title,
     });
