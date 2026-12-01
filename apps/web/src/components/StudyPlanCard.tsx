@@ -1,16 +1,21 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Loader2 } from 'lucide-react';
+import type { Topic } from '@zdaj/shared';
+import { errorMessage } from '../api';
 import { useApp } from '../context';
+import { resumeHref } from '../resume';
+import { useLocalStudyDay } from '../study-day';
 import {
   dailyStudyAction,
   daysUntilExam,
-  localStudyDay,
+  examPracticeSuggestion,
   readStudyPlan,
   saveStudyPlan,
   validStudyMinutes,
   type StudyPlan,
 } from '../study-plan';
+import { createTheoryAttempt } from '../theory-review';
 import { ErrorNotice, plural } from './common';
 import { TheoryReviewButton } from './TheoryReviewButton';
 import '../study-plan.css';
@@ -20,22 +25,23 @@ export function StudyPlanCard() {
   const headingId = useId();
   const [plan, setPlan] = useState(readStudyPlan);
   const [editing, setEditing] = useState(false);
-  const [today, setToday] = useState(localStudyDay);
+  const today = useLocalStudyDay();
   const [error, setError] = useState('');
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
-  useEffect(() => {
-    const interval = window.setInterval(() => setToday(localStudyDay()), 60_000);
-    return () => window.clearInterval(interval);
-  }, []);
   useEffect(() => {
     if (!editing && wasEditing.current) editButton.current?.focus();
     wasEditing.current = editing;
   }, [editing]);
 
   const days = plan ? daysUntilExam(plan.examDate, today) : null;
-  const action =
-    plan && data && progressLoaded ? dailyStudyAction(plan, today, attempts, data) : undefined;
+  const action = data && progressLoaded ? dailyStudyAction(plan, today, attempts, data) : undefined;
+  const examSuggestion =
+    plan && data && progressLoaded
+      ? examPracticeSuggestion(plan, today, attempts, data)
+      : undefined;
+  const showExamSuggestion =
+    examSuggestion && (!action || !('href' in action) || action.href !== examSuggestion.href);
   const update = (value: StudyPlan | null) => {
     try {
       saveStudyPlan(value);
@@ -58,9 +64,9 @@ export function StudyPlanCard() {
           <h2 id={headingId}>Plan nauki</h2>
           <p>
             {days === null
-              ? 'Wybierz termin egzaminu i ile czasu chcesz poświęcić na naukę.'
+              ? 'Możesz dodać termin egzaminu i ustawić dzienny czas nauki.'
               : days < 0
-                ? 'Termin minął. Ustaw nową datę, aby wznowić plan.'
+                ? 'Termin minął. Możesz ustawić nową datę egzaminu.'
                 : days === 0
                   ? 'Egzamin jest dziś.'
                   : `${days} ${days === 1 ? 'dzień' : 'dni'} do egzaminu · ${plan!.minutesPerDay} min dziennie`}
@@ -80,33 +86,103 @@ export function StudyPlanCard() {
             <h3>Na dziś</h3>
             {action.kind === 'review' ? (
               <p>
-                Wróć do pytań CKE z ostatnimi błędami ·{' '}
+                Wróć do pytań CKE, które wymagają powtórki ·{' '}
                 {plural(action.questionIds.length, 'pytanie', 'pytania', 'pytań')}
               </p>
+            ) : action.kind === 'topic' ? (
+              <p>Wybierz temat krótkiej serii pytań CKE.</p>
             ) : (
               <p>
-                {action.kind === 'practice'
-                  ? 'Przećwicz zapytania SQL z arkusza '
-                  : action.kind === 'follow-up'
-                    ? 'Po próbnym egzaminie · '
-                    : 'Zrób jeden krok w nauce · '}
                 <strong>{action.title}</strong>
               </p>
             )}
           </div>
           {action.kind === 'review' ? (
             <TheoryReviewButton questionIds={action.questionIds} />
+          ) : action.kind === 'topic' ? (
+            <StudyPlanTopicForm topics={action.topics} count={action.count} />
           ) : (
             <Link className="button primary" to={action.href}>
-              {action.kind === 'practice' || action.kind === 'follow-up'
-                ? 'Otwórz trening'
-                : 'Przejdź do nauki'}
+              {action.kind === 'continue'
+                ? 'Kontynuuj praktykę'
+                : action.kind === 'short-practice'
+                  ? 'Otwórz krótkie ćwiczenie'
+                  : 'Przejdź do nauki'}
               <ArrowRight size={17} aria-hidden />
             </Link>
           )}
         </div>
       )}
+      {!editing && showExamSuggestion && (
+        <div className="study-plan-action">
+          <div>
+            <h3>
+              {examSuggestion.kind === 'follow-up' ? 'Po próbnym egzaminie' : 'Przed egzaminem'}
+            </h3>
+            <p>{examSuggestion.title}</p>
+          </div>
+          <Link className="button secondary" to={examSuggestion.href}>
+            Otwórz trening <ArrowRight size={17} aria-hidden />
+          </Link>
+        </div>
+      )}
     </section>
+  );
+}
+
+function StudyPlanTopicForm({ topics, count }: { topics: Topic[]; count: number }) {
+  const { level } = useApp();
+  const navigate = useNavigate();
+  const [topicId, setTopicId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const topic = topics.find(({ id }) => id === topicId);
+  const start = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!topic || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const attempt = await createTheoryAttempt(
+        { mode: 'trening', topicId: topic.id, count, level },
+        `Przykłady CKE: ${topic.title}`,
+      );
+      navigate(resumeHref(attempt));
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div>
+      <form className="study-plan-topic" onSubmit={(event) => void start(event)}>
+        <label className="field">
+          <span>Temat teorii</span>
+          <select
+            value={topic ? topicId : ''}
+            disabled={busy}
+            onChange={(event) => setTopicId(event.target.value)}
+          >
+            <option value="">Wybierz temat</option>
+            {topics.map(({ id, title }) => (
+              <option key={id} value={id}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="button primary" disabled={!topic || busy}>
+          Rozpocznij trening
+          {busy ? (
+            <Loader2 className="spin" size={17} aria-hidden />
+          ) : (
+            <ArrowRight size={17} aria-hidden />
+          )}
+        </button>
+      </form>
+      <ErrorNotice message={error} />
+    </div>
   );
 }
 

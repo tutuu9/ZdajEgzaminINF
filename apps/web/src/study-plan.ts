@@ -1,9 +1,15 @@
-import type { AttemptSnapshot, Bootstrap } from '@zdaj/shared';
+import {
+  THEORY_REVIEW_LIMIT,
+  type AttemptSnapshot,
+  type Bootstrap,
+  type Topic,
+} from '@zdaj/shared';
 import { loadReview } from './exam-report';
 import { practiceSkillForResult } from './practice-results';
 import { resumeHref, resumeStep, studyStageHref } from './resume';
+import { studyDayNumber } from './study-day';
 import { studySequence } from './study-progress';
-import { theoryReviewQuestions } from './theory-review';
+import { theoryReview } from './theory-review';
 
 export interface StudyPlan {
   examDate: string;
@@ -12,31 +18,27 @@ export interface StudyPlan {
 
 type DailyAction =
   | { kind: 'review'; questionIds: string[] }
-  | { kind: 'follow-up'; title: string; href: string }
-  | { kind: 'course' | 'practice'; title: string; href: string };
+  | { kind: 'topic'; topics: Topic[]; count: number }
+  | { kind: 'continue' | 'course' | 'short-practice'; title: string; href: string };
 
-type StudyPlanContent = Pick<Bootstrap, 'tasks' | 'reviewQuestionIds'> &
-  Partial<Pick<Bootstrap, 'catalog' | 'groupByPractice' | 'postPractice'>>;
+type ExamAction = { kind: 'follow-up' | 'practice'; title: string; href: string };
+
+type DailyStudyContent = Pick<
+  Bootstrap,
+  | 'tasks'
+  | 'reviewQuestionIds'
+  | 'topics'
+  | 'theoryTopicIds'
+  | 'shortPractice'
+  | 'groupByPractice'
+  | 'postPractice'
+>;
+type ExamStudyContent = Pick<Bootstrap, 'tasks' | 'catalog' | 'groupByPractice' | 'postPractice'>;
 
 const storageKey = 'zdaj:study-plan';
-const dayMs = 86_400_000;
-
-export function localStudyDay(date = new Date()): string {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
-}
-
-function dayNumber(date: string): number {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
-  const time = Date.parse(`${date}T00:00:00Z`);
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date
-    ? time / dayMs
-    : NaN;
-}
 
 export function daysUntilExam(examDate: string, today: string): number {
-  return dayNumber(examDate) - dayNumber(today);
+  return studyDayNumber(examDate) - studyDayNumber(today);
 }
 
 export function validStudyMinutes(minutes: number): boolean {
@@ -51,7 +53,7 @@ export function readStudyPlan(): StudyPlan | null {
       typeof plan === 'object' &&
       'examDate' in plan &&
       typeof plan.examDate === 'string' &&
-      Number.isFinite(dayNumber(plan.examDate)) &&
+      Number.isFinite(studyDayNumber(plan.examDate)) &&
       'minutesPerDay' in plan &&
       typeof plan.minutesPerDay === 'number' &&
       validStudyMinutes(plan.minutesPerDay)
@@ -74,10 +76,7 @@ function hasUnfinishedStep(study: NonNullable<AttemptSnapshot['study']>) {
   );
 }
 
-function examFollowUp(
-  attempts: AttemptSnapshot[],
-  data: StudyPlanContent,
-): DailyAction | undefined {
+function examFollowUp(attempts: AttemptSnapshot[], data: ExamStudyContent): ExamAction | undefined {
   const exam = attempts
     .filter(
       (attempt) => attempt.kind === 'practice' && attempt.mode === 'egzamin' && attempt.submittedAt,
@@ -86,7 +85,7 @@ function examFollowUp(
   if (!exam?.submittedAt) return;
   const examTime = Date.parse(exam.submittedAt);
   const source = data.tasks.find((task) => task.id === exam.taskId);
-  const paper = data.catalog?.find(({ id }) => id === source?.sourceCatalogId);
+  const paper = data.catalog.find(({ id }) => id === source?.sourceCatalogId);
   if (!paper?.handIn || !source) return;
 
   const { results } = loadReview(exam.id);
@@ -154,20 +153,21 @@ function examFollowUp(
   }
 }
 
-export function dailyStudyAction(
+export function examPracticeSuggestion(
   plan: StudyPlan,
   today: string,
   attempts: AttemptSnapshot[],
-  data: StudyPlanContent,
-): DailyAction | undefined {
+  data: ExamStudyContent,
+): ExamAction | undefined {
   const days = daysUntilExam(plan.examDate, today);
   if (days < 0) return undefined;
   const followUp = examFollowUp(attempts, data);
   if (followUp) return followUp;
-  const { tasks, reviewQuestionIds } = data;
-  const drafts = attempts.filter((attempt) => attempt.kind === 'practice' && !attempt.submittedAt);
   if (days > 0 && days <= 7 && plan.minutesPerDay >= 30) {
-    const sqlTasks = tasks.filter((task) => task.topicIds.includes('sql'));
+    const sqlTasks = data.tasks.filter((task) => task.topicIds.includes('sql'));
+    const drafts = attempts.filter(
+      (attempt) => attempt.kind === 'practice' && !attempt.submittedAt,
+    );
     const training = drafts.find(
       (attempt) =>
         attempt.mode === 'trening' && sqlTasks.some((task) => task.id === attempt.taskId),
@@ -181,20 +181,50 @@ export function dailyStudyAction(
         href: `/praktyka/${encodeURIComponent(task.id)}?tryb=trening`,
       };
   }
+}
 
-  const questionIds = theoryReviewQuestions(attempts, reviewQuestionIds).slice(
-    0,
-    Math.max(1, Math.floor(plan.minutesPerDay / 2)),
-  );
-  if (questionIds.length) return { kind: 'review', questionIds };
-  const course = drafts.find(
-    ({ mode, study }) => mode === 'nauka' && study && hasUnfinishedStep(study),
+export function dailyStudyAction(
+  plan: StudyPlan | null,
+  today: string,
+  attempts: AttemptSnapshot[],
+  data: DailyStudyContent,
+): DailyAction | undefined {
+  const { tasks, reviewQuestionIds } = data;
+  const { hasHistory, questionIds } = theoryReview(attempts, reviewQuestionIds, today);
+  const count = plan
+    ? Math.min(THEORY_REVIEW_LIMIT, Math.max(1, Math.floor(plan.minutesPerDay / 2)))
+    : THEORY_REVIEW_LIMIT;
+  if (questionIds.length) return { kind: 'review', questionIds: questionIds.slice(0, count) };
+
+  if (!hasHistory) {
+    const topics = data.topics.filter(({ id }) => data.theoryTopicIds?.includes(id));
+    if (topics.length) return { kind: 'topic', topics, count };
+  }
+
+  const course = attempts.find(
+    ({ kind, mode, taskId, study, submittedAt }) =>
+      kind === 'practice' &&
+      taskId &&
+      !submittedAt &&
+      (mode === 'trening' || (mode === 'nauka' && study && hasUnfinishedStep(study))),
   );
   if (course)
     return {
-      kind: 'course',
+      kind: 'continue',
       title: resumeStep(course) ?? course.title,
-      href: resumeHref(course, 'study'),
+      href: resumeHref(course, course.mode === 'nauka' ? 'study' : undefined),
+    };
+
+  const shortPractice = [
+    { available: data.shortPractice, path: 'join', title: 'SQL JOIN w 15 minut' },
+    { available: data.groupByPractice, path: 'group-by', title: 'SQL GROUP BY w 15 minut' },
+    { available: data.postPractice, path: 'post', title: 'PHP POST w 15 minut' },
+  ].find(({ available }) => available);
+  if (shortPractice)
+    return {
+      kind: 'short-practice',
+      title: shortPractice.title,
+      href: `/nauka/15-minut/${shortPractice.path}`,
     };
 
   const completedTasks = new Set(

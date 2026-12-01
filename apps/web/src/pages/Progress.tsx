@@ -17,7 +17,8 @@ import { useApp } from '../context';
 import { exportProgress, importProgress, removeAttempt } from '../storage';
 import { errorMessage } from '../api';
 import { resumeHref } from '../resume';
-import { theoryReviewQuestions } from '../theory-review';
+import { useLocalStudyDay } from '../study-day';
+import { theoryReview } from '../theory-review';
 import { TheoryReviewButton } from '../components/TheoryReviewButton';
 import {
   EmptyState,
@@ -31,6 +32,7 @@ import {
 
 export function Progress() {
   const { data, attempts, completed, progressLoaded, refreshProgress } = useApp();
+  const today = useLocalStudyDay();
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false);
@@ -60,7 +62,7 @@ export function Progress() {
         weak.set(topic, (weak.get(topic) ?? 0) + 1);
       }
   const weakTopics = [...weak].sort((a, b) => b[1] - a[1]);
-  const reviewQuestions = theoryReviewQuestions(attempts, data?.reviewQuestionIds);
+  const { questionIds: reviewQuestions } = theoryReview(attempts, data?.reviewQuestionIds, today);
   const backup = async () => {
     setError('');
     try {

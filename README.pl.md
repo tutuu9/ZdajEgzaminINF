@@ -8,10 +8,10 @@ Nowe próby korzystają z **15 oryginalnych arkuszy praktycznych CKE i 64 opubli
 
 ## Możliwości
 
-- **Powtórz błędy** w **Teorii** i **Moich pracach** uruchamia trening do pięciu aktualnych pytań CKE z oddanych prób w tej przeglądarce. Poprawna odpowiedź w późniejszej oddanej próbie usuwa pytanie z kolejki.
+- **Powtórz błędy** w **Na dziś**, **Teorii** i **Moich pracach** korzysta z jednej kolejki i podaje do pięciu pytań CKE z tej przeglądarki. Po poprawieniu błędu pytanie wraca po dwóch dniach kalendarzowych. Poprawna odpowiedź w dowolnej oddanej serii w dniu powtórki lub później kończy powtórkę. Kolejny błąd rozpoczyna cykl od nowa.
 - **Przećwicz ten etap** w raporcie zakończonej próby praktycznej otwiera właściwy etap kursu z kopią plików, gdy oznaczysz rezultat jako częściowy lub brakujący.
 - [Podręcznik](docs/handbook.md) omawia PHP w XAMPP, formularze POST, MariaDB, wyświetlanie wyników i diagnozowanie błędów.
-- **Plan nauki** zapisuje w tej przeglądarce termin egzaminu i liczbę minut nauki dziennie. Gdy po próbnym egzaminie zaznaczysz „Częściowo” lub „Brak” przy SQL albo PHP, plan może zaproponować jeden krok z innego arkusza CKE. Możesz wrócić do tego kroku z zapisanego projektu.
+- **Na dziś** pozwala wybrać temat teorii przy pierwszej wizycie. Po oddaniu serii proponuje pytania do powtórki, powrót do zapisanej praktyki lub krótkie ćwiczenie. W opcjonalnych ustawieniach **Planu nauki** zapiszesz termin egzaminu i dzienny czas nauki w tej przeglądarce. Oznaczenie wyniku SQL lub PHP jako „Częściowo” lub „Brak” po próbnym egzaminie może podpowiedzieć krok z innego arkusza CKE.
 - **Mam 15 minut** oferuje `JOIN` w arkuszach **Chat** i **Baza Smoków**, `GROUP BY` w **Poziomach rzek** i **Moich zadaniach** oraz PHP `POST` w **Poziomach rzek**. Ćwiczenia SQL sprawdzają budowę zapytania i zapisują szkic lokalnie. Ćwiczenie PHP otwiera jeden krok kursu z gotowym formularzem i odsyła do oryginalnego arkusza.
 - **Baza i PHP** wykonuje zaznaczenie lub cały szkic SQL na Twojej bazie MariaDB. Otwórz stronę PHP, używaj odnośników do plików projektu i wysyłaj formularze tekstowe w podglądzie. Każde uruchomienie zaczyna od czystej bazy. W trybie **Nauka** w kursie **Poziomy rzek** możesz porównać wynik zapytania 3 na zaimportowanych danych i zobaczyć różnice w kolumnach lub wierszach. Zobacz [uruchomienie lokalne](docs/local-development.md#php-and-sql-workbench) i [ograniczony pilotaż publiczny](docs/checking.md#limited-public-runtime-pilot).
 - Trzy poziomy przygotowania oraz **Nauka**, **Trening** i praktyczny **Egzamin**.

@@ -28,7 +28,8 @@ import { MAX_THEORY_SERIES_QUESTIONS } from '@zdaj/shared';
 import { useApp } from '../context';
 import { api, ApiError, errorMessage } from '../api';
 import { readAttempt, updateAttempt } from '../storage';
-import { createTheoryAttempt, theoryReviewQuestions, theoryReviewTitle } from '../theory-review';
+import { useLocalStudyDay } from '../study-day';
+import { createTheoryAttempt, theoryReview, theoryReviewTitle } from '../theory-review';
 import { TheoryExamView } from '../components/TheoryExamView';
 import {
   guideTimeLabel,
@@ -124,6 +125,7 @@ function FeedbackOptions({
 
 export function Theory() {
   const { data, level, attempts, refreshProgress } = useApp();
+  const today = useLocalStudyDay();
   const [params, setParams] = useSearchParams();
   const id = params.get('proba');
   const [attempt, setAttempt] = useState<AttemptSnapshot | null>(null),
@@ -373,7 +375,7 @@ export function Theory() {
   };
   if (loading) return <Loading label="Otwieranie zapisanej próby…" />;
   if (!attempt) {
-    const questionIds = theoryReviewQuestions(attempts, data?.reviewQuestionIds);
+    const { questionIds } = theoryReview(attempts, data?.reviewQuestionIds, today);
     return (
       <div className="theory-landing">
         <PageHeading title="Teoria w małych porcjach.">

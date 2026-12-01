@@ -50,12 +50,17 @@ test('the exam-system view starts on Start, marks open tasks and ends only when 
   await expect(status).toContainText('Nieudzielone odpowiedzi40');
   const finish = status.getByRole('button', { name: 'Zakończ egzamin' });
   await expect(finish).toBeDisabled();
+  const choose = async (option: 'A' | 'B' | 'C') => {
+    const radio = page.getByRole('radio', { name: `Odpowiedź ${option}`, exact: true });
+    await page.locator('.theory-exam-options label').filter({ has: radio }).click();
+    await expect(radio).toBeChecked();
+  };
 
   // Answers in any order, and an answer can be changed.
   await status.getByRole('button', { name: 'Zadanie 3, bez odpowiedzi' }).click();
   await expect(page.getByRole('heading', { name: 'Zadanie 3' })).toBeFocused();
-  await page.getByLabel('Odpowiedź A').check({ force: true });
-  await page.getByLabel('Odpowiedź C').check({ force: true });
+  await choose('A');
+  await choose('C');
   await expect(
     status.getByRole('button', { name: 'Zadanie 3, odpowiedź udzielona' }),
   ).toBeVisible();
@@ -73,7 +78,7 @@ test('the exam-system view starts on Start, marks open tasks and ends only when 
     const open = status.getByRole('button', { name: `Zadanie ${task}, bez odpowiedzi` });
     if (!(await open.count())) continue;
     await open.click();
-    await page.getByLabel('Odpowiedź B').check({ force: true });
+    await choose('B');
   }
   await expect(status).toContainText('Nieudzielone odpowiedzi0');
   await expect(finish).toBeEnabled();
