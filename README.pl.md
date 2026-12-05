@@ -4,7 +4,7 @@ Polski · [English](README.md)
 
 Polskojęzyczna pracownia do przygotowania do kwalifikacji **INF.03**, z planem rozszerzenia o INF.04. Czytaj oryginalne arkusze, rozwiązuj zadania lokalnie i ćwicz na opublikowanych przykładach pytań CKE.
 
-Nowe próby korzystają z **15 oryginalnych arkuszy praktycznych CKE i 64 opublikowanych pytań CKE**, wspartych 12 lekcjami objaśniającymi. PDF-y z archiwów zewnętrznych są wyraźnie oznaczone jako kopie. Wcześniejsze autorskie zadania i pytania pozostają dla zgodności starych prób i testów mechanizmu sprawdzania.
+Nowe próby korzystają z **15 oryginalnych arkuszy praktycznych CKE i 65 opublikowanych pytań CKE**, wspartych 12 lekcjami objaśniającymi. PDF-y z archiwów zewnętrznych są wyraźnie oznaczone jako kopie. Wcześniejsze autorskie zadania i pytania pozostają dla zgodności starych prób i testów mechanizmu sprawdzania.
 
 [Najnowsze informacje o wydaniu](docs/releases/v2.3.0.md).
 
@@ -32,7 +32,8 @@ Nowe próby korzystają z **15 oryginalnych arkuszy praktycznych CKE i 64 opubli
 - Wygodniejsza **Nauka** na laptopach oraz monitorach Full HD i QHD. **Krok** skupia instrukcję i sprawdzanie, **Pomoc** zawiera przykłady i Emmet, a **Eksperyment** otwiera **Zmień i zrozum**, gdy jest dostępne. Pliki są w poziomym pasku; na laptopie **Kod / Podgląd** współdzielą prawy panel, na szerszym ekranie widać oba. Przełączanie narzędzi zachowuje pliki i historię cofania edytora.
 - Motyw jasny, ciemny i systemowy z zapamiętaniem wyboru w przeglądarce. Przełącznik jest w nawigacji i w projekcie; oryginalne PDF i podglądy stron zachowują własne kolory.
 - [51 sprawdzonych odpowiedzi FAQ](docs/faq.md) w ośmiu grupach, z wyszukiwaniem, bezpośrednimi linkami, źródłami i datami sprawdzenia zasad egzaminu. Kategoria XAMPP i MariaDB zawiera zrzuty z Windows, rozwiązania problemów z Apache, PHP i bazą oraz próbę domową z plikiem SQL do pobrania. Administrator publikuje kolejne wersje przez formularz.
-- W teorii ćwiczysz 25 przykładów z informatora z 2022 r. i 39 zadań z arkusza przykładowego CKE z 2024 r. Możesz wybrać temat, krótką serię albo wszystkie 64 pytania. Odpowiedzi do arkusza z 2024 r. sprawdziła redakcja serwisu. [Źródła teorii](docs/sources.md#published-theory-examples)
+- Osiem samodzielnych kursów obejmuje HTML i CSS, JavaScript, PHP z SQL, relacyjne bazy danych, grafikę rastrową, układy CSS, kalkulatory i galerie w JavaScript. W każdym są krótkie ćwiczenia i praca końcowa oparta na części sprawdzonego arkusza CKE.
+- W teorii ćwiczysz 26 różnych przykładów z dwóch informatorów z 2022 r. i 39 zadań z arkusza przykładowego CKE z 2024 r. Możesz wybrać temat, krótką serię albo wszystkie 65 pytań. Redakcja serwisu sprawdziła odpowiedzi do arkusza z 2024 r. i opisała rozbieżności w drukowanych kluczach. [Źródła teorii](docs/sources.md#published-theory-examples)
 - **Test jak na egzaminie** losuje 40 opublikowanych zadań CKE na 60 minut treningu w układzie opisanym w informatorze. Zadania możesz rozwiązywać w dowolnej kolejności, sprawdzać liczbę brakujących odpowiedzi i oddać po zaznaczeniu wszystkich.
 - **Co nowego** pokazuje opublikowane wydania po polsku. Publiczny serwer udostępnia też `robots.txt` i `sitemap.xml`.
 - Postęp i szkice przechowywane w przeglądarce oraz eksport kopii zapasowej. Bez kont uczniów i automatycznej synchronizacji urządzeń.
