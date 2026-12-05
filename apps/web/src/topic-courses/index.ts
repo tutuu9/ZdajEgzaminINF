@@ -4,6 +4,7 @@ import { studySequence } from '../study-progress';
 import { htmlCssCourse } from './html-css';
 import { javascriptCourse } from './javascript';
 import { phpSqlCourse } from './php-sql';
+import { rasterGraphicsCourse } from './raster-graphics';
 import { relationalSqlCourse } from './relational-sql';
 import type { CourseModule, TopicCourse } from './types';
 
@@ -12,6 +13,7 @@ export const topicCourses: TopicCourse[] = [
   javascriptCourse,
   phpSqlCourse,
   relationalSqlCourse,
+  rasterGraphicsCourse,
 ];
 export const courseHref = (course: TopicCourse) => `/nauka/kursy/${course.id}`;
 export const modulesOf = (course: TopicCourse) => [...course.lessons, course.project];
