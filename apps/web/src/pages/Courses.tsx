@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState, Loading, PageHeading } from '../components/common';
 import { useApp } from '../context';
 import { resumeHref } from '../resume';
+import { LEARNING_FAQ } from '../faq-help';
 
 export function Courses() {
   const { attempts, data, loading } = useApp();
@@ -24,7 +25,12 @@ export function Courses() {
       </PageHeading>
       <section className="learning-projects surface-panel" aria-labelledby="paper-courses">
         <div className="section-heading">
-          <h2 id="paper-courses">Kursy z arkuszami CKE</h2>
+          <div>
+            <h2 id="paper-courses">Kursy z arkuszami CKE</h2>
+            <Link className="text-link" to={LEARNING_FAQ}>
+              Jak uczyć się z arkusza?
+            </Link>
+          </div>
           <Link className="text-link" to="/arkusze">
             Wyszukaj arkusz <ChevronRight size={16} aria-hidden="true" />
           </Link>

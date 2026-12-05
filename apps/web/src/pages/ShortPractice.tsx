@@ -1,3 +1,4 @@
+import { XAMPP_START } from '../xampp-help';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CatalogEntry, ShortPracticeSource, SqlShortPractice } from '@zdaj/shared';
@@ -337,7 +338,13 @@ export function PostPractice() {
           Otrzymasz gotowy formularz z trzema opcjami. Odczytaj wybór w PHP i sprawdź, czy zmienia
           się po wysłaniu formularza. Do tego kroku wystarczy sam plik PHP.
         </p>
-        <p>Otwórz stronę w „Baza i PHP” albo uruchom ją lokalnie w XAMPP.</p>
+        <p>
+          Otwórz stronę w „Baza i PHP” albo{' '}
+          <Link className="text-link" to={XAMPP_START}>
+            uruchom ją lokalnie w XAMPP
+          </Link>
+          .
+        </p>
         <Link
           className="button primary"
           to={studyStageHref(course.id, practice.stepId, practice.activityId)}

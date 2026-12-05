@@ -94,6 +94,26 @@ test('XAMPP help opens on a phone and provides the local PHP and SQL rehearsal',
   );
 });
 
+test('learning, backup and PHP help open the matching FAQ answer', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+
+  await page.goto('/nauka/kursy');
+  await page.getByRole('link', { name: 'Jak uczyć się z arkusza?' }).click();
+  await expect(page.locator('#inf03-platform-learning summary')).toBeFocused();
+  await expect(page.getByRole('combobox', { name: 'Temat' })).toHaveValue('service');
+
+  await page.goto('/moje-prace');
+  await page.getByRole('link', { name: 'Jak zachować kopię?' }).click();
+  await expect(page.locator('#inf03-platform-backup summary')).toBeFocused();
+
+  await page.goto('/nauka/15-minut/post');
+  await page.getByRole('link', { name: 'uruchom ją lokalnie w XAMPP' }).click();
+  await expect(page.locator('#xampp-start summary')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});
+
 test('FAQ handles missing content and a failed request with an actionable retry', async ({
   page,
 }) => {

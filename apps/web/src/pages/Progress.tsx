@@ -17,6 +17,7 @@ import { useApp } from '../context';
 import { exportProgress, importProgress, removeAttempt } from '../storage';
 import { errorMessage } from '../api';
 import { resumeHref } from '../resume';
+import { BACKUP_FAQ } from '../faq-help';
 import { useLocalStudyDay } from '../study-day';
 import { theoryReview } from '../theory-review';
 import { TheoryReviewButton } from '../components/TheoryReviewButton';
@@ -259,7 +260,10 @@ export function Progress() {
             <h2>Zachowaj kopię.</h2>
             <p>
               Usunięcie danych przeglądarki usuwa również postęp. Eksport pozwala przenieść go na
-              inne urządzenie.
+              inne urządzenie.{' '}
+              <Link className="text-link" to={BACKUP_FAQ}>
+                Jak zachować kopię?
+              </Link>
             </p>
             <button className="button primary full" disabled={busy} onClick={() => void backup()}>
               <Download size={17} />
