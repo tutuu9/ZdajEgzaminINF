@@ -36,10 +36,16 @@ test('the preview shows project images whatever their letter case and however th
 <img id="slash" src=".\\SMOK1.JPG" alt="smok">
 <img id="embedded" src="data:image/png;base64,${pixel.toString('base64')}" alt="wbudowany">
 <img id="scripted" alt="ustawiony skryptem">
+<img id="copied" alt="skopiowany">
+<img id="enlarged" alt="powiększony">
+<img id="elsewhere" alt="spoza projektu">
 <div id="css"></div><div id="made"></div><div id="styled" style="width:10px;height:10px"></div>
 <img id="lost" src="Jolka.jpg" alt="brak">
 <script>
 document.querySelector('#scripted').src = 'Smok1.jpg';
+document.querySelector('#copied').src = document.querySelector('#static').src;
+document.querySelector('#enlarged').src = document.querySelector('#copied').src;
+document.querySelector('#elsewhere').src = 'https://example.invalid/smok1.jpg';
 document.querySelector('#made').innerHTML = '<img id="inner" src="smok1.JPG" alt="wstawiony">';
 document.querySelector('#styled').style.backgroundImage = "url('smok1.jpg')";
 </script></body></html>`,
@@ -60,7 +66,7 @@ document.querySelector('#styled').style.backgroundImage = "url('smok1.jpg')";
   await expect(page.locator('.notice .missing-assets li')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Uruchom JS', exact: true }).click();
-  for (const id of ['#static', '#scripted', '#inner'])
+  for (const id of ['#static', '#scripted', '#inner', '#copied', '#enlarged'])
     await expect.poll(() => loaded(id)).toBe(true);
   await expect
     .poll(() =>
@@ -69,6 +75,7 @@ document.querySelector('#styled').style.backgroundImage = "url('smok1.jpg')";
     .toContain('data:image/jpeg');
   // The frame still has no network: an address outside the project stays blocked.
   expect(await loaded('#lost')).toBe(false);
+  expect(await loaded('#elsewhere')).toBe(false);
   await expect(page.locator('iframe[title="Podgląd projektu"]')).toHaveAttribute(
     'sandbox',
     'allow-scripts allow-forms',
