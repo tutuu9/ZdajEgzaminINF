@@ -576,6 +576,7 @@ export function Workspace() {
       storeRef.current = controller;
       setStore(controller);
       setAttempt(next);
+      setPreviewEntryState(next.workspace.previewEntry);
       setParams({
         proba: next.id,
         ...(startMode === 'nauka' ? { widok: 'nauka' } : {}),

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { mockPaperStudy } from './mock-paper-study';
 
 test('HTML and CSS opens a sourced lesson, tests learner edits and resumes the same work', async ({
   page,
 }) => {
+  await mockPaperStudy(page, 'inf03-01-24-01-sg');
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/nauka/kursy');
   await page.getByRole('link', { name: /^HTML i CSS/ }).click();
