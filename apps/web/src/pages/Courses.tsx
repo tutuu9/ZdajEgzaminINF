@@ -26,7 +26,10 @@ export function Courses() {
       <section className="topic-course-catalogue surface-panel" aria-labelledby="topic-courses">
         <div>
           <h2 id="topic-courses">Kursy tematyczne</h2>
-          <p>Możesz od razu wybrać dowolny kurs.</p>
+          <p>
+            Możesz wybrać dowolny kurs. Od podstaw zacznij od HTML i CSS, potem przejdź do
+            JavaScript i PHP z SQL.
+          </p>
         </div>
         <div className="learning-project-list">
           {topicCourses.map((course) => (

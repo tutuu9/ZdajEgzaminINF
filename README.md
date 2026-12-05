@@ -6,9 +6,11 @@ A Polish learning workshop for the vocational qualification **INF.03**, with a p
 
 New assignments use **15 original CKE practical papers and 64 published CKE theory questions**, supported by 12 explanatory lessons. Practical PDFs from third-party archives are explicitly labelled as such. Earlier authored assignments and questions are retained for older attempts and checker fixtures.
 
-[Latest release notes](docs/releases/v2.2.0.md).
+[Latest release notes](docs/releases/v2.3.0.md).
 
 ## What is included
+
+- [Kursy](https://zdajegzamin.sbs/nauka/kursy) offers independent HTML/CSS, JavaScript and PHP/SQL courses in Polish. Each lesson pairs handbook reading with practice from a reviewed CKE paper. A topic project completes each course. Progress uses browser-local attempts and travels in the existing backup. PHP and SQL exercises explain how to run them in local XAMPP.
 
 - **Powtórz błędy** in **Na dziś**, theory and **Moje prace** draws up to five questions from the same CKE review queue in this browser. After you correct a mistake, the question returns two local calendar days later. A correct answer in any submitted series on or after that day completes the review. A new mistake starts the cycle again.
 - **Przećwicz ten etap** in a completed practical report opens the relevant course stage with a copy of your files when you mark a result as partial or missing.
