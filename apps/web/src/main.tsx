@@ -13,6 +13,9 @@ import { Home } from './pages/Home';
 import { EmptyState } from './components/common';
 import { ThemeProvider } from './theme';
 
+const Courses = lazy(() =>
+  import('./pages/Courses').then((module) => ({ default: module.Courses })),
+);
 const Learn = lazy(() => import('./pages/Learn').then((module) => ({ default: module.Learn })));
 const PracticeList = lazy(() =>
   import('./pages/PracticeList').then((module) => ({ default: module.PracticeList })),
@@ -73,6 +76,7 @@ createRoot(document.getElementById('root')!).render(
             <Route element={<Shell />}>
               <Route index element={<RouteAlias to="/nauka" />} />
               <Route path="nauka" element={<LearningEntry />} />
+              <Route path="nauka/kursy" element={<Courses />} />
               <Route path="nauka/podstawy" element={<Learn />} />
               <Route path="nauka/podrecznik" element={<Handbook />} />
               <Route path="nauka/podrecznik/:book" element={<Handbook />} />

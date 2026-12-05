@@ -11,6 +11,7 @@ export const PUBLIC_PAGES = [
   '/faq',
   '/jak-wyglada-egzamin',
   '/co-nowego',
+  '/nauka/kursy',
   '/nauka/podstawy',
   '/nauka/podrecznik',
   '/nauka/podrecznik/html',

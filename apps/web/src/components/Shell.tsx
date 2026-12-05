@@ -23,6 +23,7 @@ const navigation = [
 ];
 const staticTitles: Record<string, string> = {
   '/nauka': 'Nauka',
+  '/nauka/kursy': 'Kursy',
   '/nauka/podstawy': 'Lekcje',
   '/nauka/podrecznik': 'Podręcznik',
   '/arkusze': 'Arkusze',

@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Clock3,
   Code2,
-  FileCode2,
   GraduationCap,
   Play,
   Settings2,
@@ -75,6 +74,14 @@ export function Home() {
           </Link>
         </section>
       )}
+      <Link className="learning-callout glass-panel" to="/nauka/kursy">
+        <BookOpen size={24} aria-hidden="true" />
+        <span>
+          <strong>Kursy</strong>
+          Wybierz, czego chcesz się nauczyć, i pracuj krok po kroku.
+        </span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
       <StudyPlanCard />
       {(data.shortPractice || data.groupByPractice || data.postPractice) && (
         <Link className="learning-callout glass-panel" to="/nauka/15-minut">
@@ -86,44 +93,6 @@ export function Home() {
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
-      <section className="learning-projects surface-panel">
-        <div className="section-heading">
-          <div>
-            <h2>{recent ? 'Nauka z arkuszami CKE' : 'Od którego arkusza zaczniemy?'}</h2>
-            <p>Oryginalny arkusz, małe kroki i Twój własny projekt.</p>
-          </div>
-          <Link className="text-link" to="/arkusze">
-            Wszystkie arkusze
-            <ChevronRight size={16} />
-          </Link>
-        </div>
-        <div className="learning-project-list">
-          {data.tasks.map((task, index) => (
-            <Link
-              className="learning-project-row"
-              key={task.id}
-              to={`/praktyka/${task.id}?tryb=nauka&widok=nauka`}
-            >
-              <span className={`exam-app-icon exam-color-${index % 3}`}>
-                <FileCode2 size={27} strokeWidth={1.6} />
-              </span>
-              <div>
-                <h3>{task.title}</h3>
-                <p>{task.technologies.join(' / ')}</p>
-                <span>
-                  {index === 0
-                    ? 'Zacznij tutaj, jeśli uczysz się od podstaw.'
-                    : 'Przejdź od wymagań do działającego rozwiązania.'}
-                </span>
-              </div>
-              <span className="learning-row-action">
-                Ucz się
-                <ChevronRight size={18} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
       <Link className="learning-callout glass-panel" to="/nauka/podrecznik">
         <BookMarked size={24} />
         <span>
