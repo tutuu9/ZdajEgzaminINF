@@ -1,4 +1,5 @@
 import type { QuestionRevision } from '@zdaj/shared';
+import { informaticsInformatorQuestion } from './written-informatics-2022.js';
 import { writtenQuestions2024 } from './written-questions-2024.js';
 
 const sourceUrl = 'https://bip.cke.gov.pl/attachments/download/8580';
@@ -474,4 +475,8 @@ const informatorQuestions: QuestionRevision[] = examples.map((example) => ({
   },
 }));
 
-export const officialQuestions = [...informatorQuestions, ...writtenQuestions2024];
+export const officialQuestions = [
+  ...informatorQuestions,
+  ...writtenQuestions2024,
+  informaticsInformatorQuestion,
+];

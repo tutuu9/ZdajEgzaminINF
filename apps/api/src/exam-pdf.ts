@@ -5,7 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { writtenExam2024Source } from '@zdaj/content';
+import { informaticsInformatorSource, writtenExam2024Source } from '@zdaj/content';
 
 interface ReviewedExamSource {
   url: string;
@@ -30,6 +30,13 @@ export const REVIEWED_EXAM_PDFS: Readonly<Record<string, ReviewedExamSource>> = 
     provenance: 'official-source',
     theory: true,
     sha256: writtenExam2024Source.sha256,
+  },
+  [informaticsInformatorSource.id]: {
+    url: informaticsInformatorSource.url,
+    sourceLabel: informaticsInformatorSource.sourceLabel,
+    provenance: 'official-source',
+    theory: true,
+    sha256: informaticsInformatorSource.sha256,
   },
   'cke-wedkowanie': {
     url: 'https://cke.gov.pl/images/_EGZAMIN_ZAWODOWY/Formula_2019/Przykladowe_zadania/inf_03.pdf',
