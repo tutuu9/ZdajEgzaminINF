@@ -11,7 +11,8 @@ import { api, errorMessage } from '../api';
 import { ErrorNotice, Loading, PageHeading } from '../components/common';
 import { FaqAnswer } from '../components/FaqAnswer';
 import { filterFaqEntries } from '../faq-search';
-import { XAMPP_FAQ } from '../xampp-help';
+import { BACKUP_FAQ, LEARNING_FAQ } from '../faq-help';
+import { XAMPP_FAQ, XAMPP_START } from '../xampp-help';
 import '../faq.css';
 
 function FaqItem({ entry, active }: { entry: FaqRevision; active: boolean }) {
@@ -98,11 +99,13 @@ export function Faq() {
       <PageHeading title="Pytania i odpowiedzi">
         Od pierwszego zapisu po oddanie pracy. Znajdź odpowiedź i sprawdź jej źródło.
       </PageHeading>
-      <p className="faq-exam-day">
-        Wolisz całość po kolei? <Link to="/jak-wyglada-egzamin">Zobacz, jak wygląda egzamin</Link>.
-        {' · '}
+      <nav className="faq-quick-links" aria-label="Szybkie odpowiedzi">
+        <Link to={LEARNING_FAQ}>Praca z arkuszem</Link>
+        <Link to={BACKUP_FAQ}>Kopia postępu</Link>
+        <Link to={XAMPP_START}>Uruchomienie XAMPP</Link>
         <Link to={XAMPP_FAQ}>XAMPP i MariaDB</Link>
-      </p>
+        <Link to="/jak-wyglada-egzamin">Przebieg egzaminu</Link>
+      </nav>
       <div className="faq-filters" role="search" aria-label="Wyszukiwanie odpowiedzi">
         <label className="field faq-search-field">
           <span>Szukaj w pytaniach i odpowiedziach</span>

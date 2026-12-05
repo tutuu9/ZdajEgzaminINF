@@ -5,8 +5,23 @@
 .faq-page .page-heading {
   margin-bottom: 32px;
 }
-.faq-exam-day a {
+.faq-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.faq-quick-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
   color: var(--blue);
+}
+.faq-quick-links a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
