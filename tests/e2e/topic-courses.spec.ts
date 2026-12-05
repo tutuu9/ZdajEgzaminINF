@@ -193,3 +193,54 @@ test('PHP with SQL opens independently and points to local XAMPP when server run
   );
   await expect(page.getByRole('link', { name: 'PHP z SQL', exact: true })).toBeVisible();
 });
+
+const newProjects = [
+  ['relacyjne-bazy', 'inf03-03-24-06-sg', 2, 'queries/query-one'],
+  ['grafika-rastrowa', 'inf03-03-26-06-sg', 4, 'graphics/select'],
+  ['uklady-css', 'inf03-12-26-06-sg', 4, 'layout/body'],
+  ['kalkulatory-js', 'inf03-02-25-01-sg', 5, 'script/connect'],
+  ['galerie-js', 'inf03-03-26-06-sg', 5, 'script/connect'],
+] as const;
+
+for (const [slug, task, paperPage, firstActivity] of newProjects) {
+  test(`${slug} starts its own CKE project without completing any lesson first`, async ({
+    page,
+  }) => {
+    await mockPaperStudy(page, task);
+    await page.goto('/nauka/kursy');
+    await page.locator(`a[href="/nauka/kursy/${slug}"]`).click();
+    const project = page.getByRole('region', { name: 'Praca końcowa' });
+    await expect(project.getByRole('link', { name: /PDF CKE/ })).toHaveAttribute(
+      'href',
+      new RegExp(`#page=${paperPage}$`),
+    );
+    await project.getByRole('link', { name: 'Otwórz ćwiczenie' }).click();
+    await page.getByRole('button', { name: 'Rozpocznij krok', exact: true }).click();
+    await expect(page.locator('.course-step-select select')).toHaveValue(firstActivity);
+    await expect(page.locator(`a[href="/nauka/kursy/${slug}"]`)).toBeVisible();
+  });
+}
+
+test('CSS visibility checks the learner rule against the supplied right panel', async ({
+  page,
+}) => {
+  await mockPaperStudy(page, 'inf03-07-26-06-sg');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/nauka/kursy/uklady-css');
+  await page
+    .locator('.topic-lesson')
+    .filter({ has: page.getByRole('heading', { name: 'Ukryj blok, zachowując jego miejsce' }) })
+    .getByRole('link', { name: 'Otwórz ćwiczenie' })
+    .click();
+  await page.getByRole('button', { name: 'Rozpocznij krok', exact: true }).click();
+  const editor = page.locator('.editor-pane .cm-content[contenteditable="true"]');
+  const saved = page.locator('.workspace-meta .save-state');
+  await editor.fill('#prawa { display: none; }');
+  await expect(saved).toHaveText('Zapisano lokalnie');
+  await page.getByRole('button', { name: 'Sprawdź ten krok' }).click();
+  await expect(page.locator('.course-check.failed')).toHaveCount(1);
+  await editor.fill('#prawa { visibility: hidden; }');
+  await expect(saved).toHaveText('Zapisano lokalnie');
+  await page.getByRole('button', { name: 'Sprawdź ponownie' }).click();
+  await expect(page.locator('.course-check.passed')).toHaveCount(1);
+});

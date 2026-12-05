@@ -491,9 +491,10 @@ export function Theory() {
         <details className="theory-source-note">
           <summary>Skąd pochodzą pytania?</summary>
           <p>
-            W puli jest {data?.questionCount ?? 0} opublikowanych zadań CKE z informatora z 2022 r.
-            i arkusza przykładowego z 2024 r. Klucz do informatora opublikowała CKE. Klucz do
-            arkusza z 2024 r. i objaśnienia przygotowała redakcja serwisu.
+            W puli jest {data?.questionCount ?? 0} opublikowanych zadań CKE z informatorów z 2022 r.
+            dla technika programisty i technika informatyka oraz z arkusza przykładowego z 2024 r.
+            Redakcja serwisu przygotowała klucz do arkusza z 2024 r. W objaśnieniach podaje też
+            rozbieżności z drukowanymi kluczami informatorów.
           </p>
           <p>
             Prawdziwa część pisemna to 40 pytań w 60 minut, z progiem 50%. Wyniki na tej stronie

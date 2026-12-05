@@ -871,7 +871,7 @@ describe('real Nest API and PostgreSQL boundaries', () => {
     expect(status).toBe(200);
     expect(data.tasks).toHaveLength(15);
     expect(data.questionCount).toBe(seed.officialQuestions.length);
-    expect(data.questionCount).toBe(64);
+    expect(data.questionCount).toBe(65);
     expect([...(data.theoryTopicIds ?? [])].sort()).toEqual(
       [...new Set(seed.officialQuestions.map(({ topicId }) => topicId))].sort(),
     );
@@ -1171,7 +1171,7 @@ describe('real Nest API and PostgreSQL boundaries', () => {
     expect((await learner.request<ExamStudyResponse>(path, 'POST', body)).data.hintCount).toBe(0);
   });
 
-  it('starts, renews and grades a complete practice series from both published CKE sources', async () => {
+  it('starts, renews and grades a complete practice series from the three published CKE sources', async () => {
     const exam = await learner.request('/theory/start', 'POST', { mode: 'egzamin', count: 40 });
     expect(exam.status).toBe(503);
     const started = await learner.request<TheoryTicket>('/theory/start', 'POST', {
@@ -1193,7 +1193,7 @@ describe('real Nest API and PostgreSQL boundaries', () => {
       expect(question.options.every((option) => !('explanation' in option))).toBe(true);
     }
     expect(new Set(started.data.questions.map((question) => question.source?.catalogId))).toEqual(
-      new Set(['cke-inf03-informator-2022', 'cke-inf03-written-2024']),
+      new Set(['cke-inf03-informator-2022', 'cke-inf03-written-2024', 'cke-inf03-informatyk-2022']),
     );
     const renewed = await learner.request<TheoryTicket>('/theory/renew', 'POST', {
       mode: 'trening',

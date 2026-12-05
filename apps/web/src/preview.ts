@@ -159,15 +159,16 @@ export function rewriteCssUrls(text: string, replace: (url: string) => string) {
  * placed before any learner script, swaps such addresses for the project's own files.
  *
  * The address the learner wrote is kept in data-preview-src / data-preview-poster, and
- * getAttribute and the src property answer with it, so a script that reads or compares an
- * image address (a gallery, a toggle) behaves as it does on a real server.
+ * getAttribute returns the written address and src resolves it against a synthetic local
+ * origin. An assignment of that resolved address can still find the same project image.
  */
 function runtimeAssetScript(images: Record<string, string>, entry: string) {
   const data = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
   return `(function(){var assets=${data(images)},base=${data(entry.split('/').slice(0, -1))};
 var getAttr=Element.prototype.getAttribute,setAttr=Element.prototype.setAttribute,removeAttr=Element.prototype.removeAttribute;
-var root='http://localhost/';for(var b=0;b<base.length;b++)root+=encodeURIComponent(base[b])+'/';
-function find(value){if(!value||/^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(value))return null;
+var localOrigin='http://localhost',root=localOrigin+'/';for(var b=0;b<base.length;b++)root+=encodeURIComponent(base[b])+'/';
+function find(value){if(value&&value.indexOf(localOrigin+'/')===0)value=value.slice(localOrigin.length);
+if(!value||/^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(value))return null;
 var target=value.replace(/\\\\/g,'/').split(/[?#]/)[0];try{target=decodeURIComponent(target);}catch(e){}
 var parts=target.charAt(0)==='/'?[]:base.slice(),list=target.split('/');
 for(var i=0;i<list.length;i++){var part=list[i];if(part==='..'){if(!parts.length)return null;parts.pop();}else if(part&&part!=='.')parts.push(part);}

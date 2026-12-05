@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 import type { TheoryTicket } from '@zdaj/shared';
 
-test('learners open all 64 questions and check an illustrated question from the 2024 CKE paper', async ({
+test('learners open all 65 questions and see both illustrated and editorially checked examples', async ({
   page,
 }) => {
   await page.goto('/teoria');
   await page.getByText('Zmień zestaw', { exact: true }).click();
-  await page.getByLabel('Liczba pytań').selectOption('64');
+  await page.getByLabel('Liczba pytań').selectOption('65');
   const starting = page.waitForResponse((response) =>
     response.url().endsWith('/api/v1/theory/start'),
   );
@@ -14,13 +14,13 @@ test('learners open all 64 questions and check an illustrated question from the 
   const response = await starting;
   expect(response.ok()).toBe(true);
   const ticket = (await response.json()) as TheoryTicket;
-  expect(ticket.questions).toHaveLength(64);
+  expect(ticket.questions).toHaveLength(65);
   const pictured = ticket.questions.findIndex(({ id }) => id === 'cke-inf03-2024-q09');
   expect(pictured).toBeGreaterThanOrEqual(0);
   await page
     .getByRole('button', { name: `Przejdź do pytania ${pictured + 1}`, exact: true })
     .click();
-  await expect(page.getByText(`Pytanie ${pictured + 1} z 64`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`Pytanie ${pictured + 1} z 65`, { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Zadanie 9 z dokumentu CKE' })).toBeVisible();
   await expect(page.locator('.theory-source-question canvas')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Oryginalny dokument CKE' })).toHaveAttribute(
@@ -31,6 +31,21 @@ test('learners open all 64 questions and check an illustrated question from the 
   await page.getByRole('button', { name: 'Sprawdź odpowiedź' }).click();
   await expect(page.getByText('Dobrze. To poprawna odpowiedź.')).toBeVisible();
   await expect(page.locator('.feedback-explanation')).toContainText('Joomla!');
+
+  const router = ticket.questions.findIndex(({ id }) => id === 'cke-inf03-informatyk-2022-q23');
+  expect(router).toBeGreaterThanOrEqual(0);
+  await page.getByRole('button', { name: `Przejdź do pytania ${router + 1}`, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Zadanie 23 z dokumentu CKE' })).toBeVisible();
+  await expect(page.locator('.theory-source-question canvas')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Oryginalny dokument CKE' })).toHaveAttribute(
+    'href',
+    'https://bip.cke.gov.pl/attachments/download/8553',
+  );
+  await page.getByLabel('Odpowiedź B').check({ force: true });
+  await page.getByRole('button', { name: 'Sprawdź odpowiedź' }).click();
+  await expect(page.getByText('Dobrze. To poprawna odpowiedź.')).toBeVisible();
+  await expect(page.locator('.feedback-explanation')).toContainText('w kluczu wydrukowano D');
+  await expect(page.locator('.feedback-explanation')).toContainText('RFC 1812');
 });
 
 test('the exam-system view starts on Start, marks open tasks and ends only when all are answered', async ({

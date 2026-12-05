@@ -4,7 +4,7 @@
 
 A Polish learning workshop for the vocational qualification **INF.03**, with a path toward INF.04. Read an original examination sheet, work locally, and practise with published CKE theory examples.
 
-New assignments use **15 original CKE practical papers and 64 published CKE theory questions**, supported by 12 explanatory lessons. Practical PDFs from third-party archives are explicitly labelled as such. Earlier authored assignments and questions are retained for older attempts and checker fixtures.
+New assignments use **15 original CKE practical papers and 65 published CKE theory questions**, supported by 12 explanatory lessons. Practical PDFs from third-party archives are explicitly labelled as such. Earlier authored assignments and questions are retained for older attempts and checker fixtures.
 
 [Latest release notes](docs/releases/v2.3.0.md).
 
@@ -32,7 +32,8 @@ New assignments use **15 original CKE practical papers and 64 published CKE theo
 - A focused **Nauka** workspace for laptops, Full HD and QHD monitors. **Krok** keeps the current instruction and checking together, **Pomoc** holds examples and Emmet, and **Eksperyment** opens **Zmień i zrozum** where available. Files use a horizontal strip; on laptops **Kod / Podgląd** share the right pane, while wider screens show both. Switching tools preserves project files and editor Undo.
 - Light, dark and system colour themes, with a saved browser preference and a picker in the navigation and project workspace. Original examination PDFs and learner previews keep their own colours.
 - [51 reviewed FAQ answers](docs/faq.md) in eight categories, with search, direct links, source references and dated examination rules. The XAMPP and MariaDB category includes Windows screenshots, Apache, PHP and database troubleshooting, and a local rehearsal with a downloadable SQL sample. Administrators publish new immutable revisions through ordinary fields.
-- Theory learning and practice uses 25 examples from the 2022 informator and 39 tasks from CKE's 2024 sample paper. Learners can choose a topic, take a short set or work through all 64 questions. The 2024 paper uses the platform's independently checked answers. [Theory sources](docs/sources.md#published-theory-examples)
+- Eight independent thematic courses cover HTML/CSS, JavaScript, PHP with SQL, relational SQL, raster graphics, CSS layouts, JavaScript calculators and JavaScript galleries. Each includes short exercises and a final project based on part of a reviewed CKE paper.
+- Theory practice uses 26 distinct examples from the two 2022 informators and 39 tasks from CKE's 2024 sample paper. Learners can choose a topic, take a short set or work through all 65 questions. The platform supplies checked answers for the 2024 paper and documents discrepancies in the printed keys. [Theory sources](docs/sources.md#published-theory-examples)
 - **Test jak na egzaminie** draws 40 public CKE questions for a 60-minute training series in the layout described in the CKE informator. Learners can answer in any order, see which answers are missing and submit after answering every question.
 - **Co nowego** lists the published releases in Polish. The public server also provides `robots.txt` and `sitemap.xml`.
 - Browser-local progress, draft recovery and a portable backup. Student registration and cross-device synchronisation are not included.

@@ -99,35 +99,40 @@ describe('published CKE INF.03 learning set', () => {
     }
   });
   it('preserves exact published example identity, fixed A–D letters and reviewed crop bounds', () => {
-    expect(officialQuestions).toHaveLength(64);
-    expect(new Set(officialQuestions.map((question) => question.id)).size).toBe(64);
+    expect(officialQuestions).toHaveLength(65);
+    expect(new Set(officialQuestions.map((question) => question.id)).size).toBe(65);
     const sources = [
       {
         id: 'cke-inf03-informator-2022',
         url: 'https://bip.cke.gov.pl/attachments/download/8580',
         firstPage: 6,
         lastPage: 17,
-        printedQuestions: 26,
-        excluded: 12,
+        numbers: Array.from({ length: 26 }, (_, index) => index + 1).filter(
+          (number) => number !== 12,
+        ),
       },
       {
         id: 'cke-inf03-written-2024',
         url: 'https://cke.gov.pl/images/_EGZAMIN_ZAWODOWY/Formula_2019/Przykladowe_zadania/Pisemny/inf_03_pisemny.pdf',
         firstPage: 2,
         lastPage: 13,
-        printedQuestions: 40,
-        excluded: 6,
+        numbers: Array.from({ length: 40 }, (_, index) => index + 1).filter(
+          (number) => number !== 6,
+        ),
+      },
+      {
+        id: 'cke-inf03-informatyk-2022',
+        url: 'https://bip.cke.gov.pl/attachments/download/8553',
+        firstPage: 34,
+        lastPage: 34,
+        numbers: [23],
       },
     ];
     for (const source of sources) {
       const included = officialQuestions.filter(
         (question) => question.source?.catalogId === source.id,
       );
-      expect(included.map((question) => question.source?.questionNumber)).toEqual(
-        Array.from({ length: source.printedQuestions }, (_, index) => index + 1).filter(
-          (number) => number !== source.excluded,
-        ),
-      );
+      expect(included.map((question) => question.source?.questionNumber)).toEqual(source.numbers);
       for (const { source: excerpt } of included) {
         expect(excerpt?.url).toBe(source.url);
         expect(excerpt?.page).toBeGreaterThanOrEqual(source.firstPage);
@@ -145,5 +150,12 @@ describe('published CKE INF.03 learning set', () => {
       expect(toPublicQuestion(question)).not.toHaveProperty('correctOptionId');
       expect(toPublicQuestion(question)).not.toHaveProperty('explanation');
     }
+  });
+
+  it('explains why the router example uses an editorial answer', () => {
+    const example = officialQuestions.find(({ id }) => id === 'cke-inf03-informatyk-2022-q23');
+    expect(example?.correctOptionId).toBe('b');
+    expect(example?.explanation).toContain('w kluczu wydrukowano D');
+    expect(example?.explanation).toContain('RFC 1812');
   });
 });
