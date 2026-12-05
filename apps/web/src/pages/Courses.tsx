@@ -4,6 +4,8 @@ import { EmptyState, Loading, PageHeading } from '../components/common';
 import { useApp } from '../context';
 import { resumeHref } from '../resume';
 import { LEARNING_FAQ } from '../faq-help';
+import { courseHref, topicCourses } from '../topic-courses';
+import '../topic-courses.css';
 
 export function Courses() {
   const { attempts, data, loading } = useApp();
@@ -20,9 +22,26 @@ export function Courses() {
       <Link className="text-link" to="/nauka">
         <ArrowLeft size={16} aria-hidden="true" /> Nauka
       </Link>
-      <PageHeading title="Kursy">
-        Ucz się na oryginalnych arkuszach INF.03 i zapisuj projekty w przeglądarce.
-      </PageHeading>
+      <PageHeading title="Kursy">Wybierz temat albo przejdź przez cały arkusz INF.03.</PageHeading>
+      <section className="topic-course-catalogue surface-panel" aria-labelledby="topic-courses">
+        <div>
+          <h2 id="topic-courses">Kursy tematyczne</h2>
+          <p>Możesz od razu wybrać dowolny kurs.</p>
+        </div>
+        <div className="learning-project-list">
+          {topicCourses.map((course) => (
+            <Link className="learning-project-row" key={course.id} to={courseHref(course)}>
+              <div>
+                <h3>{course.title}</h3>
+                <p>{course.description}</p>
+              </div>
+              <span className="learning-row-action">
+                Otwórz kurs <ChevronRight size={18} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="learning-projects surface-panel" aria-labelledby="paper-courses">
         <div className="section-heading">
           <div>

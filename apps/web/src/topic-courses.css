@@ -1,0 +1,70 @@
+.topic-course-catalogue,
+.topic-course-page {
+  display: grid;
+  gap: 20px;
+}
+.topic-course-catalogue {
+  margin-bottom: 28px;
+  padding: clamp(18px, 3vw, 30px);
+}
+.topic-course-catalogue .learning-project-row {
+  padding-block: 16px;
+}
+.topic-course-page {
+  max-width: 860px;
+  margin-inline: auto;
+}
+.topic-course-page > .text-link {
+  justify-self: start;
+}
+.topic-course-page .page-heading {
+  margin: 0;
+}
+.topic-course-progress,
+.topic-lesson > p {
+  color: var(--muted);
+  max-width: 68ch;
+}
+.topic-course-page h2 {
+  margin-bottom: 12px;
+}
+.topic-lessons {
+  display: grid;
+  gap: 14px;
+  padding-inline-start: 22px;
+}
+.topic-lessons li::marker {
+  color: var(--muted);
+  font-weight: 650;
+}
+.topic-lesson {
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: 20px;
+}
+.topic-lesson-heading,
+.topic-lesson-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 18px;
+}
+.topic-lesson-heading {
+  justify-content: space-between;
+}
+.topic-lesson-links .text-link {
+  min-height: 44px;
+}
+.topic-lesson-links svg {
+  flex-shrink: 0;
+}
+.topic-lesson > .button {
+  justify-self: start;
+}
+.topic-lesson-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+}

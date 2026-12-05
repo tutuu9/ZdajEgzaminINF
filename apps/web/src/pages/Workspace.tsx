@@ -1,3 +1,4 @@
+import { courseHref, findCourseModule, isCourseGuide, isCourseTask } from '../topic-courses';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -160,6 +161,8 @@ export function Workspace() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const attemptId = params.get('proba');
+  const courseKey = params.get('kurs');
+  const courseModule = findCourseModule(courseKey, id);
   const requestedStudy = params.get('widok') === 'nauka';
   const requestedMode = params.get('tryb');
   const requestedStage = !attemptId && requestedMode === 'nauka' ? params.get('etap') : null;
@@ -168,6 +171,16 @@ export function Workspace() {
   const [task, setTask] = useState<PublicTask | null>(null),
     [attempt, setAttempt] = useState<AttemptSnapshot | null>(null),
     [mode, setMode] = useState<Mode>('nauka');
+  const courseBack =
+    courseModule &&
+    (attempt
+      ? attempt.mode === 'nauka' &&
+        attempt.study &&
+        isCourseGuide(attempt.study.guide, courseModule.module)
+      : requestedStage === courseModule.module.paper.step &&
+        requestedActivity === courseModule.module.paper.activity)
+      ? courseModule.course
+      : undefined;
   usePageTitle(task?.title);
   const [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
@@ -474,6 +487,7 @@ export function Workspace() {
       };
       let focusFile: string | undefined;
       let focusPage: number | undefined;
+      let focusPreview: string | undefined;
       if (startMode === 'nauka' && (!copyFiles || focusStepId) && studyTask.sourceCatalogId) {
         const response = await api<ExamStudyResponse>(`/attempts/${ticket.id}/study`, {
           method: 'POST',
@@ -485,7 +499,21 @@ export function Workspace() {
           const post = data?.postPractice;
           const groupBy = data?.groupByPractice?.exercise;
           const starterFiles = response.guide.project?.starterFiles ?? studyTask.starterFiles;
+          const module = courseModule?.module;
+          const starter = module?.starter;
           if (
+            module &&
+            starter &&
+            isCourseTask(studyTask, module) &&
+            isCourseGuide(response.guide, module) &&
+            focusStepId === module.paper.step &&
+            focusActivityId === module.paper.activity
+          ) {
+            next.files = structuredClone(
+              starterFiles.map((file) => starter.find(({ path }) => path === file.path) ?? file),
+            );
+            focusPreview = next.files.find(({ path }) => path === module.preview)?.path;
+          } else if (
             post &&
             post.source.catalogId === studyTask.sourceCatalogId &&
             post.taskVersion === studyTask.version &&
@@ -527,7 +555,8 @@ export function Workspace() {
         studyPanel: 'lesson',
         sheetPage: focusPage ?? sheetPage,
         activeFile: focusFile ?? next.files?.[0]?.path ?? '',
-        previewEntry: next.files?.find((f) => /\.(?:html?|php)$/i.test(f.path))?.path ?? '',
+        previewEntry:
+          focusPreview ?? next.files?.find((f) => /\.(?:html?|php)$/i.test(f.path))?.path ?? '',
         editors: {},
       };
       next.revision = 0;
@@ -550,6 +579,7 @@ export function Workspace() {
       setParams({
         proba: next.id,
         ...(startMode === 'nauka' ? { widok: 'nauka' } : {}),
+        ...(startMode === 'nauka' && courseBack && courseKey ? { kurs: courseKey } : {}),
       });
       await refreshProgress();
       void navigator.storage?.persist?.().catch(() => false);
@@ -849,9 +879,9 @@ export function Workspace() {
     return (
       <>
         <div className="workspace-entry-navigation">
-          <Link className="back-link" to="/arkusze">
-            <ArrowLeft size={16} />
-            Arkusze
+          <Link className="back-link" to={courseBack ? courseHref(courseBack) : '/arkusze'}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            {courseBack ? courseBack.title : 'Arkusze'}
           </Link>
           <ThemePicker />
         </div>
@@ -1420,9 +1450,9 @@ export function Workspace() {
       )}
       <div className="workspace-heading">
         <div>
-          <Link className="back-link" to="/arkusze">
-            <ArrowLeft size={15} />
-            Arkusze
+          <Link className="back-link" to={courseBack ? courseHref(courseBack) : '/arkusze'}>
+            <ArrowLeft size={15} aria-hidden="true" />
+            {courseBack ? courseBack.title : 'Arkusze'}
           </Link>
           <h1>{task.title}</h1>
           <div className="workspace-meta">
