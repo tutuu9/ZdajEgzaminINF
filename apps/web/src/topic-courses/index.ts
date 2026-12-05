@@ -5,6 +5,7 @@ import { cssLayoutsCourse } from './css-layouts';
 import { htmlCssCourse } from './html-css';
 import { javascriptCourse } from './javascript';
 import { javascriptCalculatorsCourse } from './javascript-calculators';
+import { javascriptGalleriesCourse } from './javascript-galleries';
 import { phpSqlCourse } from './php-sql';
 import { rasterGraphicsCourse } from './raster-graphics';
 import { relationalSqlCourse } from './relational-sql';
@@ -18,6 +19,7 @@ export const topicCourses: TopicCourse[] = [
   rasterGraphicsCourse,
   cssLayoutsCourse,
   javascriptCalculatorsCourse,
+  javascriptGalleriesCourse,
 ];
 export const courseHref = (course: TopicCourse) => `/nauka/kursy/${course.id}`;
 export const modulesOf = (course: TopicCourse) => [...course.lessons, course.project];

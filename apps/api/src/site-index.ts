@@ -19,6 +19,7 @@ export const PUBLIC_PAGES = [
   '/nauka/kursy/grafika-rastrowa',
   '/nauka/kursy/uklady-css',
   '/nauka/kursy/kalkulatory-js',
+  '/nauka/kursy/galerie-js',
   '/nauka/podstawy',
   '/nauka/podrecznik',
   '/nauka/podrecznik/html',
