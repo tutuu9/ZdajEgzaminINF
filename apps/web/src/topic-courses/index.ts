@@ -2,9 +2,10 @@ import type { AttemptSnapshot, ExamStudyGuide, PublicTask } from '@zdaj/shared';
 import { resumeHref, studyStageHref } from '../resume';
 import { studySequence } from '../study-progress';
 import { htmlCssCourse } from './html-css';
+import { javascriptCourse } from './javascript';
 import type { CourseModule, TopicCourse } from './types';
 
-export const topicCourses: TopicCourse[] = [htmlCssCourse];
+export const topicCourses: TopicCourse[] = [htmlCssCourse, javascriptCourse];
 export const courseHref = (course: TopicCourse) => `/nauka/kursy/${course.id}`;
 export const modulesOf = (course: TopicCourse) => [...course.lessons, course.project];
 const moduleKey = (course: TopicCourse, module: CourseModule) => `${course.id}/${module.id}`;

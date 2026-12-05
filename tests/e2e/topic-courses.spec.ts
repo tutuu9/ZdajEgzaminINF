@@ -75,3 +75,59 @@ test('a course with an unverified PDF offers its reading without starting practi
   ).toBeVisible();
   await expect(lesson.getByRole('link', { name: 'Otwórz ćwiczenie' })).toHaveCount(0);
 });
+
+test('JavaScript starts independently with a form and runs the learner script in isolation', async ({
+  page,
+}) => {
+  await mockPaperStudy(page, 'inf03-01-24-01-sg');
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('/nauka/kursy/javascript');
+  await expect(page.getByRole('heading', { name: 'JavaScript', exact: true })).toBeVisible();
+  await page
+    .getByRole('region', { name: 'Praca końcowa' })
+    .getByRole('link', { name: 'Otwórz ćwiczenie' })
+    .click();
+  await page.getByRole('button', { name: 'Rozpocznij krok', exact: true }).click();
+  await expect(page.locator('.course-step-select select')).toHaveValue('javascript/connect');
+  const preview = page.frameLocator('iframe[title="Podgląd projektu"]');
+  await expect(page.getByRole('combobox', { name: 'Strona', exact: true })).toHaveValue(
+    'kontakt.html',
+  );
+  await expect(preview.getByRole('button', { name: 'Prześlij' })).toBeVisible();
+  await preview.getByRole('button', { name: 'Prześlij' }).click();
+  await expect(preview.locator('#wynik')).toBeEmpty();
+
+  const editor = page.locator('.editor-pane .cm-content[contenteditable="true"]');
+  const form = await editor.innerText();
+  await editor.fill(form.replace('</head>', '<script src="kontakt.js" defer></script></head>'));
+  await page.locator('.file-list').getByRole('button', { name: 'kontakt.js', exact: true }).click();
+  await editor.fill(
+    [
+      "document.querySelector('#przeslij').addEventListener('click', () => {",
+      "  const wynik = document.querySelector('#wynik');",
+      "  if (!document.querySelector('#regulamin').checked) {",
+      "    wynik.textContent = 'Musisz zapoznać się z regulaminem';",
+      "    wynik.style.color = 'red';",
+      '    return;',
+      '  }',
+      "  wynik.textContent = document.querySelector('#imie').value.toUpperCase();",
+      "  wynik.style.color = 'navy';",
+      '});',
+    ].join('\n'),
+  );
+  await expect(page.locator('.workspace-meta .save-state')).toHaveText('Zapisano lokalnie');
+  await page.getByRole('button', { name: 'Uruchom JS', exact: true }).click();
+  await preview.getByRole('button', { name: 'Prześlij' }).click();
+  await expect(preview.locator('#wynik')).toHaveText('Musisz zapoznać się z regulaminem');
+  await preview.getByLabel('Imię:').fill('Łukasz');
+  await preview.getByRole('checkbox').check();
+  await preview.getByRole('button', { name: 'Prześlij' }).click();
+  await expect(preview.locator('#wynik')).toHaveText('ŁUKASZ');
+  await expect(preview.locator('#wynik')).toHaveCSS('color', 'rgb(0, 0, 128)');
+  await preview.getByRole('button', { name: 'Resetuj' }).click();
+  await expect(preview.getByLabel('Imię:')).toBeEmpty();
+  await expect(page.locator('iframe[title="Podgląd projektu"]')).toHaveAttribute(
+    'sandbox',
+    'allow-scripts allow-forms',
+  );
+});
