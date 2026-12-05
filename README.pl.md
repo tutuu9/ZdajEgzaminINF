@@ -6,6 +6,8 @@ Polskojęzyczna pracownia do przygotowania do kwalifikacji **INF.03**, z planem 
 
 Nowe próby korzystają z **15 oryginalnych arkuszy praktycznych CKE i 64 opublikowanych pytań CKE**, wspartych 12 lekcjami objaśniającymi. PDF-y z archiwów zewnętrznych są wyraźnie oznaczone jako kopie. Wcześniejsze autorskie zadania i pytania pozostają dla zgodności starych prób i testów mechanizmu sprawdzania.
 
+[Najnowsze informacje o wydaniu](docs/releases/v2.2.0.md).
+
 ## Możliwości
 
 - **Powtórz błędy** w **Na dziś**, **Teorii** i **Moich pracach** korzysta z jednej kolejki i podaje do pięciu pytań CKE z tej przeglądarki. Po poprawieniu błędu pytanie wraca po dwóch dniach kalendarzowych. Poprawna odpowiedź w dowolnej oddanej serii w dniu powtórki lub później kończy powtórkę. Kolejny błąd rozpoczyna cykl od nowa.
