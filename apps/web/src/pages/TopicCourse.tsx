@@ -62,7 +62,7 @@ function Lesson({ course, module }: { course: Course; module: CourseModule }) {
           </a>
         )}
       </div>
-      {paper?.sourcePdf ? (
+      {draft || paper?.sourcePdf ? (
         <Link className="button secondary" to={courseModuleHref(course, module, draft)}>
           {draft ? 'Kontynuuj' : 'Otwórz ćwiczenie'} <ArrowRight size={17} aria-hidden="true" />
         </Link>

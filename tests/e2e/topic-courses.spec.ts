@@ -3,6 +3,7 @@ import { mockPaperStudy } from './mock-paper-study';
 
 test('HTML and CSS opens a sourced lesson, tests learner edits and resumes the same work', async ({
   page,
+  browser,
 }) => {
   await mockPaperStudy(page, 'inf03-01-24-01-sg');
   await page.setViewportSize({ width: 360, height: 760 });
@@ -23,7 +24,11 @@ test('HTML and CSS opens a sourced lesson, tests learner edits and resumes the s
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await lesson.getByRole('link', { name: 'Otwórz ćwiczenie' }).click();
+  const response = page.waitForResponse((response) =>
+    /\/attempts\/[^/]+\/study$/.test(response.url()),
+  );
   await page.getByRole('button', { name: /Rozpocznij/ }).click();
+  expect((await response).request().postDataJSON().guideVersion).toBe(1);
   await expect(page).toHaveURL(/[?&]proba=/);
   await expect(page.locator('.course-step-select select')).toHaveValue('structure/title');
   const editor = page.locator('.editor-pane .cm-content[contenteditable="true"]');
@@ -52,6 +57,29 @@ test('HTML and CSS opens a sourced lesson, tests learner edits and resumes the s
   await expect(page.locator('.course-step-select select')).toHaveValue('structure/title');
   expect(new URL(page.url()).searchParams.get('proba')).toBe(attempt);
   await expect(editor).toContainText('Firma IT');
+
+  await page.goto('/moje-prace');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Eksportuj postęp' }).click();
+  const archive = await (await download).path();
+  expect(archive).toBeTruthy();
+  const restoredContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  try {
+    const restored = await restoredContext.newPage();
+    await restored.goto('/moje-prace');
+    await restored.locator('input[type=file]').setInputFiles(archive!);
+    await expect(restored.getByRole('status')).toContainText('Wczytano kopię');
+    await restored.goto('/nauka/kursy/html-css');
+    await expect(restored.getByText('Ukończono 1 z 5 części kursu.')).toBeVisible();
+    const restoredLesson = restored.locator('.topic-lesson').filter({
+      has: restored.getByRole('heading', { name: 'Szkielet dokumentu HTML' }),
+    });
+    await restoredLesson.getByRole('link', { name: 'Kontynuuj' }).click();
+    expect(new URL(restored.url()).searchParams.get('proba')).toBe(attempt);
+    await expect(restored.locator('.editor-pane .cm-content')).toContainText('Firma IT');
+  } finally {
+    await restoredContext.close();
+  }
 });
 
 test('a course with an unverified PDF offers its reading without starting practice', async ({

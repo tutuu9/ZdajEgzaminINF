@@ -6,9 +6,11 @@ Polskojęzyczna pracownia do przygotowania do kwalifikacji **INF.03**, z planem 
 
 Nowe próby korzystają z **15 oryginalnych arkuszy praktycznych CKE i 64 opublikowanych pytań CKE**, wspartych 12 lekcjami objaśniającymi. PDF-y z archiwów zewnętrznych są wyraźnie oznaczone jako kopie. Wcześniejsze autorskie zadania i pytania pozostają dla zgodności starych prób i testów mechanizmu sprawdzania.
 
-[Najnowsze informacje o wydaniu](docs/releases/v2.2.0.md).
+[Najnowsze informacje o wydaniu](docs/releases/v2.3.0.md).
 
 ## Możliwości
+
+- W [Kursach](https://zdajegzamin.sbs/nauka/kursy) możesz niezależnie uczyć się HTML i CSS, JavaScript oraz PHP z SQL. Lekcje łączą podręcznik z praktyką ze sprawdzonych arkuszy CKE. Każdy kurs kończy praca z wybranej technologii. Postęp jest zapisywany w przeglądarce i trafia do kopii zapasowej. Ćwiczenia PHP i SQL wskazują, jak uruchomić projekt lokalnie w XAMPP.
 
 - **Powtórz błędy** w **Na dziś**, **Teorii** i **Moich pracach** korzysta z jednej kolejki i podaje do pięciu pytań CKE z tej przeglądarki. Po poprawieniu błędu pytanie wraca po dwóch dniach kalendarzowych. Poprawna odpowiedź w dowolnej oddanej serii w dniu powtórki lub później kończy powtórkę. Kolejny błąd rozpoczyna cykl od nowa.
 - **Przećwicz ten etap** w raporcie zakończonej próby praktycznej otwiera właściwy etap kursu z kopią plików, gdy oznaczysz rezultat jako częściowy lub brakujący.

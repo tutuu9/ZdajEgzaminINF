@@ -489,9 +489,20 @@ export function Workspace() {
       let focusPage: number | undefined;
       let focusPreview: string | undefined;
       if (startMode === 'nauka' && (!copyFiles || focusStepId) && studyTask.sourceCatalogId) {
+        const selectedModule = courseModule?.module;
+        const module =
+          selectedModule &&
+          isCourseTask(studyTask, selectedModule) &&
+          focusStepId === selectedModule.paper.step &&
+          focusActivityId === selectedModule.paper.activity
+            ? selectedModule
+            : undefined;
         const response = await api<ExamStudyResponse>(`/attempts/${ticket.id}/study`, {
           method: 'POST',
-          body: { token: ticket.token },
+          body: {
+            token: ticket.token,
+            ...(module ? { guideVersion: module.paper.guideVersion } : {}),
+          },
         });
         const first = studySequence(response.guide, focusStepId, focusActivityId)[0];
         if (!first) throw new Error('Brakuje tego etapu w dostępnej wersji kursu.');
@@ -499,16 +510,8 @@ export function Workspace() {
           const post = data?.postPractice;
           const groupBy = data?.groupByPractice?.exercise;
           const starterFiles = response.guide.project?.starterFiles ?? studyTask.starterFiles;
-          const module = courseModule?.module;
           const starter = module?.starter;
-          if (
-            module &&
-            starter &&
-            isCourseTask(studyTask, module) &&
-            isCourseGuide(response.guide, module) &&
-            focusStepId === module.paper.step &&
-            focusActivityId === module.paper.activity
-          ) {
+          if (module && starter && isCourseGuide(response.guide, module)) {
             next.files = structuredClone(
               starterFiles.map((file) => starter.find(({ path }) => path === file.path) ?? file),
             );
