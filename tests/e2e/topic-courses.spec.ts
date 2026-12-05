@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test';
+import { mockPaperStudy } from './mock-paper-study';
+
+test('HTML and CSS opens a sourced lesson, tests learner edits and resumes the same work', async ({
+  page,
+}) => {
+  await mockPaperStudy(page, 'inf03-01-24-01-sg');
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto('/nauka/kursy');
+  await page.getByRole('link', { name: /^HTML i CSS/ }).click();
+  await expect(page.getByRole('heading', { name: 'HTML i CSS', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await expect(page.getByRole('heading', { name: 'Praca końcowa' })).toBeVisible();
+  const lesson = page.locator('.topic-lesson').filter({
+    has: page.getByRole('heading', { name: 'Szkielet dokumentu HTML' }),
+  });
+  await expect(lesson.getByRole('link', { name: /PDF CKE/ })).toHaveAttribute(
+    'href',
+    /sheet\.pdf#page=3$/,
+  );
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await lesson.getByRole('link', { name: 'Otwórz ćwiczenie' }).click();
+  await page.getByRole('button', { name: /Rozpocznij/ }).click();
+  await expect(page).toHaveURL(/[?&]proba=/);
+  await expect(page.locator('.course-step-select select')).toHaveValue('structure/title');
+  const editor = page.locator('.editor-pane .cm-content[contenteditable="true"]');
+  const template =
+    '<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>TITLE</title></head><body></body></html>';
+  const waitSaved = () =>
+    expect(page.locator('.workspace-meta .save-state')).toHaveText('Zapisano lokalnie');
+  const check = page.getByRole('button', { name: 'Sprawdź ten krok' });
+
+  await editor.fill(template.replace('TITLE', 'Próba'));
+  await waitSaved();
+  await check.click();
+  await expect(page.locator('.course-check.failed')).toHaveCount(1);
+
+  await editor.fill(template.replace('TITLE', 'Firma IT'));
+  await waitSaved();
+  await page.getByRole('button', { name: 'Sprawdź ponownie' }).click();
+  await expect(page.locator('.course-check.passed')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Potwierdź ukończenie' }).click();
+  await waitSaved();
+  const attempt = new URL(page.url()).searchParams.get('proba');
+
+  await page.getByRole('link', { name: 'HTML i CSS', exact: true }).click();
+  await expect(page.getByText('Ukończono 1 z 5 części kursu.')).toBeVisible();
+  await lesson.getByRole('link', { name: 'Kontynuuj' }).click();
+  await expect(page.locator('.course-step-select select')).toHaveValue('structure/title');
+  expect(new URL(page.url()).searchParams.get('proba')).toBe(attempt);
+  await expect(editor).toContainText('Firma IT');
+});
+
+test('a course with an unverified PDF offers its reading without starting practice', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/bootstrap', async (route) => {
+    const response = await route.fetch();
+    const data = (await response.json()) as import('@zdaj/shared').Bootstrap;
+    for (const paper of data.catalog) {
+      if (paper.id === 'inf03-01-24-01-sg' && paper.sourcePdf) delete paper.sourcePdf.sha256;
+    }
+    await route.fulfill({ response, json: data });
+  });
+  await page.goto('/nauka/kursy/html-css');
+  const lesson = page.locator('.topic-lesson').filter({
+    has: page.getByRole('heading', { name: 'Szkielet dokumentu HTML' }),
+  });
+  await expect(lesson.getByRole('link', { name: 'Szkielet dokumentu HTML' })).toBeVisible();
+  await expect(
+    lesson.getByText('Ćwiczenie jest chwilowo niedostępne.', { exact: false }),
+  ).toBeVisible();
+  await expect(lesson.getByRole('link', { name: 'Otwórz ćwiczenie' })).toHaveCount(0);
+});

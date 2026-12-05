@@ -131,6 +131,7 @@ export async function bootstrap(): Promise<Bootstrap> {
                 url: source.url,
                 sourceLabel: source.sourceLabel,
                 sourceKind: source.provenance,
+                ...(source.sha256 ? { sha256: source.sha256 } : {}),
               },
             }
           : {}),

@@ -271,7 +271,13 @@ export interface TheoryResult {
   timedOut?: boolean;
 }
 export interface CatalogEntry {
-  sourcePdf?: { url: string; sourceLabel: string; sourceKind: 'official-source' | 'archive-copy' };
+  sourcePdf?: {
+    url: string;
+    sourceLabel: string;
+    sourceKind: 'official-source' | 'archive-copy';
+    /** Present when the public PDF endpoint verifies the download against a reviewed checksum. */
+    sha256?: string;
+  };
   id: string;
   title: string;
   qualification: Qualification;
