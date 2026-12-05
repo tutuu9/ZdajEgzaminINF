@@ -131,3 +131,37 @@ test('JavaScript starts independently with a form and runs the learner script in
     'allow-scripts allow-forms',
   );
 });
+
+test('PHP with SQL opens independently and points to local XAMPP when server runs are unavailable', async ({
+  page,
+}) => {
+  await mockPaperStudy(page, 'inf03-03-24-06-sg');
+  await page.route('**/api/v1/bootstrap', async (route) => {
+    const response = await route.fetch();
+    const data = (await response.json()) as import('@zdaj/shared').Bootstrap;
+    data.features.runsAvailable = false;
+    await route.fulfill({ response, json: data });
+  });
+  await page.goto('/nauka/kursy/php-sql');
+  await expect(page.getByRole('heading', { name: 'PHP z SQL', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Uruchom PHP i MariaDB w XAMPP' }).click();
+  await expect(page.locator('#xampp-start summary')).toBeFocused();
+  await page.goBack();
+
+  const project = page.getByRole('region', { name: 'Praca końcowa' });
+  await expect(project.getByRole('link', { name: /PDF CKE/ })).toHaveAttribute(
+    'href',
+    /sheet\.pdf#page=4$/,
+  );
+  await project.getByRole('link', { name: 'Otwórz ćwiczenie' }).click();
+  await page.getByRole('button', { name: 'Rozpocznij krok', exact: true }).click();
+  await expect(page.locator('.course-step-select select')).toHaveValue('php-form/connection');
+  const editor = page.locator('.editor-pane .cm-content[contenteditable="true"]');
+  await expect(editor).toContainText('name="poziom"');
+  await page.getByRole('tab', { name: 'Baza i PHP', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Pomoc z XAMPP' })).toHaveAttribute(
+    'href',
+    '/faq?category=xampp#xampp-start',
+  );
+  await expect(page.getByRole('link', { name: 'PHP z SQL', exact: true })).toBeVisible();
+});
