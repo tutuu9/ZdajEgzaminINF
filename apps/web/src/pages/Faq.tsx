@@ -104,7 +104,7 @@ export function Faq() {
         <Link to={BACKUP_FAQ}>Kopia postępu</Link>
         <Link to={XAMPP_START}>Uruchomienie XAMPP</Link>
         <Link to={XAMPP_FAQ}>XAMPP i MariaDB</Link>
-        <Link to="/jak-wyglada-egzamin">Przebieg egzaminu</Link>
+        <Link to="/jak-wyglada-egzamin">Zobacz, jak wygląda egzamin</Link>
       </nav>
       <div className="faq-filters" role="search" aria-label="Wyszukiwanie odpowiedzi">
         <label className="field faq-search-field">
