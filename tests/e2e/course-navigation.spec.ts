@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { mockPaperStudy } from './mock-paper-study';
 
 test('a learner finds the course catalogue on a phone and returns to a saved paper', async ({
   page,
 }) => {
+  await mockPaperStudy(page, 'inf03-01-24-01-sg');
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/nauka');
   await page.getByRole('link', { name: /^Kursy/ }).click();
