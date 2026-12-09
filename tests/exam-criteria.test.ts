@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CatalogEntry, ProjectFile } from '@zdaj/shared';
+import type { CatalogEntry, CriterionProbe, ProjectFile } from '@zdaj/shared';
 import { catalog } from '../packages/content/src/catalog';
 import { validateContent } from '../apps/api/src/validation';
 import {
+  canonicalCssToken,
   evaluateCriteria,
   evaluateProbe,
   normalizeText,
@@ -17,6 +18,9 @@ import { chatFixtures, chatHtmlMistakes } from '../fixtures/study/chat';
 import { firmaFixtures, firmaHtmlMistakes } from '../fixtures/study/firma';
 import { salonFixtures, salonHtmlMistakes } from '../fixtures/study/salon';
 import { motocykleFixtures, motocykleHtmlMistakes } from '../fixtures/study/motocykle';
+import { systemyFixtures, systemyHtmlMistakes } from '../fixtures/study/systemy';
+import { paneleFixtures, paneleHtmlMistakes } from '../fixtures/study/panele';
+import { validStudyProjects } from '../fixtures/study/projects';
 
 const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
 const criteria = rzeki.criteria!;
@@ -367,6 +371,24 @@ describe('criteria helpers', () => {
     expect(normalizeText('  „Średnie   STANY wód” ')).toBe('srednie stany wod');
     expect(normalizeText('Łazany')).toBe('lazany');
   });
+  it('compares CSS colours by value, not by spelling', () => {
+    expect(canonicalCssToken('White')).toBe('#ffffff');
+    expect(canonicalCssToken('#FFF')).toBe('#ffffff');
+    expect(canonicalCssToken('#FFFFFF')).toBe('#ffffff');
+    expect(canonicalCssToken('DimGrey')).toBe(canonicalCssToken('dimgray'));
+    expect(canonicalCssToken('10px')).toBe('10px');
+    const style = (rule: string): ProjectFile[] => [{ path: 'styl.css', content: rule }];
+    const probe: CriterionProbe = {
+      kind: 'css',
+      path: 'styl.css',
+      selectors: ['body'],
+      properties: ['color'],
+      tokens: ['white'],
+    };
+    for (const rule of ['body{color:#FFF}', 'body{color:#ffffff}', 'body{color:WHITE}'])
+      expect(evaluateProbe(probe, style(rule)).status, rule).toBe('passed');
+    expect(evaluateProbe(probe, style('body{color:#fffffe}')).status).toBe('not-found');
+  });
   it('splits grouped selectors outside brackets', () => {
     expect(splitSelectors('table tr:hover, a[title="x, y"] > b ,  *')).toEqual([
       'table tr:hover',
@@ -399,6 +421,59 @@ const SALON_CONFIRMED = ['R.1.2', 'R.3.2', 'R.3.3', 'R.4.1', 'R.4.9', 'R.4.10'];
 
 const MOTOCYKLE_CONFIRMED = ['R.1.2', 'R.2.2', 'R.2.3', 'R.2.8', 'R.4.1', 'R.4.5', 'R.4.10'];
 
+const KURSY_CONFIRMED = [
+  'R.1.2',
+  'R.2.3',
+  'R.2.6',
+  'R.3.2',
+  'R.3.3',
+  'R.3.5',
+  'R.4.1',
+  'R.4.4',
+  'R.4.5',
+  'R.4.8',
+  'R.4.9',
+  'R.4.10',
+];
+const SYSTEMY_CONFIRMED = [
+  'R.1.2',
+  'R.2.3',
+  'R.2.7',
+  'R.2.9',
+  'R.3.3',
+  'R.3.4',
+  'R.3.5',
+  'R.3.7',
+  'R.4.1',
+  'R.4.6',
+  'R.4.8',
+];
+const PANELE_CONFIRMED = [
+  'R.1.2',
+  'R.2.4',
+  'R.2.7',
+  'R.3.2',
+  'R.3.4',
+  'R.4.1',
+  'R.4.4',
+  'R.4.7',
+  'R.4.8',
+  'R.4.9',
+  'R.4.10',
+];
+const WEDKOWANIE_CONFIRMED = [
+  'R.1.2',
+  'R.2.2',
+  'R.2.3',
+  'R.2.8',
+  'R.3.2',
+  'R.4.1',
+  'R.4.8',
+  'R.4.10',
+];
+const kursyFixtures = validStudyProjects.filter((item) => item.taskId === 'inf03-01-25-01-sg');
+const wedkowanieFixtures = validStudyProjects.filter((item) => item.taskId === 'cke-wedkowanie');
+
 describe('criteria records on independent correct solutions', () => {
   const papers = [
     { id: 'inf03-03-24-06-sg', fixtures: rzekiFixtures, confirmed: ALWAYS_CONFIRMED },
@@ -411,6 +486,10 @@ describe('criteria records on independent correct solutions', () => {
     { id: 'inf03-01-24-01-sg', fixtures: firmaFixtures, confirmed: FIRMA_CONFIRMED },
     { id: 'inf03-05-24-01-sg', fixtures: salonFixtures, confirmed: SALON_CONFIRMED },
     { id: 'inf03-01-24-06-sg', fixtures: motocykleFixtures, confirmed: MOTOCYKLE_CONFIRMED },
+    { id: 'inf03-01-25-01-sg', fixtures: kursyFixtures, confirmed: KURSY_CONFIRMED },
+    { id: 'inf03-06-25-01-sg', fixtures: systemyFixtures, confirmed: SYSTEMY_CONFIRMED },
+    { id: 'inf03-02-25-01-sg', fixtures: paneleFixtures, confirmed: PANELE_CONFIRMED },
+    { id: 'cke-wedkowanie', fixtures: wedkowanieFixtures, confirmed: WEDKOWANIE_CONFIRMED },
   ];
   it('covers every catalogue entry that has criteria', () => {
     expect(
@@ -756,5 +835,182 @@ describe('Motocykle criteria', () => {
       expect(evaluation.find((item) => item.row.id === row)!.probes[0]!.status, row).toBe(
         'not-found',
       );
+  });
+});
+
+const paperCheck = (id: string) => {
+  const entry = catalog.find((item) => item.id === id)!;
+  const confirmed = (files: ProjectFile[]) =>
+    evaluateCriteria(entry.criteria!, files)
+      .filter((item) => item.confirmed)
+      .map((item) => item.row.id);
+  const content = (files: ProjectFile[], path: string) =>
+    files.find((file) => file.path === path)!.content;
+  return { entry, confirmed, content };
+};
+
+describe('criteria read from technikinformatyk.pl copies', () => {
+  const counts: Record<string, [string, number][]> = {
+    'inf03-01-25-01-sg': [
+      ['R.1', 6],
+      ['R.2', 10],
+      ['R.3', 6],
+      ['R.4', 10],
+      ['R.5', 8],
+    ],
+    'inf03-06-25-01-sg': [
+      ['R.1', 6],
+      ['R.2', 10],
+      ['R.3', 7],
+      ['R.4', 10],
+      ['R.5', 7],
+    ],
+    'inf03-02-25-01-sg': [
+      ['R.1', 6],
+      ['R.2', 10],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 9],
+    ],
+    // The printed R.2.10 row is empty.
+    'cke-wedkowanie': [
+      ['R.1', 6],
+      ['R.2', 9],
+      ['R.3', 3],
+      ['R.4', 10],
+      ['R.5', 6],
+    ],
+  };
+  for (const [id, expected] of Object.entries(counts))
+    it(`${id}: keeps the printed row count and links the reviewed copy`, () => {
+      const { entry } = paperCheck(id);
+      expect(entry.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual(
+        expected,
+      );
+      const copy = entry.attachments.find(
+        (attachment) => attachment.sha256 === entry.criteria!.sha256,
+      )!;
+      expect(copy.url).toMatch(/^https:\/\/technikinformatyk\.pl\//);
+      expect(copy.type).toBe('pdf');
+      expect(entry.criteria!.groups.map((group) => group.result)).toEqual(entry.handIn!.results);
+    });
+});
+
+describe('Kursy komputerowe criteria', () => {
+  const { confirmed, content } = paperCheck('inf03-01-25-01-sg');
+  const base = kursyFixtures[0]!.files;
+  it('removes only the affected row for targeted mistakes', () => {
+    const style = content(base, 'style.css');
+    const mistakes: [string, string, string, string][] = [
+      ['style.css', 'list-style-type:circle', 'list-style-type:square', 'R.4.5'],
+      ['style.css', 'width:60%', 'width:70%', 'R.4.4'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      expect(style, row).toContain(search);
+      const files = replace(base, path, style.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(KURSY_CONFIRMED.filter((id) => id !== row));
+    }
+  });
+});
+
+describe('Systemy liczbowe criteria', () => {
+  const { confirmed, content } = paperCheck('inf03-06-25-01-sg');
+  const base = systemyFixtures[0]!.files;
+  it('maps the course fixture mistakes to their rows', () => {
+    const removed: Record<string, string> = {
+      'structure/footer': 'R.3.7',
+      'table/header-row': 'R.2.7',
+      'converter/input': 'R.3.4',
+      'glossary/link': 'R.3.3',
+    };
+    for (const mistake of systemyHtmlMistakes) {
+      const row = removed[mistake.activityId];
+      expect(row, mistake.activityId).toBeDefined();
+      const page = content(base, mistake.path);
+      expect(page, mistake.activityId).toContain(mistake.source);
+      const files = replace(base, mistake.path, page.replace(mistake.source, mistake.replacement));
+      expect(confirmed(files), mistake.activityId).toEqual(
+        SYSTEMY_CONFIRMED.filter((id) => id !== row),
+      );
+    }
+  });
+  it('accepts the white colour in any spelling and rejects another colour', () => {
+    const style = content(base, 'styl.css');
+    for (const colour of ['#FFF', '#ffffff', 'White'])
+      expect(
+        confirmed(replace(base, 'styl.css', style.replace('color: white', `color: ${colour}`))),
+        colour,
+      ).toEqual(SYSTEMY_CONFIRMED);
+    expect(
+      confirmed(replace(base, 'styl.css', style.replace('color: white', 'color: ivory'))),
+    ).toEqual(SYSTEMY_CONFIRMED.filter((id) => id !== 'R.4.1'));
+  });
+});
+
+describe('Panele podłogowe criteria', () => {
+  const { confirmed, content } = paperCheck('inf03-02-25-01-sg');
+  const base = paneleFixtures[0]!.files;
+  it('maps the course fixture mistakes to their rows', () => {
+    const removed: Record<string, string | undefined> = {
+      // h5 placement and the table layout are left to the learner.
+      'structure/footer': undefined,
+      'offer/merged-header': undefined,
+      'calculator-page/sizes': 'R.3.4',
+      'structure/menu': 'R.3.2',
+    };
+    for (const mistake of paneleHtmlMistakes) {
+      expect(Object.keys(removed), mistake.activityId).toContain(mistake.activityId);
+      const page = content(base, mistake.path);
+      expect(page, mistake.activityId).toContain(mistake.source);
+      const files = replace(base, mistake.path, page.replace(mistake.source, mistake.replacement));
+      const row = removed[mistake.activityId];
+      expect(confirmed(files), mistake.activityId).toEqual(
+        PANELE_CONFIRMED.filter((id) => id !== row),
+      );
+    }
+  });
+  it('needs one shared name for the three radio buttons', () => {
+    const page = content(base, 'koszty.html');
+    const split = page.replace('name="panel" id="deska"', 'name="deska" id="deska"');
+    expect(split).not.toBe(page);
+    expect(confirmed(replace(base, 'koszty.html', split))).toEqual(
+      PANELE_CONFIRMED.filter((id) => id !== 'R.3.4'),
+    );
+  });
+});
+
+describe('Wędkowanie criteria', () => {
+  const { confirmed, content } = paperCheck('cke-wedkowanie');
+  const base = wedkowanieFixtures[0]!.files;
+  it('removes only the affected row for targeted mistakes', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['wedkuj.php', '<th>Gatunek</th>', '<td>Gatunek</td>', 'R.2.8'],
+      ['wedkuj.php', 'href="kwerendy.txt"', 'href="kwerendy.sql"', 'R.3.2'],
+      ['styl_1.css', '7px DimGray', '7px Gray', 'R.4.8'],
+      [
+        'styl_1.css',
+        'tr:hover{background-color:#4FB3BF}',
+        'tr:hover{background-color:#4FB3BE}',
+        'R.4.10',
+      ],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = content(base, path);
+      expect(original, row).toContain(search);
+      const files = replace(base, path, original.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(WEDKOWANIE_CONFIRMED.filter((id) => id !== row));
+    }
+    const grey = content(base, 'styl_1.css').replace('7px DimGray', '7px dimgrey');
+    expect(confirmed(replace(base, 'styl_1.css', grey))).toEqual(WEDKOWANIE_CONFIRMED);
+  });
+  it('rejects UNSIGNED before the type in query 4', () => {
+    const queries = content(base, 'kwerendy.txt');
+    const row = (files: ProjectFile[]) =>
+      evaluateCriteria(paperCheck('cke-wedkowanie').entry.criteria!, files).find(
+        (item) => item.row.id === 'R.1.6',
+      )!.probes[0]!.status;
+    expect(row(base)).toBe('passed');
+    const wrong = queries.replace('TINYINT UNSIGNED', 'UNSIGNED TINYINT');
+    expect(row(replace(base, 'kwerendy.txt', wrong))).toBe('not-found');
   });
 });

@@ -16,6 +16,7 @@ import type {
 import { htmlSource } from './course-diagnostics-html';
 import type { ExamReview, ResultReview } from './exam-report';
 import { fileBytes, readImageFacts } from './graphics-check';
+import { CSS_NAMED_COLORS } from './css-colors';
 import { indexInspectorCss } from './inspector/css-index';
 import { attributeMatches, readableSelector } from './project-checks';
 
@@ -178,6 +179,14 @@ export function normalizeSelector(selector: string) {
     .replace(/\s+/g, ' ');
 }
 
+/** One spelling per colour: named colours and #rgb become six-digit hex, so White, #fff and #FFFFFF match. */
+export function canonicalCssToken(token: string) {
+  const lower = token.toLowerCase();
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(lower);
+  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+  return Object.hasOwn(CSS_NAMED_COLORS, lower) ? CSS_NAMED_COLORS[lower]! : lower;
+}
+
 function cssTokens(value: string) {
   return new Set(
     value
@@ -185,7 +194,8 @@ function cssTokens(value: string) {
       .replace(/!important/g, '')
       .replace(/["']/g, '')
       .split(/[\s,/]+/)
-      .filter(Boolean),
+      .filter(Boolean)
+      .map(canonicalCssToken),
   );
 }
 
@@ -224,7 +234,7 @@ function probeCss(
       evidence: `Nie znaleziono ${probe.properties.join(' ani ')} dla ${where} w ${file.path}.`,
     };
   const tokens = cssTokens(last.value);
-  const missing = probe.tokens.filter((token) => !tokens.has(token.toLowerCase()));
+  const missing = probe.tokens.filter((token) => !tokens.has(canonicalCssToken(token)));
   return missing.length
     ? {
         status: 'not-found',

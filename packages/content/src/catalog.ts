@@ -1,9 +1,13 @@
 import type { CatalogEntry } from '@zdaj/shared';
 import { chatCriteria } from './criteria-chat.js';
 import { firmaCriteria } from './criteria-firma.js';
+import { kursyCriteria } from './criteria-kursy.js';
 import { motocykleCriteria } from './criteria-motocykle.js';
+import { paneleCriteria } from './criteria-panele.js';
 import { rzekiCriteria } from './criteria-rzeki.js';
 import { salonCriteria } from './criteria-salon.js';
+import { systemyCriteria } from './criteria-systemy.js';
+import { wedkowanieCriteria } from './criteria-wedkowanie.js';
 
 /** Source metadata only. No third-party exam files are redistributed by this package. */
 export const catalog: CatalogEntry[] = [
@@ -39,7 +43,15 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: 'eead99c079cd92942a37709a892037bacc6052f9aec34fad10da2c2aff13aa14',
       },
+      {
+        title:
+          'Kryteria zgodnego arkusza INF.03-01-22.06-SG — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758021676_inf_03_2022_06_01_SG_zo.pdf',
+        type: 'pdf',
+        sha256: '66085ba02695219925f8e0c14f7afef005df0c54b3ee3cf29b5d728a191bb6d5',
+      },
     ],
+    criteria: wedkowanieCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -110,7 +122,14 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: '992564aa3c406c5099ec5ba245a00fcaa4541b614e2c3c9bf22fe904510f260c',
       },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758023520_inf_03_2025_01_01_SG_zo.pdf',
+        type: 'pdf',
+        sha256: 'b887346c4009e07a7c8f6545bc792c49d308b9e36a885b8b04735a5d680d3a13',
+      },
     ],
+    criteria: kursyCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -710,7 +729,14 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: '32b114fa2a51cd9b9ccdcff81aabcdfd8f9ab9e8441c6ab16cd770a23d29c411',
       },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758023640_inf_03_2025_01_06_SG_zo.pdf',
+        type: 'pdf',
+        sha256: '7cd4d89f6cfdfc4d1111f9ec3b7b9c330a407787e011cd18023669ea62fae273',
+      },
     ],
+    criteria: systemyCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -788,7 +814,14 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: '3064004584a1a86f9e96da1e00eb51ba17e9e4168b1b566392d33fff680f61d3',
       },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758023541_inf_03_2025_01_02_SG_zo.pdf',
+        type: 'pdf',
+        sha256: '0630886c6e54d54fc46756a9388fe86cfad160e8699ffdc9daed4787cc5b02d5',
+      },
     ],
+    criteria: paneleCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',

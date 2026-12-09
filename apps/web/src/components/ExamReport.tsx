@@ -62,7 +62,9 @@ export function ExamReport({
       ? examTiming(attempt.deadlineAt, attempt.submittedAt, limitMinutes)
       : null;
   const station = attempt.mode === 'egzamin' ? readStation(attempt.id) : undefined;
-  const criteria = entry.attachments.find((item) => /kryteri|zasad/i.test(item.title));
+  const criteria =
+    entry.attachments.find((item) => entry.criteria && item.sha256 === entry.criteria.sha256) ??
+    entry.attachments.find((item) => /kryteri|zasad/i.test(item.title));
 
   return (
     <section className="exam-report" aria-labelledby="exam-report-title">
