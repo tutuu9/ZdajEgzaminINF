@@ -1,4 +1,4 @@
-type ResultCategory = 'database' | 'content' | 'behaviour' | 'style' | 'script' | 'graphics';
+export type ResultCategory = 'database' | 'content' | 'behaviour' | 'style' | 'script' | 'graphics';
 
 const resultCategories = new Map<string, ResultCategory>([
   ['operacje na bazie danych', 'database'],
@@ -120,6 +120,10 @@ const practiceSteps: Record<string, Partial<Record<ResultCategory, string>>> = {
     script: 'script',
   },
 };
+
+export function resultCategory(result: string): ResultCategory | undefined {
+  return resultCategories.get(result);
+}
 
 export function practiceStepForResult(taskId: string, result: string): string | undefined {
   const category = resultCategories.get(result);

@@ -353,6 +353,7 @@ const backup = (attempts = [attempt()]): ProgressBackup => ({
   level: 'beginner',
   completedLessons: [],
   learning: {},
+  examReviews: {},
 });
 
 describe('versioned project backups', () => {
@@ -531,5 +532,37 @@ describe('conflict-preserving backup merge', () => {
     const copy = Object.keys(result.learning)[0]!;
     expect(copy.slice(9)).toHaveLength(128);
     expect(() => validateBackupLearning(result.learning, [])).not.toThrow();
+  });
+});
+
+describe('exam reviews in backups', () => {
+  const review = { confirmedFiles: ['kw1.jpg'], results: {}, criteria: { 'R.1.1': 'yes' } };
+  it('keeps reviews of the backup attempts and drops foreign or malformed ones', () => {
+    const data = readProgressBackup({
+      ...backup([attempt()]),
+      examReviews: {
+        'attempt-1': { ...review, results: { skrypt: 'done', other: 'maybe' } },
+        'not-in-backup': review,
+      },
+    });
+    expect(data.examReviews).toEqual({
+      'attempt-1': { ...review, results: { skrypt: 'done' } },
+    });
+    expect(readProgressBackup(backup([attempt()])).examReviews).toEqual({});
+    expect(
+      readProgressBackup({ ...backup([attempt()]), examReviews: { 'attempt-1': 'broken' } })
+        .examReviews,
+    ).toEqual({});
+  });
+  it('reports the backup id of an attempt stored under a new id', () => {
+    const local = attempt();
+    const incoming = structuredClone(local);
+    incoming.files![0]!.content = '<h1>Inna wersja</h1>';
+    const merged = planBackupMerge([local], {}, backup([incoming]), () => 'renamed-1');
+    expect(merged.attempts.map((item) => item.id)).toEqual(['renamed-1']);
+    expect(merged.sources).toEqual({ 'renamed-1': 'attempt-1' });
+    expect(planBackupMerge([], {}, backup([incoming])).sources).toEqual({
+      'attempt-1': 'attempt-1',
+    });
   });
 });

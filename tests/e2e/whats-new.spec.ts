@@ -9,7 +9,7 @@ test('the release history opens from the footer, newest first, without unpublish
   await expect(page).toHaveTitle('Co nowego — Zdaj Egzamin INF');
   const releases = page.locator('.whats-new-release');
   await expect(releases.first()).toContainText('Najnowsza');
-  await expect(releases.first().locator('.whats-new-version')).toHaveText(/^v2\./);
+  await expect(releases.first().locator('.whats-new-version')).toHaveText(/^v3\./);
   await expect(page.locator('.whats-new-version', { hasText: 'v1.0.0' })).toBeVisible();
   await expect(page.locator('.whats-new-version', { hasText: 'v1.6.0' })).toHaveCount(0);
   // Deployment and verification paragraphs stay in the release documents.

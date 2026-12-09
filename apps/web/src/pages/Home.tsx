@@ -16,6 +16,7 @@ import { useApp } from '../context';
 import { resumeHref, resumeStep } from '../resume';
 import { EmptyState, LevelPicker, Loading, TopicIcon } from '../components/common';
 import { StudyPlanCard } from '../components/StudyPlanCard';
+import { ReadinessMap } from '../components/ReadinessMap';
 
 export function Home() {
   const { data, loading, level, setLevel, attempts, completed } = useApp();
@@ -83,6 +84,7 @@ export function Home() {
         <ChevronRight size={18} aria-hidden="true" />
       </Link>
       <StudyPlanCard />
+      <ReadinessMap />
       {(data.shortPractice || data.groupByPractice || data.postPractice) && (
         <Link className="learning-callout glass-panel" to="/nauka/15-minut">
           <Clock3 size={24} aria-hidden="true" />

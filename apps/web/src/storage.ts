@@ -10,6 +10,7 @@ import {
 } from '@zdaj/shared';
 import { extractBrowserZip, safePath } from './safe-zip';
 import { planBackupMerge, readProgressBackup, type LearningValue } from './backup-merge';
+import { restoreReview, storedReview, type ExamReview } from './exam-report';
 export { safePath } from './safe-zip';
 
 const database = () =>
@@ -296,14 +297,21 @@ export async function exportProgress(): Promise<void> {
       learningKeys.map(async (key) => [String(key), await db.get('learning', key)]),
     ),
   );
+  const attempts = await listAttempts();
+  const examReviews: Record<string, ExamReview> = {};
+  for (const attempt of attempts) {
+    const review = storedReview(attempt.id);
+    if (review) examReviews[attempt.id] = review;
+  }
   const payload = {
     format: 'zdaj-egzamin-inf',
     version: 2,
     exportedAt: new Date().toISOString(),
-    attempts: await listAttempts(),
+    attempts,
     level: await getLevel(),
     completedLessons: await completedLessons(),
     learning,
+    examReviews,
   };
   const bytes = strToU8(JSON.stringify(payload));
   if (bytes.length > MAX_EXTRACTED_BYTES)
@@ -316,6 +324,25 @@ export async function exportProgress(): Promise<void> {
     `zdaj-inf-postep-${new Date().toISOString().slice(0, 10)}.zip`,
   );
 }
+/**
+ * Restores report reviews after an import, never over a review this browser already has. An
+ * attempt stored under a new id gets the review of its backup id; an attempt already present
+ * under the same id (a skipped duplicate) gets its own.
+ */
+function restoreReviews(
+  reviews: Record<string, ExamReview>,
+  sources: Record<string, string>,
+  existing: Set<string>,
+) {
+  const imported = new Set(Object.values(sources));
+  for (const [id, source] of Object.entries(sources)) {
+    const review = reviews[source];
+    if (review) restoreReview(id, review);
+  }
+  for (const [id, review] of Object.entries(reviews))
+    if (!imported.has(id) && existing.has(id)) restoreReview(id, review);
+}
+
 export async function importProgress(file: File): Promise<number> {
   if (file.size > MAX_EXTRACTED_BYTES)
     throw new Error('Kopia postępu jest zbyt duża (limit 50 MiB).');
@@ -339,6 +366,7 @@ export async function importProgress(file: File): Promise<number> {
     if ((await tx.objectStore('preferences').get('level')) === undefined)
       await tx.objectStore('preferences').put(data.level, 'level');
     await tx.done;
+    restoreReviews(data.examReviews, additions.sources, new Set(existing.map(({ id }) => id)));
   } catch (cause) {
     try {
       tx.abort();

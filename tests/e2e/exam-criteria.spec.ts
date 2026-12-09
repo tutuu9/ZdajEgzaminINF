@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import type { AttemptSnapshot } from '@zdaj/shared';
 import { examStudyGuides } from '../../packages/content/src/exam-study.js';
@@ -120,4 +121,60 @@ test('the report reviews official criteria row by row against the 75% threshold'
       .getByRole('radiogroup', { name: 'Ocena kryterium R.3.1', exact: true })
       .getByLabel('Niespełnione'),
   ).toBeChecked();
+});
+
+test('the readiness map sums the review by area and travels with the progress backup', async ({
+  page,
+  browser,
+}, testInfo) => {
+  const project = await seedRzekiExam(page);
+  const report = page.getByRole('region', { name: 'Podsumowanie próby' });
+  await expect(report.getByRole('status')).toHaveText(
+    'Oceń jeszcze 29 kryteriów. Próg 75% to 30 z 39.',
+  );
+  const open = await report.getByRole('radiogroup', { name: /^Ocena kryterium / }).all();
+  for (const group of open) {
+    const id = (await group.getAttribute('aria-label'))!.replace('Ocena kryterium ', '');
+    await decide(page, id, id.startsWith('R.5.') ? 'Niespełnione' : 'Spełnione');
+  }
+  await expect(report.getByRole('status')).toHaveText(
+    'Szacunek: 31 z 39 (79%) — powyżej progu 75%.',
+  );
+
+  const expectMap = async (target: Page) => {
+    await target.goto('/nauka');
+    const map = target.getByRole('region', { name: 'Mapa gotowości' });
+    await expect(map).toContainText('Praktyka · próg 75%31 z 39 (79%)');
+    const areas = map.getByRole('list', { name: 'Obszary części praktycznej' });
+    await expect(areas.getByRole('listitem')).toHaveCount(5);
+    await expect(areas.getByRole('listitem').filter({ hasText: 'Skrypt' })).toContainText(
+      '0 z 8 (0%)',
+    );
+    await expect(map).toContainText('Najsłabszy obszar: Skrypt (JavaScript lub PHP)');
+    await expect(map).toContainText('To szacunek z Twoich ocen i kontroli platformy');
+    return map;
+  };
+  const map = await expectMap(page);
+  await map.getByRole('link', { name: 'Otwórz raport próby' }).click();
+  await expect(page).toHaveURL(new RegExp(`proba=${project.id}`));
+  await expect(page.getByRole('status')).toHaveText('Szacunek: 31 z 39 (79%) — powyżej progu 75%.');
+
+  // A backup carries the row decisions to another browser.
+  await page.goto('/moje-prace');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Eksportuj postęp', exact: true }).click();
+  const archive = await readFile((await (await download).path())!);
+  const restored = await browser.newPage({ baseURL: testInfo.project.use.baseURL });
+  try {
+    await restored.goto('/moje-prace');
+    await restored.locator('input[type=file]').setInputFiles({
+      name: 'postep.zip',
+      mimeType: 'application/zip',
+      buffer: archive,
+    });
+    await expect(restored.getByRole('status')).toContainText('Wczytano kopię');
+    await expectMap(restored);
+  } finally {
+    await restored.close();
+  }
 });

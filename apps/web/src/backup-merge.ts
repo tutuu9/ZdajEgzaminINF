@@ -1,5 +1,6 @@
 import type { AttemptSnapshot, Level } from '@zdaj/shared';
 import { validateBackupAttempts, validateBackupLearning } from './backup-validation';
+import { parseReview, type ExamReview } from './exam-report';
 
 export type LearningValue = string | { completedAt: string };
 export interface ProgressBackup {
@@ -10,6 +11,8 @@ export interface ProgressBackup {
   level: Level;
   completedLessons: string[];
   learning: Record<string, LearningValue>;
+  /** Exam report reviews by attempt id; backups made before they were included have none. */
+  examReviews: Record<string, ExamReview>;
 }
 
 export function readProgressBackup(value: unknown): ProgressBackup {
@@ -29,6 +32,14 @@ export function readProgressBackup(value: unknown): ProgressBackup {
   const validated = validateBackupLearning(data.learning, data.completedLessons);
   const learning: Record<string, LearningValue> = { ...validated.records, ...validated.exercises };
   for (const id of validated.completed) learning[id] ??= { completedAt: data.exportedAt };
+  const examReviews: Record<string, ExamReview> = Object.create(null) as Record<string, ExamReview>;
+  const attemptIds = new Set(attempts.map((attempt) => attempt.id));
+  if (data.examReviews && typeof data.examReviews === 'object' && !Array.isArray(data.examReviews))
+    for (const [id, value] of Object.entries(data.examReviews)) {
+      // A review only travels with its own attempt; anything else is dropped.
+      const review = attemptIds.has(id) ? parseReview(value) : undefined;
+      if (review) examReviews[id] = review;
+    }
   return {
     format: 'zdaj-egzamin-inf',
     version: data.version,
@@ -37,6 +48,7 @@ export function readProgressBackup(value: unknown): ProgressBackup {
     level: data.level as Level,
     completedLessons: validated.completed,
     learning,
+    examReviews,
   };
 }
 
@@ -61,7 +73,13 @@ export function planBackupMerge(
   existingLearning: Record<string, LearningValue>,
   incoming: ProgressBackup,
   makeId: () => string = () => crypto.randomUUID(),
-): { attempts: AttemptSnapshot[]; learning: Record<string, LearningValue>; conflicts: number } {
+): {
+  attempts: AttemptSnapshot[];
+  learning: Record<string, LearningValue>;
+  conflicts: number;
+  /** The backup id of each imported attempt, keyed by the id it is stored under. */
+  sources: Record<string, string>;
+} {
   const attempts: AttemptSnapshot[] = [],
     learning: Record<string, LearningValue> = Object.create(null) as Record<string, LearningValue>;
   const known = new Map(existing.map((attempt) => [attempt.id, attempt]));
@@ -72,6 +90,7 @@ export function planBackupMerge(
   };
   existing.forEach(remember);
   let conflicts = 0;
+  const sources: Record<string, string> = Object.create(null) as Record<string, string>;
   for (const source of incoming.attempts) {
     const fingerprint = projectIdentity(source);
     const duplicate = identities
@@ -105,6 +124,7 @@ export function planBackupMerge(
     known.set(imported.id, imported);
     remember(imported);
     attempts.push(imported);
+    sources[imported.id] = source.id;
   }
   const allLearning = { ...existingLearning };
   for (const [key, value] of Object.entries(incoming.learning)) {
@@ -146,5 +166,5 @@ export function planBackupMerge(
     allLearning[copyKey] = storedValue;
     conflicts++;
   }
-  return { attempts, learning, conflicts };
+  return { attempts, learning, conflicts, sources };
 }
