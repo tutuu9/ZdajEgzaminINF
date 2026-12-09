@@ -13,9 +13,9 @@ test('papers can be filtered by session and without PHP, and the view survives a
 
   await page.getByLabel('Sesja').selectOption('2026');
   await expect(page).toHaveURL(/rok=2026/);
-  const in2026 = await rows.count();
-  expect(in2026).toBeGreaterThan(0);
-  expect(in2026).toBeLessThan(total);
+  // The list re-renders after the address changes; count() does not wait for it.
+  await expect.poll(() => rows.count()).toBeLessThan(total);
+  expect(await rows.count()).toBeGreaterThan(0);
   for (const label of await rows.locator('.subtle-label').allTextContents())
     expect(label).toMatch(/· (styczeń|czerwiec) 2026$/);
 

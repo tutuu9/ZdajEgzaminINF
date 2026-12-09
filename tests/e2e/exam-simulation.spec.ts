@@ -124,7 +124,7 @@ test('the report after hand-in shows time, files and the criteria review without
 });
 
 test('a paper without a criteria record keeps the per-result self-review', async ({ page }) => {
-  await seedExam(page, { minutesLeft: -5, handedInAfter: 100, taskId: 'inf03-05-24-01-sg' });
+  await seedExam(page, { minutesLeft: -5, handedInAfter: 100, taskId: 'inf03-06-25-01-sg' });
   await page.getByRole('tab', { name: /Raport/ }).click();
   const report = page.getByRole('region', { name: 'Podsumowanie próby' });
   await expect(report.getByRole('radiogroup', { name: /^Ocena kryterium / })).toHaveCount(0);

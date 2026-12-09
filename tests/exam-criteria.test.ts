@@ -15,6 +15,7 @@ import { loadReview } from '../apps/web/src/exam-report';
 import { rzekiFixtures, rzekiHtmlMistakes } from '../fixtures/study/rzeki';
 import { chatFixtures, chatHtmlMistakes } from '../fixtures/study/chat';
 import { firmaFixtures, firmaHtmlMistakes } from '../fixtures/study/firma';
+import { salonFixtures, salonHtmlMistakes } from '../fixtures/study/salon';
 
 const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
 const criteria = rzeki.criteria!;
@@ -392,6 +393,9 @@ describe('criteria helpers', () => {
 
 const FIRMA_CONFIRMED = ['R.2.1', 'R.2.2', 'R.2.3', 'R.2.10', 'R.3.3', 'R.4.1', 'R.4.9', 'R.4.10'];
 
+// Salon's R.2 rows also need closed tags, which the probes do not judge.
+const SALON_CONFIRMED = ['R.1.2', 'R.3.2', 'R.3.3', 'R.4.1', 'R.4.9', 'R.4.10'];
+
 describe('criteria records on independent correct solutions', () => {
   const papers = [
     { id: 'inf03-03-24-06-sg', fixtures: rzekiFixtures, confirmed: ALWAYS_CONFIRMED },
@@ -402,6 +406,7 @@ describe('criteria records on independent correct solutions', () => {
     },
     // R.1.7 needs animacja.gif, which the code fixtures leave to the learner.
     { id: 'inf03-01-24-01-sg', fixtures: firmaFixtures, confirmed: FIRMA_CONFIRMED },
+    { id: 'inf03-05-24-01-sg', fixtures: salonFixtures, confirmed: SALON_CONFIRMED },
   ];
   it('covers every catalogue entry that has criteria', () => {
     expect(
@@ -575,5 +580,90 @@ describe('Firma IT criteria', () => {
       (item) => item.row.id === 'R.2.7',
     )!;
     expect(hint.probes[0]!.status).toBe('not-found');
+  });
+});
+
+describe('Salon kosmetyczny criteria', () => {
+  const salon = catalog.find((entry) => entry.id === 'inf03-05-24-01-sg')!;
+  const base = salonFixtures[0]!.files;
+  const confirmed = (files: ProjectFile[]) =>
+    evaluateCriteria(salon.criteria!, files)
+      .filter((item) => item.confirmed)
+      .map((item) => item.row.id);
+  it('keeps the 2024 sample count and pins the reviewed copy', () => {
+    expect(salon.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 6],
+      ['R.2', 8],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 6],
+    ]);
+    expect(salon.attachments.map((attachment) => attachment.sha256)).toContain(
+      salon.criteria!.sha256,
+    );
+    expect(
+      salon.criteria!.groups.find((group) => group.id === 'R.2')!.rows.some((row) => row.confirms),
+    ).toBe(false);
+  });
+  it('removes only the affected row for targeted mistakes', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['index.html', 'href="twarz.html"', 'href="twarz.htm"', 'R.3.2'],
+      ['index.html', 'class="home">Strona główna', 'class="home">Start', 'R.3.3'],
+      ['styl7.css', '*{font-family:Cambria,serif}', '*{font-family:Georgia,serif}', 'R.4.1'],
+      ['styl7.css', 'ul{list-style-type:circle}', 'ul{list-style-type:square}', 'R.4.9'],
+      ['styl7.css', 'border:1px dashed Indigo', 'border:1px dotted Indigo', 'R.4.10'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = base.find((file) => file.path === path)!.content;
+      expect(original, row).toContain(search);
+      const files = replace(base, path, original.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(SALON_CONFIRMED.filter((id) => id !== row));
+    }
+    const noQueries = base.filter((file) => file.path !== 'kwerendy.txt');
+    expect(confirmed(noQueries)).toEqual(SALON_CONFIRMED.filter((id) => id !== 'R.1.2'));
+  });
+  it('turns the course fixture mistakes into hints, not confirmations', () => {
+    const hints: Record<string, [string, number]> = {
+      'offer/nested': ['R.2.6', 2],
+      'calculator-html/makeup': ['R.2.8', 0],
+      'structure/style-link': ['R.3.5', 0],
+    };
+    for (const mistake of salonHtmlMistakes) {
+      const original = base.find((file) => file.path === mistake.path)!.content;
+      const files = replace(
+        base,
+        mistake.path,
+        original.replace(mistake.source, mistake.replacement),
+      );
+      expect(confirmed(files), mistake.activityId).toEqual(SALON_CONFIRMED);
+      const [row, probe] = hints[mistake.activityId]!;
+      const evaluation = evaluateCriteria(salon.criteria!, files).find(
+        (item) => item.row.id === row,
+      )!;
+      expect(evaluation.probes[probe]!.status, mistake.activityId).toBe('not-found');
+    }
+  });
+  it('reads the four queries in both fixture spellings', () => {
+    for (const fixture of salonFixtures) {
+      const evaluation = evaluateCriteria(salon.criteria!, fixture.files);
+      for (const row of ['R.1.3', 'R.1.4', 'R.1.5', 'R.1.6'])
+        expect(
+          evaluation.find((item) => item.row.id === row)!.probes[0]!.status,
+          `${fixture.variant} ${row}`,
+        ).toBe('passed');
+    }
+    const wrong = replace(
+      base,
+      'kwerendy.txt',
+      base
+        .find((file) => file.path === 'kwerendy.txt')!
+        .content.replace('cena >= 50', 'cena > 50')
+        .replace('GRANT SELECT,UPDATE', 'GRANT SELECT'),
+    );
+    const evaluation = evaluateCriteria(salon.criteria!, wrong);
+    for (const row of ['R.1.3', 'R.1.6'])
+      expect(evaluation.find((item) => item.row.id === row)!.probes[0]!.status, row).toBe(
+        'not-found',
+      );
   });
 });

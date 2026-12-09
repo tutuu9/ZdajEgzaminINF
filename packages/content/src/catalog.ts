@@ -2,6 +2,7 @@ import type { CatalogEntry } from '@zdaj/shared';
 import { chatCriteria } from './criteria-chat.js';
 import { firmaCriteria } from './criteria-firma.js';
 import { rzekiCriteria } from './criteria-rzeki.js';
+import { salonCriteria } from './criteria-salon.js';
 
 /** Source metadata only. No third-party exam files are redistributed by this package. */
 export const catalog: CatalogEntry[] = [
@@ -534,6 +535,7 @@ export const catalog: CatalogEntry[] = [
         original: { width: 900, height: 381 },
       },
     ],
+    criteria: salonCriteria,
   },
   {
     id: 'inf03-02-24-06-sg',
