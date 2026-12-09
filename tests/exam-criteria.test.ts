@@ -16,6 +16,7 @@ import { rzekiFixtures, rzekiHtmlMistakes } from '../fixtures/study/rzeki';
 import { chatFixtures, chatHtmlMistakes } from '../fixtures/study/chat';
 import { firmaFixtures, firmaHtmlMistakes } from '../fixtures/study/firma';
 import { salonFixtures, salonHtmlMistakes } from '../fixtures/study/salon';
+import { motocykleFixtures, motocykleHtmlMistakes } from '../fixtures/study/motocykle';
 
 const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
 const criteria = rzeki.criteria!;
@@ -396,6 +397,8 @@ const FIRMA_CONFIRMED = ['R.2.1', 'R.2.2', 'R.2.3', 'R.2.10', 'R.3.3', 'R.4.1', 
 // Salon's R.2 rows also need closed tags, which the probes do not judge.
 const SALON_CONFIRMED = ['R.1.2', 'R.3.2', 'R.3.3', 'R.4.1', 'R.4.9', 'R.4.10'];
 
+const MOTOCYKLE_CONFIRMED = ['R.1.2', 'R.2.2', 'R.2.3', 'R.2.8', 'R.4.1', 'R.4.5', 'R.4.10'];
+
 describe('criteria records on independent correct solutions', () => {
   const papers = [
     { id: 'inf03-03-24-06-sg', fixtures: rzekiFixtures, confirmed: ALWAYS_CONFIRMED },
@@ -407,6 +410,7 @@ describe('criteria records on independent correct solutions', () => {
     // R.1.7 needs animacja.gif, which the code fixtures leave to the learner.
     { id: 'inf03-01-24-01-sg', fixtures: firmaFixtures, confirmed: FIRMA_CONFIRMED },
     { id: 'inf03-05-24-01-sg', fixtures: salonFixtures, confirmed: SALON_CONFIRMED },
+    { id: 'inf03-01-24-06-sg', fixtures: motocykleFixtures, confirmed: MOTOCYKLE_CONFIRMED },
   ];
   it('covers every catalogue entry that has criteria', () => {
     expect(
@@ -661,6 +665,93 @@ describe('Salon kosmetyczny criteria', () => {
         .replace('GRANT SELECT,UPDATE', 'GRANT SELECT'),
     );
     const evaluation = evaluateCriteria(salon.criteria!, wrong);
+    for (const row of ['R.1.3', 'R.1.6'])
+      expect(evaluation.find((item) => item.row.id === row)!.probes[0]!.status, row).toBe(
+        'not-found',
+      );
+  });
+});
+
+describe('Motocykle criteria', () => {
+  const moto = catalog.find((entry) => entry.id === 'inf03-01-24-06-sg')!;
+  const base = motocykleFixtures[0]!.files;
+  const confirmed = (files: ProjectFile[]) =>
+    evaluateCriteria(moto.criteria!, files)
+      .filter((item) => item.confirmed)
+      .map((item) => item.row.id);
+  it('keeps the 2024 sample count and pins the reviewed copy', () => {
+    expect(moto.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 6],
+      ['R.2', 8],
+      ['R.3', 3],
+      ['R.4', 10],
+      ['R.5', 8],
+    ]);
+    expect(moto.attachments.map((attachment) => attachment.sha256)).toContain(
+      moto.criteria!.sha256,
+    );
+  });
+  it('maps the course fixture mistakes to their rows', () => {
+    const removed: Record<string, string | undefined> = {
+      'html/document': 'R.2.2',
+      'html/title': 'R.2.3',
+      'content/motor-image': 'R.2.8',
+      // Stylesheet, list placement and the description list are never confirmed.
+      'html/stylesheet': undefined,
+      'content/buy-list': undefined,
+      'content/description-list': undefined,
+    };
+    for (const mistake of motocykleHtmlMistakes) {
+      expect(Object.keys(removed), mistake.activityId).toContain(mistake.activityId);
+      const files = replace(base, 'motor.php', mistake.content);
+      const row = removed[mistake.activityId];
+      expect(confirmed(files), mistake.name).toEqual(
+        MOTOCYKLE_CONFIRMED.filter((id) => id !== row),
+      );
+    }
+  });
+  it('removes only the affected row for targeted CSS mistakes', () => {
+    const mistakes: [string, string, string][] = [
+      ['* {font-family: Verdana, sans-serif}', '* {font-family: Tahoma, sans-serif}', 'R.4.1'],
+      ['h1,h2 {text-align:center;font-style:italic}', 'h1,h2 {text-align:center}', 'R.4.5'],
+      ['dd:hover {background-color:LightGreen}', 'dd:hover {background-color:Green}', 'R.4.10'],
+    ];
+    const original = base.find((file) => file.path === 'styl.css')!.content;
+    for (const [search, replacement, row] of mistakes) {
+      expect(original, row).toContain(search);
+      const files = replace(base, 'styl.css', original.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(MOTOCYKLE_CONFIRMED.filter((id) => id !== row));
+    }
+    const nested = replace(
+      base,
+      'motor.php',
+      base
+        .find((file) => file.path === 'motor.php')!
+        .content.replace(
+          '<img src="motor.png" alt="motocykl">\n<header>',
+          '<header><img src="motor.png" alt="motocykl">',
+        ),
+    );
+    expect(confirmed(nested)).toEqual(MOTOCYKLE_CONFIRMED.filter((id) => id !== 'R.2.8'));
+  });
+  it('reads the four queries in both fixture spellings', () => {
+    for (const fixture of motocykleFixtures) {
+      const evaluation = evaluateCriteria(moto.criteria!, fixture.files);
+      for (const row of ['R.1.3', 'R.1.4', 'R.1.5', 'R.1.6'])
+        expect(
+          evaluation.find((item) => item.row.id === row)!.probes[0]!.status,
+          `${fixture.variant} ${row}`,
+        ).toBe('passed');
+    }
+    const wrong = replace(
+      base,
+      'kwerendy.txt',
+      base
+        .find((file) => file.path === 'kwerendy.txt')!
+        .content.replace("'Muszyna',", '')
+        .replace('ocena INT', 'ocena VARCHAR(5)'),
+    );
+    const evaluation = evaluateCriteria(moto.criteria!, wrong);
     for (const row of ['R.1.3', 'R.1.6'])
       expect(evaluation.find((item) => item.row.id === row)!.probes[0]!.status, row).toBe(
         'not-found',

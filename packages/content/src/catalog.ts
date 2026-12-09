@@ -1,6 +1,7 @@
 import type { CatalogEntry } from '@zdaj/shared';
 import { chatCriteria } from './criteria-chat.js';
 import { firmaCriteria } from './criteria-firma.js';
+import { motocykleCriteria } from './criteria-motocykle.js';
 import { rzekiCriteria } from './criteria-rzeki.js';
 import { salonCriteria } from './criteria-salon.js';
 
@@ -291,6 +292,7 @@ export const catalog: CatalogEntry[] = [
         original: { width: 1000, height: 750 },
       },
     ],
+    criteria: motocykleCriteria,
   },
   {
     id: 'inf03-03-24-06-sg',
