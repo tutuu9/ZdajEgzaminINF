@@ -112,6 +112,18 @@ const question = z
   );
 const pixels = z.number().int().min(1).max(10_000);
 const probePath = z.string().min(1).max(120);
+const probePattern = z
+  .string()
+  .min(1)
+  .max(500)
+  .refine((pattern) => {
+    try {
+      new RegExp(pattern, 'iu');
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Nieprawidłowe wyrażenie regularne.');
 const criterionProbe = z.discriminatedUnion('kind', [
   z
     .object({
@@ -148,18 +160,15 @@ const criterionProbe = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('source'),
       path: probePath,
-      pattern: z
-        .string()
-        .min(1)
-        .max(500)
-        .refine((pattern) => {
-          try {
-            new RegExp(pattern, 'iu');
-            return true;
-          } catch {
-            return false;
-          }
-        }, 'Nieprawidłowe wyrażenie regularne.'),
+      pattern: probePattern,
+      label: z.string().min(1).max(200),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('script'),
+      page: probePath,
+      pattern: probePattern,
       label: z.string().min(1).max(200),
     })
     .strict(),

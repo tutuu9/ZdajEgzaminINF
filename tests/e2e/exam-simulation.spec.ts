@@ -12,10 +12,16 @@ const RESULTS = [
   'skrypt',
 ];
 
-async function seedExam(page: Page, options: { minutesLeft: number; handedInAfter?: number }) {
+async function seedExam(
+  page: Page,
+  options: { minutesLeft: number; handedInAfter?: number; taskId?: string },
+) {
   await page.goto('/moje-prace');
   await expect(page.getByRole('heading', { name: 'Twoje prace są tutaj.' })).toBeVisible();
-  const guide = examStudyGuides.find((item) => item.taskId === 'inf03-02-24-06-sg')!;
+  const guide = examStudyGuides.find(
+    (item) => item.taskId === (options.taskId ?? 'inf03-02-24-06-sg'),
+  )!;
+  const entry = guide.project!.starterFiles[0]!.path;
   const now = Date.now();
   const deadline = now + options.minutesLeft * 60_000;
   const start = deadline - 150 * 60_000;
@@ -39,7 +45,7 @@ async function seedExam(page: Page, options: { minutesLeft: number; handedInAfte
     revision: 1,
     // The starter project plus one image saved with the wrong letter case.
     files: [...structuredClone(guide.project!.starterFiles), { path: 'jolka.jpg', content: 'x' }],
-    workspace: { view: 'code', activeFile: 'chat.html', previewEntry: 'chat.html', editors: {} },
+    workspace: { view: 'code', activeFile: entry, previewEntry: entry, editors: {} },
   };
   await page.evaluate(
     (value) =>
@@ -71,7 +77,7 @@ test('the final exam stage compares the paper hand-in list with the project', as
   await expect(checklist).toContainText('(masz „jolka.jpg”)');
 });
 
-test('the report after hand-in shows time, files and a self-review without a score', async ({
+test('the report after hand-in shows time, files and the criteria review without a score', async ({
   page,
 }) => {
   const created: string[] = [];
@@ -89,14 +95,17 @@ test('the report after hand-in shows time, files and a self-review without a sco
 
   await report.getByLabel('Mam plik kw1.jpg w folderze').check();
   await expect(report.getByRole('heading', { name: /Pliki do oddania/ })).not.toHaveText(before!);
-  await expect(report.getByRole('status')).toHaveCount(0);
-  for (const result of RESULTS)
-    await report
-      .getByRole('radiogroup', { name: `Samoocena: ${result}` })
-      .getByLabel(result === 'skrypt' ? 'Częściowo' : 'Zrobione')
-      .check();
-  await expect(report.getByRole('status')).toContainText('gotowe: 4 z 5 rezultatów');
-  await expect(report.getByRole('status')).toContainText('To nie jest wynik CKE');
+  // Chat has a criteria record, so its rows replace the five per-result choices.
+  await expect(report.getByRole('radiogroup', { name: /^Samoocena:/ })).toHaveCount(0);
+  const status = report.getByRole('status');
+  await expect(status).toContainText('Próg 75% to 30 z 40.');
+  const open = await report.getByRole('radiogroup', { name: /^Ocena kryterium / }).count();
+  await report
+    .getByRole('radiogroup', { name: 'Ocena kryterium R.1.1', exact: true })
+    .getByLabel('Spełnione', { exact: true })
+    .check();
+  await expect(status).toContainText(`Oceń jeszcze ${open - 1} kryteri`);
+  await expect(report).toContainText('To nie jest wynik CKE');
   await expect(report.getByRole('link', { name: /zasady oceniania/ })).toHaveAttribute(
     'href',
     /technikinformatyk\.pl/,
@@ -106,8 +115,30 @@ test('the report after hand-in shows time, files and a self-review without a sco
   await page.reload();
   await page.getByRole('tab', { name: /Raport/ }).click();
   await expect(page.getByLabel('Mam plik kw1.jpg w folderze')).toBeChecked();
-  await expect(page.getByRole('status')).toContainText('gotowe: 4 z 5 rezultatów');
+  await expect(
+    page
+      .getByRole('radiogroup', { name: 'Ocena kryterium R.1.1', exact: true })
+      .getByLabel('Spełnione', { exact: true }),
+  ).toBeChecked();
   expect(created).toHaveLength(0);
+});
+
+test('a paper without a criteria record keeps the per-result self-review', async ({ page }) => {
+  await seedExam(page, { minutesLeft: -5, handedInAfter: 100, taskId: 'inf03-05-24-01-sg' });
+  await page.getByRole('tab', { name: /Raport/ }).click();
+  const report = page.getByRole('region', { name: 'Podsumowanie próby' });
+  await expect(report.getByRole('radiogroup', { name: /^Ocena kryterium / })).toHaveCount(0);
+  await expect(report.getByRole('status')).toHaveCount(0);
+  for (const result of RESULTS)
+    await report
+      .getByRole('radiogroup', { name: `Samoocena: ${result}` })
+      .getByLabel(result === 'skrypt' ? 'Częściowo' : 'Zrobione')
+      .check();
+  await expect(report.getByRole('status')).toContainText('gotowe: 4 z 5 rezultatów');
+  await expect(report.getByRole('status')).toContainText('To nie jest wynik CKE');
+  await page.reload();
+  await page.getByRole('tab', { name: /Raport/ }).click();
+  await expect(page.getByRole('status')).toContainText('gotowe: 4 z 5 rezultatów');
 });
 
 test('a missing result opens the matching course stage with a separate copy of the exam', async ({
@@ -132,7 +163,10 @@ test('a missing result opens the matching course stage with a separate copy of t
   const report = page.getByRole('region', { name: 'Podsumowanie próby' });
   const practice = report.getByRole('button', { name: /Przećwicz ten etap – skrypt/ });
   await expect(practice).toHaveCount(0);
-  await report.getByRole('radiogroup', { name: 'Samoocena: skrypt' }).getByLabel('Brak').check();
+  await report
+    .getByRole('radiogroup', { name: 'Ocena kryterium R.5.9', exact: true })
+    .getByLabel('Niespełnione', { exact: true })
+    .check();
   await practice.click();
   await expect(page.getByRole('heading', { name: 'Powtórka etapu' })).toBeVisible();
   const step = page.getByLabel('Twój krok');
@@ -146,6 +180,8 @@ test('a missing result opens the matching course stage with a separate copy of t
   await page.goto(`/praktyka/${original.taskId}?proba=${original.id}&widok=report`);
   await expect(report).toContainText('Oddano po 128 z 150 minut.');
   await expect(
-    report.getByRole('radiogroup', { name: 'Samoocena: skrypt' }).getByLabel('Brak'),
+    report
+      .getByRole('radiogroup', { name: 'Ocena kryterium R.5.9', exact: true })
+      .getByLabel('Niespełnione', { exact: true }),
   ).toBeChecked();
 });

@@ -13,6 +13,8 @@ import {
 } from '../apps/web/src/exam-criteria';
 import { loadReview } from '../apps/web/src/exam-report';
 import { rzekiFixtures, rzekiHtmlMistakes } from '../fixtures/study/rzeki';
+import { chatFixtures, chatHtmlMistakes } from '../fixtures/study/chat';
+import { firmaFixtures, firmaHtmlMistakes } from '../fixtures/study/firma';
 
 const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
 const criteria = rzeki.criteria!;
@@ -385,5 +387,193 @@ describe('criteria helpers', () => {
     vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null });
     expect(loadReview('old')).toEqual({ confirmedFiles: ['kw1.jpg'], results: {} });
     expect(loadReview('new').criteria).toEqual({ 'R.1.1': 'yes' });
+  });
+});
+
+const FIRMA_CONFIRMED = ['R.2.1', 'R.2.2', 'R.2.3', 'R.2.10', 'R.3.3', 'R.4.1', 'R.4.9', 'R.4.10'];
+
+describe('criteria records on independent correct solutions', () => {
+  const papers = [
+    { id: 'inf03-03-24-06-sg', fixtures: rzekiFixtures, confirmed: ALWAYS_CONFIRMED },
+    {
+      id: 'inf03-02-24-06-sg',
+      fixtures: chatFixtures,
+      confirmed: ['R.1.2', 'R.2.2', 'R.2.3', 'R.4.1', 'R.4.8'],
+    },
+    // R.1.7 needs animacja.gif, which the code fixtures leave to the learner.
+    { id: 'inf03-01-24-01-sg', fixtures: firmaFixtures, confirmed: FIRMA_CONFIRMED },
+  ];
+  it('covers every catalogue entry that has criteria', () => {
+    expect(
+      catalog
+        .filter((entry) => entry.criteria)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual(papers.map((paper) => paper.id).sort());
+  });
+  for (const paper of papers)
+    it(`${paper.id}: confirms the expected rows and gives no misleading code hint`, () => {
+      const entry = catalog.find((item) => item.id === paper.id)!;
+      expect(() => validateContent('catalog', entry)).not.toThrow();
+      const total = entry.criteria!.groups.flatMap((group) => group.rows).length;
+      expect(total).toBeGreaterThan(30);
+      expect(paper.fixtures.length).toBeGreaterThanOrEqual(2);
+      for (const fixture of paper.fixtures) {
+        const evaluation = evaluateCriteria(entry.criteria!, fixture.files);
+        expect(
+          evaluation.filter((item) => item.confirmed).map((item) => item.row.id),
+          fixture.variant,
+        ).toEqual(paper.confirmed);
+        // Screenshots and edited images are intentionally absent from code fixtures.
+        const misleading = evaluation.flatMap((item) =>
+          item.probes
+            .filter(
+              (probe) => probe.status !== 'passed' && !probe.evidence.startsWith('Brak pliku'),
+            )
+            .map((probe) => `${item.row.id}: ${probe.evidence}`),
+        );
+        expect(misleading, fixture.variant).toEqual([]);
+      }
+    });
+});
+
+describe('Chat criteria', () => {
+  const chat = catalog.find((entry) => entry.id === 'inf03-02-24-06-sg')!;
+  const base = chatFixtures[0]!.files;
+  const confirmed = (files: ProjectFile[]) =>
+    evaluateCriteria(chat.criteria!, files)
+      .filter((item) => item.confirmed)
+      .map((item) => item.row.id);
+  const all = ['R.1.2', 'R.2.2', 'R.2.3', 'R.4.1', 'R.4.8'];
+  it('keeps the 2024 sample count and pins the reviewed copy', () => {
+    expect(chat.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 7],
+      ['R.2', 9],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 9],
+    ]);
+    expect(chat.attachments.map((attachment) => attachment.sha256)).toContain(
+      chat.criteria!.sha256,
+    );
+  });
+  it('removes only the affected row for targeted mistakes', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['chat.html', '<title>Chat</title>', '<title>Rozmowa</title>', 'R.2.3'],
+      ['chat.html', 'lang="pl"', 'lang="en"', 'R.2.2'],
+      ['styl.css', '*{font-family:Garamond,serif}', '*{font-family:Arial}', 'R.4.1'],
+      ['styl.css', 'img{border-radius:50%;', '.avatar{border-radius:50%}img{', 'R.4.8'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = base.find((file) => file.path === path)!.content;
+      expect(original, row).toContain(search);
+      const files = replace(base, path, original.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(all.filter((id) => id !== row));
+    }
+    // The course fixtures' structural mistakes concern rows the platform never confirms.
+    for (const mistake of chatHtmlMistakes) {
+      const original = base.find((file) => file.path === mistake.path)!.content;
+      const files = replace(
+        base,
+        mistake.path,
+        original.replace(mistake.source, mistake.replacement),
+      );
+      expect(confirmed(files), mistake.activityId).toEqual(all);
+    }
+  });
+  it('finds the reply array and click handling in a separate script file', () => {
+    const evaluation = evaluateCriteria(chat.criteria!, base);
+    const statuses = (id: string) =>
+      evaluation.find((item) => item.row.id === id)!.probes.map((probe) => probe.status);
+    expect(statuses('R.5.6')).toEqual(['passed']);
+    expect(statuses('R.3.4')).toEqual(['passed']);
+    const shortArray = replace(
+      base,
+      'chat.js',
+      base
+        .find((file) => file.path === 'chat.js')!
+        .content.replace(/\[[^\]]*\]/, '["Świetnie!", "Ja funduję bilety"]'),
+    );
+    expect(
+      evaluateCriteria(chat.criteria!, shortArray).find((item) => item.row.id === 'R.5.6')!
+        .probes[0]!.status,
+    ).toBe('not-found');
+  });
+});
+
+describe('Firma IT criteria', () => {
+  const firma = catalog.find((entry) => entry.id === 'inf03-01-24-01-sg')!;
+  const base = firmaFixtures[0]!.files;
+  const confirmed = (files: ProjectFile[]) =>
+    evaluateCriteria(firma.criteria!, files)
+      .filter((item) => item.confirmed)
+      .map((item) => item.row.id);
+  it('keeps the 2024 sample count and pins the reviewed copy', () => {
+    expect(firma.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 9],
+      ['R.2', 10],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 8],
+    ]);
+    expect(firma.attachments.map((attachment) => attachment.sha256)).toContain(
+      firma.criteria!.sha256,
+    );
+  });
+  it('confirms the animation file only when a GIF is handed in', () => {
+    // A 1×1 GIF89a.
+    const gif = 'R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=';
+    const withGif = (path: string): ProjectFile[] => [
+      ...base,
+      { path, content: gif, encoding: 'base64' },
+    ];
+    expect(confirmed(withGif('animacja.gif'))).toEqual(['R.1.7', ...FIRMA_CONFIRMED]);
+    expect(confirmed(withGif('animacja.png'))).toEqual(FIRMA_CONFIRMED);
+  });
+  it('removes only the affected row for targeted mistakes', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['index.html', '<title>Firma IT</title>', '<title>Firma</title>', 'R.2.2'],
+      ['index.html', '<link rel="icon" href="logo.png">', '', 'R.2.3'],
+      ['kontakt.html', 'rows="10"', 'rows="2"', 'R.3.3'],
+      ['kontakt.html', 'type="checkbox"', 'type="radio"', 'R.2.10'],
+      ['styl.css', 'font-family:Helvetica', 'font-family:Arial', 'R.4.1'],
+      ['styl.css', 'button{background:LightBlue', '.przycisk{background:LightBlue', 'R.4.9'],
+      ['styl.css', 'border:1px solid Navy', 'border:1px dashed Navy', 'R.4.10'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = base.find((file) => file.path === path)!.content;
+      expect(original, row).toContain(search);
+      const files = replace(base, path, original.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(FIRMA_CONFIRMED.filter((id) => id !== row));
+    }
+  });
+  it('maps the course fixture mistakes to their rows', () => {
+    const expected: Record<string, string[]> = {
+      'contact/message': FIRMA_CONFIRMED.filter((id) => id !== 'R.3.3'),
+      // <b> concerns R.2.7, a row the platform never confirms.
+      'common/signature': FIRMA_CONFIRMED,
+      // A text field still counts as one of the three edit fields of R.2.10.
+      'contact/email': FIRMA_CONFIRMED.filter((id) => id !== 'R.3.3'),
+    };
+    for (const mistake of firmaHtmlMistakes) {
+      const original = base.find((file) => file.path === mistake.path)!.content;
+      const files = replace(
+        base,
+        mistake.path,
+        original.replace(mistake.source, mistake.replacement),
+      );
+      expect(confirmed(files), mistake.activityId).toEqual(expected[mistake.activityId]);
+    }
+    const signature = replace(
+      base,
+      'index.html',
+      base
+        .find((file) => file.path === 'index.html')!
+        .content.replace('<strong>00000000000</strong>', '<b>00000000000</b>'),
+    );
+    const hint = evaluateCriteria(firma.criteria!, signature).find(
+      (item) => item.row.id === 'R.2.7',
+    )!;
+    expect(hint.probes[0]!.status).toBe('not-found');
   });
 });

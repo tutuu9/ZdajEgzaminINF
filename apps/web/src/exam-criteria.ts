@@ -287,6 +287,24 @@ export function evaluateProbe(probe: CriterionProbe, files: ProjectFile[]): Prob
             evidence: `Plik ${probe.name} zawiera obraz ${facts.format.toUpperCase()}, a nie ${probe.format.toUpperCase()}.`,
           };
     }
+    if (probe.kind === 'script') {
+      const page = textFile(files, probe.page);
+      if (!('path' in page)) return page;
+      const scripts = files.filter(
+        (file) =>
+          /\.m?js$/i.test(file.path) &&
+          file.encoding !== 'base64' &&
+          file.content.length <= MAX_SOURCE,
+      );
+      const pattern = new RegExp(probe.pattern, 'iu');
+      const found = [page, ...scripts].find((file) => pattern.test(file.content));
+      return found
+        ? { status: 'passed', evidence: `Jest: ${probe.label} (${found.path}).` }
+        : {
+            status: 'not-found',
+            evidence: `Nie znaleziono: ${probe.label} (${[page, ...scripts].map((file) => file.path).join(', ')}).`,
+          };
+    }
     const file = textFile(files, probe.path);
     if (!('path' in file)) return file;
     if (probe.kind === 'source') {

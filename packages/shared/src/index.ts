@@ -411,6 +411,13 @@ export type CriterionProbe =
       label: string;
     }
   | {
+      kind: 'script';
+      /** Page whose inline scripts and attributes are searched, with every project .js file. */
+      page: string;
+      pattern: string;
+      label: string;
+    }
+  | {
       kind: 'radio-group';
       path: string;
       /** Minimum number of radio inputs that must share one name. */

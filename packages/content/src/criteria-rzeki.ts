@@ -1,4 +1,5 @@
-import type { CatalogCriteria, CriterionProbe } from '@zdaj/shared';
+import type { CatalogCriteria } from '@zdaj/shared';
+import { criteriaProbes, notProperty, PRINTED_NOTES } from './criteria-helpers.js';
 
 /**
  * Marking criteria of INF.03-03-24.06-SG (Poziomy rzek), read on 2026-12-09 from the scanned
@@ -9,19 +10,7 @@ import type { CatalogCriteria, CriterionProbe } from '@zdaj/shared';
 const page = 'poziomRzek.php';
 const style = 'styl.css';
 const queries = 'kwerendy.txt';
-
-const html = (
-  selector: string,
-  details: Omit<Extract<CriterionProbe, { kind: 'html' }>, 'kind' | 'path' | 'selector'> = {},
-): CriterionProbe => ({ kind: 'html', path: page, selector, ...details });
-const source = (path: string, pattern: string, label: string): CriterionProbe => ({
-  kind: 'source',
-  path,
-  pattern,
-  label,
-});
-const file = (name: string, format?: 'jpeg' | 'png'): CriterionProbe =>
-  format ? { kind: 'file', name, format } : { kind: 'file', name };
+const { html, source, file, css, document, stylesheet } = criteriaProbes(page, style);
 
 // One statement is approximated by the text up to the next semicolon.
 const query1 =
@@ -33,7 +22,6 @@ const query2 = `${joined}(?![^;]*${warningComparison})[^;]*\\bstanWody\\b`;
 const query3 = `${joined}(?=[^;]*${warningComparison})`;
 const query4 =
   '\\bselect\\b(?=[^;]*\\bavg\\s*\\(\\s*[\\w.`]*stanWody)(?=[^;]*\\bgroup\\s+by\\b[^;]*\\bdataPomiaru\\b)[^;]*\\bpomiary\\b';
-const notProperty = '(?<![-\\w])';
 
 export const rzekiCriteria: CatalogCriteria = {
   sha256: '004833b11a11af23bb2ea63c6bdd3af8cd5e4e7d8fbde844042bb8604221d35e',
@@ -42,7 +30,7 @@ export const rzekiCriteria: CatalogCriteria = {
     {
       id: 'R.1',
       result: 'operacje na bazie danych',
-      note: 'Zrzut musi pokazywać cały ekran z paskiem zadań, a zapytanie ma działać dla każdego zestawu danych. Wykadrowanych zrzutów egzaminator nie ocenia; gdy nie widać wszystkich rekordów, sprawdza w phpMyAdmin.',
+      note: PRINTED_NOTES.screenshots,
       rows: [
         {
           id: 'R.1.1',
@@ -115,7 +103,7 @@ export const rzekiCriteria: CatalogCriteria = {
     {
       id: 'R.2',
       result: 'zawartość witryny internetowej',
-      note: 'W napisach dopuszczalne są drobne literówki, inna wielkość liter, brak polskich znaków i cudzysłowy. Gdy strona nie działa z powodu błędu PHP, egzaminator sprawdza te kryteria w kodzie źródłowym.',
+      note: `${PRINTED_NOTES.texts} Gdy strona nie działa z powodu błędu PHP, egzaminator sprawdza te kryteria w kodzie źródłowym.`,
       rows: [
         {
           id: 'R.2.1',
@@ -132,15 +120,7 @@ export const rzekiCriteria: CatalogCriteria = {
           summary:
             'Strona jest w pliku poziomRzek.php, ma jawnie zapisane kodowanie polskich znaków, deklarację <!DOCTYPE html>, język polski w <html lang="pl"> oraz sekcje head i body.',
           confirms: true,
-          probes: [
-            source(page, '<!doctype\\s+html\\s*>', 'deklaracja <!DOCTYPE html>'),
-            html('html[lang|="pl" i]'),
-            html(
-              'meta[charset="utf-8" i], meta[charset="utf8" i], meta[charset="iso-8859-2" i], meta[http-equiv="content-type" i][content*="charset=utf-8" i]',
-            ),
-            source(page, '<head[\\s>]', 'sekcja <head>'),
-            source(page, '<body[\\s>]', 'sekcja <body>'),
-          ],
+          probes: document(),
         },
         {
           id: 'R.2.3',
@@ -279,33 +259,21 @@ export const rzekiCriteria: CatalogCriteria = {
           summary:
             'Strona ma działające połączenie z zewnętrznym arkuszem styl.css i całe formatowanie pochodzi z tego arkusza. Kryterium nie jest spełnione, gdy choć jeden selektor nie trafia w swój blok (np. kropka zamiast #).',
           manual: 'Sprawdź, czy każdy selektor w styl.css trafia w swój blok.',
-          probes: [
-            html('link[rel="stylesheet" i]', { attribute: 'href', equals: style }),
-            file(style),
-            html('style, [style]', { minCount: 0, maxCount: 0 }),
-          ],
+          probes: stylesheet(),
         },
       ],
     },
     {
       id: 'R.4',
       result: 'styl CSS witryny internetowej',
-      note: 'Gdy R.3.5 nie jest spełnione, egzaminator ocenia R.4 w samym pliku CSS. Składnia musi być zgodna ze specyfikacją CSS. W R.4.5 szerokość tabeli liczy się tylko dla selektora table, nie dla klasy.',
+      note: `${PRINTED_NOTES.css} W R.4.5 szerokość tabeli liczy się tylko dla selektora table, nie dla klasy.`,
       rows: [
         {
           id: 'R.4.1',
           page: 2,
           summary: 'Dla wszystkich elementów (selektor *) ustawiono krój czcionki Georgia.',
           confirms: true,
-          probes: [
-            {
-              kind: 'css',
-              path: style,
-              selectors: ['*'],
-              properties: ['font-family', 'font'],
-              tokens: ['georgia'],
-            },
-          ],
+          probes: [css(['*'], ['font-family', 'font'], ['georgia'])],
         },
         {
           id: 'R.4.2',
@@ -349,13 +317,7 @@ export const rzekiCriteria: CatalogCriteria = {
             'Szerokość: oba banery 50%, blok lewy 70%, blok prawy 30% (width, grid-template-columns lub flex), selektor table 70%, obraz w bloku prawym 90%.',
           manual: 'Szerokości banerów, bloków i obrazu porównaj w kodzie i podglądzie.',
           probes: [
-            {
-              kind: 'css',
-              path: style,
-              selectors: ['table'],
-              properties: ['width'],
-              tokens: ['70%'],
-            },
+            css(['table'], ['width'], ['70%']),
             source(style, `${notProperty}width\\s*:\\s*90%`, 'szerokość 90%'),
           ],
         },
@@ -375,13 +337,7 @@ export const rzekiCriteria: CatalogCriteria = {
           probes: [
             source(style, 'padding\\s*:\\s*20px', 'padding 20px'),
             source(style, `${notProperty}margin\\s*:\\s*50px`, 'margines 50px'),
-            {
-              kind: 'css',
-              path: style,
-              selectors: ['table'],
-              properties: ['margin', 'margin-left', 'margin-right', 'margin-inline'],
-              tokens: ['auto'],
-            },
+            css(['table'], ['margin', 'margin-left', 'margin-right', 'margin-inline'], ['auto']),
           ],
         },
         {
@@ -389,15 +345,7 @@ export const rzekiCriteria: CatalogCriteria = {
           page: 3,
           summary: 'Tabela ma obramowanie 1px solid Navy.',
           confirms: true,
-          probes: [
-            {
-              kind: 'css',
-              path: style,
-              selectors: ['table'],
-              properties: ['border'],
-              tokens: ['1px', 'solid', 'navy'],
-            },
-          ],
+          probes: [css(['table'], ['border'], ['1px', 'solid', 'navy'])],
         },
         {
           id: 'R.4.9',
@@ -419,10 +367,8 @@ export const rzekiCriteria: CatalogCriteria = {
           summary: 'Po najechaniu kursorem na wiersz tabeli jego tło zmienia się na SkyBlue.',
           confirms: true,
           probes: [
-            {
-              kind: 'css',
-              path: style,
-              selectors: [
+            css(
+              [
                 'tr:hover',
                 'table tr:hover',
                 'tbody tr:hover',
@@ -431,9 +377,9 @@ export const rzekiCriteria: CatalogCriteria = {
                 'tr:hover td',
                 'table tr:hover td',
               ],
-              properties: ['background-color', 'background'],
-              tokens: ['skyblue'],
-            },
+              ['background-color', 'background'],
+              ['skyblue'],
+            ),
           ],
         },
       ],
@@ -465,8 +411,8 @@ export const rzekiCriteria: CatalogCriteria = {
           probes: [
             source(
               page,
-              'mysqli_close\\s*\\(|->\\s*close\\s*\\(\\s*\\)',
-              'zamknięcie połączenia (mysqli_close lub ->close())',
+              'mysqli_close\\s*\\(|->\\s*close\\s*\\(\\s*\\)|\\$\\w+\\s*=\\s*null\\s*;',
+              'zamknięcie połączenia (mysqli_close, ->close() albo null dla PDO)',
             ),
           ],
         },

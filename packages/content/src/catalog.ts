@@ -1,4 +1,6 @@
 import type { CatalogEntry } from '@zdaj/shared';
+import { chatCriteria } from './criteria-chat.js';
+import { firmaCriteria } from './criteria-firma.js';
 import { rzekiCriteria } from './criteria-rzeki.js';
 
 /** Source metadata only. No third-party exam files are redistributed by this package. */
@@ -450,6 +452,7 @@ export const catalog: CatalogEntry[] = [
         frameDelayMs: 3000,
       },
     ],
+    criteria: firmaCriteria,
   },
   {
     id: 'inf03-05-24-01-sg',
@@ -597,6 +600,7 @@ export const catalog: CatalogEntry[] = [
       ],
     },
     graphics: [{ file: 'Jolka.jpg', page: 3, formats: ['jpeg'], width: 70, height: 70 }],
+    criteria: chatCriteria,
   },
   {
     id: 'inf03-02-25-06-sg',
