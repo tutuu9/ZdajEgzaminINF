@@ -65,21 +65,33 @@ export interface ExamReview {
   /** Files the learner confirms having outside this project (e.g. screenshots). */
   confirmedFiles: string[];
   results: Record<string, ResultReview>;
+  /** Row decisions for papers with recorded marking criteria (catalogue revision 6). */
+  criteria?: Record<string, 'yes' | 'no'>;
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
 
 const reviewKey = (attemptId: string) => `zdaj:exam-review:${attemptId}`;
 
 export function loadReview(attemptId: string): ExamReview {
   try {
     const value = JSON.parse(localStorage.getItem(reviewKey(attemptId)) ?? 'null') as ExamReview;
-    if (
-      value &&
-      Array.isArray(value.confirmedFiles) &&
-      value.results &&
-      typeof value.results === 'object' &&
-      !Array.isArray(value.results)
-    )
-      return value;
+    if (value && Array.isArray(value.confirmedFiles) && isRecord(value.results)) {
+      // Reviews saved before revision 6 have no row decisions; drop anything malformed.
+      const criteria = isRecord(value.criteria)
+        ? Object.fromEntries(
+            Object.entries(value.criteria).filter(
+              (entry): entry is [string, 'yes' | 'no'] => entry[1] === 'yes' || entry[1] === 'no',
+            ),
+          )
+        : undefined;
+      return {
+        confirmedFiles: value.confirmedFiles,
+        results: value.results,
+        ...(criteria ? { criteria } : {}),
+      };
+    }
   } catch {
     /* A missing or unreadable review starts empty. */
   }

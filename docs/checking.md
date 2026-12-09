@@ -137,3 +137,17 @@ The "Grafika z arkusza" panel compares the learner's own image files with the pa
 - Animation: frame count and the delay of every frame from the GIF's graphic control extensions.
 
 What the image shows (text, colour, crop, mirroring) is not judged; the panel says so. The result is guidance for the learner, not a score.
+
+## Marking criteria in the exam report
+
+Catalogue revision 6 adds a paper's official marking criteria row by row (`criteria` on the catalogue entry). Poziomy rzek (INF.03-03-24.06-SG) is the first paper with a record: 39 rows in five groups, read from the scanned criteria copy whose SHA-256 is pinned in the record. Each row keeps its printed number and criteria-PDF page. The row text is the platform's short Polish paraphrase; the original document stays authoritative and is linked from the report. Every group maps to one of the paper's printed results (`handIn.results`), and the API rejects a record whose hash, result, numbering or probes do not match.
+
+After a practical attempt is handed in, in any mode, the report lists every row. An unfinished **Egzamin** never shows it. The record is part of the public catalogue payload, like the existing link to the criteria PDF; it is a published scoring document, not a hidden key, and the interface keeps it out of the open exam workstation. Fixed, data-only probes run on the saved files in the browser; nothing is uploaded or executed:
+
+- `html` reads literal HTML outside PHP blocks (tags printed by PHP are invisible to it), using CSS selectors with optional attribute, text and count conditions. Text is compared ignoring case, diacritics and quotes, as the criteria allow;
+- `css` reads the named stylesheet, ignores conditional rules (`@media` and similar), takes the last declaration for the accepted selectors and properties and requires every listed token;
+- `source` searches a case-insensitive pattern in a text file; `file` checks presence with the printed letter case and, optionally, the image format from the bytes; `radio-group` requires radio inputs sharing one name.
+
+Probes can only confirm. A row marked `confirms` is shown as **Potwierdzone automatycznie** when all of its probes pass. Any other outcome, including a failed probe on such a row, leaves the decision to the learner (**Spełnione** / **Niespełnione**) with the probe evidence shown as hints, because another correct solution may exist. Rows that depend on layout, block placement, screenshots, image content or running PHP are never confirmed. For Poziomy rzek, 10 of 39 rows can be confirmed; both independent study fixtures reach exactly those 10, and the fixtures' targeted mistakes remove exactly the affected row.
+
+The summary separates confirmed rows, rows the learner marks as met or not met and open rows. The 75% practical threshold is the number of rows rounded up (30 of 39). The report shows an estimate only after every row is decided, and states that it combines platform checks with the learner's own review and is not a CKE result. Decisions are stored with the attempt's existing local review; completely decided groups also fill the earlier per-result review, so the study plan and **Przećwicz ten etap** keep working. Papers without a criteria record keep the per-result self-review.

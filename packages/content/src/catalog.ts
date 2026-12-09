@@ -1,4 +1,5 @@
 import type { CatalogEntry } from '@zdaj/shared';
+import { rzekiCriteria } from './criteria-rzeki.js';
 
 /** Source metadata only. No third-party exam files are redistributed by this package. */
 export const catalog: CatalogEntry[] = [
@@ -352,6 +353,7 @@ export const catalog: CatalogEntry[] = [
       ],
     },
     graphics: [{ file: 'obraz1.png', page: 3, formats: ['png'], transparent: true }],
+    criteria: rzekiCriteria,
   },
   {
     id: 'inf03-01-24-01-sg',

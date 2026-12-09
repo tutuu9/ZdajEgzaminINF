@@ -1,0 +1,389 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CatalogEntry, ProjectFile } from '@zdaj/shared';
+import { catalog } from '../packages/content/src/catalog';
+import { validateContent } from '../apps/api/src/validation';
+import {
+  evaluateCriteria,
+  evaluateProbe,
+  normalizeText,
+  resultsFromCriteria,
+  splitSelectors,
+  summarizeCriteria,
+  withDecision,
+} from '../apps/web/src/exam-criteria';
+import { loadReview } from '../apps/web/src/exam-report';
+import { rzekiFixtures, rzekiHtmlMistakes } from '../fixtures/study/rzeki';
+
+const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
+const criteria = rzeki.criteria!;
+// 1 × 1 PNG.
+const png =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+const correctPage = `<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Poziomy rzek</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <header>
+    <section id="baner1"><img src="obraz1.png" alt="Mapa Polski"></section>
+    <section id="baner2"><h1>Rzeki w województwie dolnośląskim</h1></section>
+  </header>
+  <nav>
+    <form method="post" action="poziomRzek.php">
+      <input type="radio" name="opcja" value="1" id="o1"><label for="o1" class="opis">Wszystkie</label>
+      <input type="radio" name="opcja" value="2" id="o2"><label for="o2" class="opis">Ponad stan ostrzegawczy</label>
+      <input type="radio" name="opcja" value="3" id="o3"><label for="o3" class="opis">Ponad stan alarmowy</label>
+      <button type="submit">Pokaż</button>
+    </form>
+  </nav>
+  <main id="lewy">
+    <h3>Stany na dzień 2022-05-05</h3>
+    <table>
+      <tr><th>Wodomierz</th><th>Rzeka</th><th>Ostrzegawczy</th><th>Alarmowy</th><th>Aktualny</th></tr>
+      <?php
+        $polaczenie = mysqli_connect('localhost', 'root', '', 'rzeki');
+        $zapytanie = "SELECT nazwa, rzeka, stanOstrzegawczy, stanAlarmowy, stanWody FROM wodowskazy JOIN pomiary ON wodowskazy.id = wodowskazy_id WHERE dataPomiaru = '2022-05-05'";
+        if (isset($_POST['opcja']) && $_POST['opcja'] == 2) $zapytanie .= " AND stanWody > stanOstrzegawczy";
+        if (isset($_POST['opcja']) && $_POST['opcja'] == 3) $zapytanie .= " AND stanWody > stanAlarmowy";
+        $wynik = mysqli_query($polaczenie, $zapytanie);
+        while ($wiersz = mysqli_fetch_row($wynik)) {
+          echo "<tr><td>$wiersz[0]</td><td>$wiersz[1]</td><td>$wiersz[2]</td><td>$wiersz[3]</td><td>$wiersz[4]</td></tr>";
+        }
+      ?>
+    </table>
+  </main>
+  <aside id="prawy">
+    <h3>Informacje</h3>
+    <ul><li>Brak ostrzeżeń o burzach z gradem</li><li>Smog w mieście Wrocław</li><li>Silny wiatr w Karkonoszach</li></ul>
+    <h3>Średnie stany wód</h3>
+    <?php
+      $wynik = mysqli_query($polaczenie, "SELECT dataPomiaru, AVG(stanWody) FROM pomiary GROUP BY dataPomiaru");
+      while ($wiersz = mysqli_fetch_row($wynik)) echo "<p>$wiersz[0]: $wiersz[1]</p>";
+      mysqli_close($polaczenie);
+    ?>
+    <a href="https://komunikaty.pl">Dowiedz się więcej</a>
+    <img src="obraz2.jpg" alt="rzeka">
+  </aside>
+  <footer><p>Stronę wykonał: 00000000000</p></footer>
+</body>
+</html>
+`;
+
+const correctStyle = `* { font-family: Georgia; }
+#baner1, #baner2 { background-color: Navy; color: white; height: 100px; width: 50%; text-align: center; float: left; }
+nav { background-color: Navy; padding: 20px; }
+#lewy { background-color: Azure; width: 70%; height: 550px; float: left; }
+#prawy { background-color: Azure; width: 30%; height: 550px; float: left; }
+#prawy img { width: 90%; }
+footer { background-color: Navy; color: white; clear: both; }
+.opis { color: Silver; margin: 50px; }
+.opis:hover { color: white; text-decoration: underline; }
+table { width: 70%; margin: auto; border: 1px solid Navy; }
+tr:hover { background-color: SkyBlue; }
+`;
+
+const correctQueries = `SELECT nazwa, rzeka, stanAlarmowy FROM wodowskazy;
+SELECT nazwa, rzeka, stanOstrzegawczy, stanAlarmowy, stanWody FROM wodowskazy JOIN pomiary ON wodowskazy.id = wodowskazy_id WHERE dataPomiaru='2022-05-05';
+SELECT nazwa, rzeka, stanOstrzegawczy, stanAlarmowy, stanWody FROM wodowskazy JOIN pomiary ON wodowskazy.id = wodowskazy_id WHERE dataPomiaru='2022-05-05' AND stanWody > stanOstrzegawczy;
+SELECT dataPomiaru, AVG(stanWody) FROM pomiary GROUP BY dataPomiaru;
+`;
+
+const project = (overrides: Record<string, string> = {}): ProjectFile[] => [
+  { path: 'poziomRzek.php', content: correctPage },
+  { path: 'styl.css', content: correctStyle },
+  { path: 'kwerendy.txt', content: correctQueries },
+  { path: 'import.png', content: png, encoding: 'base64' },
+  { path: 'obraz1.png', content: png, encoding: 'base64' },
+  ...Object.entries(overrides).map(([path, content]) => ({ path, content })),
+];
+const replace = (files: ProjectFile[], path: string, content: string) =>
+  files.map((file) => (file.path === path ? { ...file, content } : file));
+const confirmedIds = (files: ProjectFile[]) =>
+  evaluateCriteria(criteria, files)
+    .filter((item) => item.confirmed)
+    .map((item) => item.row.id);
+
+const ALWAYS_CONFIRMED = [
+  'R.1.2',
+  'R.2.2',
+  'R.2.3',
+  'R.2.7',
+  'R.3.2',
+  'R.3.3',
+  'R.3.4',
+  'R.4.1',
+  'R.4.8',
+  'R.4.10',
+];
+
+describe('Poziomy rzek criteria record', () => {
+  it('validates, pins the reviewed criteria copy and keeps the printed row numbering', () => {
+    expect(() => validateContent('catalog', rzeki)).not.toThrow();
+    expect(rzeki.attachments.map((attachment) => attachment.sha256)).toContain(criteria.sha256);
+    expect(criteria.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 6],
+      ['R.2', 10],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 8],
+    ]);
+    for (const group of criteria.groups) {
+      expect(rzeki.handIn!.results).toContain(group.result);
+      group.rows.forEach((row, index) => expect(row.id).toBe(`${group.id}.${index + 1}`));
+    }
+  });
+  it('rejects records that do not match the entry or the contract', () => {
+    const variant = (change: (entry: CatalogEntry) => void) => {
+      const copy = structuredClone(rzeki);
+      change(copy);
+      return () => validateContent('catalog', copy);
+    };
+    expect(variant((entry) => (entry.criteria!.sha256 = 'a'.repeat(64)))).toThrow(/skrót/);
+    expect(variant((entry) => (entry.criteria!.groups[0]!.result = 'inny rezultat'))).toThrow(
+      /handIn/,
+    );
+    expect(variant((entry) => (entry.criteria!.groups[1]!.rows[1]!.id = 'R.2.1'))).toThrow(
+      /Powtórzony/,
+    );
+    expect(variant((entry) => (entry.criteria!.groups[0]!.rows[0]!.id = 'R.2.11'))).toThrow(
+      /nie należy/,
+    );
+    expect(variant((entry) => (entry.criteria!.groups[2]!.rows[0]!.confirms = true))).toThrow(
+      /kontroli/,
+    );
+    expect(
+      variant((entry) => {
+        entry.criteria!.groups[0]!.rows[1]!.probes = [
+          { kind: 'source', path: 'kwerendy.txt', pattern: '(', label: 'x' },
+        ];
+      }),
+    ).toThrow(/wyrażenie/);
+  });
+});
+
+describe('criteria probes on a learner project', () => {
+  it('confirms the fully checkable rows of a correct solution, reading HTML outside PHP', () => {
+    expect(confirmedIds(project())).toEqual(ALWAYS_CONFIRMED);
+  });
+  it('accepts an alternative correct solution', () => {
+    const page = correctPage
+      .replace('<!DOCTYPE html>', '<!doctype HTML>')
+      .replace('<html lang="pl">', '<html lang="pl-PL">')
+      .replace('<meta charset="UTF-8">', '<meta charset="utf-8" />')
+      .replace('<form method="post" action="poziomRzek.php">', '<form method="POST">')
+      .replace('<button type="submit">Pokaż</button>', '<button>Pokaż</button>')
+      .replace('<a href="https://komunikaty.pl">', '<a href="https://komunikaty.pl/">')
+      .replace(/<label for="(o\d)" class="opis">([^<]+)<\/label>/g, '<span class="opis">$2</span>')
+      .replace('<tr><th>Wodomierz</th>', '<thead><tr><th>Wodomierz</th>')
+      .replace('<th>Aktualny</th></tr>', '<th>Aktualny</th></tr></thead><tbody>')
+      .replace('</table>', '</tbody></table>')
+      .replace(
+        "mysqli_connect('localhost', 'root', '', 'rzeki')",
+        "new PDO('mysql:host=localhost;dbname=rzeki', 'root', '')",
+      );
+    const style = correctStyle
+      .replace('* { font-family: Georgia; }', '*{font:16px "Georgia", serif}')
+      .replace(
+        'table { width: 70%; margin: auto; border: 1px solid Navy; }',
+        'table{width:70%;margin:0 auto;border:navy solid 1px}',
+      )
+      .replace(
+        'tr:hover { background-color: SkyBlue; }',
+        'table tr:hover td { background: skyblue }',
+      );
+    const queries = `select nazwa, rzeka, stanAlarmowy from wodowskazy;
+select nazwa, rzeka, stanOstrzegawczy, stanAlarmowy, stanWody from wodowskazy, pomiary where wodowskazy.id = pomiary.wodowskazy_id and dataPomiaru = "2022-05-05";
+select nazwa, rzeka, stanOstrzegawczy, stanAlarmowy, stanWody from wodowskazy inner join pomiary on wodowskazy.id = pomiary.wodowskazy_id where dataPomiaru = "2022-05-05" and pomiary.stanWody > wodowskazy.stanOstrzegawczy;
+select dataPomiaru, avg(stanWody) as srednia from pomiary group by dataPomiaru;
+`;
+    let files = replace(project(), 'poziomRzek.php', page);
+    files = replace(files, 'styl.css', style);
+    files = replace(files, 'kwerendy.txt', queries);
+    expect(confirmedIds(files)).toEqual(ALWAYS_CONFIRMED);
+    const hints = Object.fromEntries(
+      evaluateCriteria(criteria, files).map((item) => [
+        item.row.id,
+        item.probes.map((probe) => probe.status),
+      ]),
+    );
+    // Query hints recognise comma joins and qualified columns; PDO counts as a connection.
+    expect(hints['R.1.3']![0]).toBe('passed');
+    expect(hints['R.1.4']![0]).toBe('passed');
+    expect(hints['R.1.5']![0]).toBe('passed');
+    expect(hints['R.1.6']![0]).toBe('passed');
+    expect(hints['R.5.1']).toEqual(['passed', 'passed']);
+  });
+  it('confirms the same rows for the independently written study fixtures', () => {
+    expect(rzekiFixtures).toHaveLength(2);
+    for (const fixture of rzekiFixtures)
+      expect(confirmedIds(fixture.files), fixture.variant).toEqual(ALWAYS_CONFIRMED);
+  });
+  it('keeps mistakes from the study fixtures out of the confirmed rows', () => {
+    const affected: Record<string, string | undefined> = {
+      'wrong language': 'R.2.2',
+      'wrong stylesheet filename': undefined,
+      'GET instead of POST': 'R.3.3',
+      'missing radio option': 'R.3.4',
+      'ordinary cell instead of header': 'R.2.7',
+      'wrong observation date': undefined,
+      'missing map alternative text': undefined,
+      'wrong communication URL': 'R.3.2',
+    };
+    const base = rzekiFixtures[0]!.files;
+    for (const mistake of rzekiHtmlMistakes) {
+      expect(mistake.name in affected, mistake.name).toBe(true);
+      const row = affected[mistake.name];
+      const files = replace(base, 'poziomRzek.php', mistake.content);
+      expect(confirmedIds(files), mistake.name).toEqual(
+        ALWAYS_CONFIRMED.filter((id) => id !== row),
+      );
+    }
+  });
+  it('does not confirm rows with targeted mistakes, and explains what is missing', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['poziomRzek.php', '<title>Poziomy rzek</title>', '<title>Rzeki</title>', 'R.2.3'],
+      ['poziomRzek.php', '<html lang="pl">', '<html lang="en">', 'R.2.2'],
+      ['poziomRzek.php', '<!DOCTYPE html>\n', '', 'R.2.2'],
+      ['poziomRzek.php', '<th>Alarmowy</th>', '<td>Alarmowy</td>', 'R.2.7'],
+      ['poziomRzek.php', 'href="https://komunikaty.pl"', 'href="komunikaty.pl"', 'R.3.2'],
+      ['poziomRzek.php', 'method="post"', 'method="get"', 'R.3.3'],
+      ['poziomRzek.php', 'action="poziomRzek.php"', 'action="wyniki.php"', 'R.3.3'],
+      ['poziomRzek.php', 'name="opcja" value="2"', 'name="opcja2" value="2"', 'R.3.4'],
+      ['poziomRzek.php', '<button type="submit">', '<button type="button">', 'R.3.4'],
+      ['styl.css', '* { font-family: Georgia; }', 'body { font-family: Georgia; }', 'R.4.1'],
+      ['styl.css', 'border: 1px solid Navy;', 'border: 2px solid Navy;', 'R.4.8'],
+      [
+        'styl.css',
+        'tr:hover { background-color: SkyBlue; }',
+        'tr { background-color: SkyBlue; }',
+        'R.4.10',
+      ],
+      ['kwerendy.txt', correctQueries, 'SELECT * FROM rzeki;', 'R.1.2'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = project().find((file) => file.path === path)!.content;
+      expect(original, row).toContain(search);
+      const files = replace(project(), path, original.replace(search, replacement));
+      const evaluation = evaluateCriteria(criteria, files).find((item) => item.row.id === row)!;
+      expect(evaluation.confirmed, `${row}: ${replacement}`).toBe(false);
+      expect(
+        evaluation.probes.some((probe) => probe.status !== 'passed'),
+        row,
+      ).toBe(true);
+      // Every other always-confirmed row stays confirmed.
+      expect(confirmedIds(files), row).toEqual(ALWAYS_CONFIRMED.filter((id) => id !== row));
+    }
+  });
+  it('honours conditions, overrides and the table selector rule for CSS', () => {
+    const probe = criteria.groups[3]!.rows[0]!.probes![0]!;
+    const css = (content: string) => evaluateProbe(probe, [{ path: 'styl.css', content }]).status;
+    expect(css('* { font-family: Georgia }')).toBe('passed');
+    expect(css('*, body { font-family: Georgia }')).toBe('passed');
+    expect(css('* { font-family: Georgia } * { font-family: Arial }')).toBe('not-found');
+    expect(css('@media (min-width: 1px) { * { font-family: Georgia } }')).toBe('not-found');
+    const width = criteria.groups[3]!.rows[4]!.probes![0]!;
+    expect(
+      evaluateProbe(width, [{ path: 'styl.css', content: '.tabela { width: 70% }' }]).status,
+    ).toBe('not-found');
+  });
+  it('reports missing, renamed and binary files without failing the row', () => {
+    const files = project().filter((file) => file.path !== 'styl.css');
+    const evaluation = evaluateCriteria(criteria, [
+      ...files,
+      { path: 'Styl.css', content: correctStyle },
+    ]);
+    const r41 = evaluation.find((item) => item.row.id === 'R.4.1')!;
+    expect(r41.confirmed).toBe(false);
+    expect(r41.probes[0]!.evidence).toContain('„Styl.css”');
+    const import1 = evaluateProbe({ kind: 'file', name: 'import.png', format: 'png' }, [
+      { path: 'wyniki/import.png', content: 'not an image' },
+    ]);
+    expect(import1.status).toBe('not-found');
+    expect(
+      evaluateProbe({ kind: 'html', path: 'import.png', selector: 'p' }, project()).status,
+    ).toBe('unavailable');
+    expect(
+      evaluateProbe({ kind: 'html', path: 'poziomRzek.php', selector: 'p[' }, project()).status,
+    ).toBe('unavailable');
+  });
+  it('ignores tags printed by PHP when looking for literal HTML', () => {
+    const probe = { kind: 'html', path: 'p.php', selector: 'td', minCount: 1 } as const;
+    expect(
+      evaluateProbe(probe, [
+        { path: 'p.php', content: '<table><?php echo "<td>x</td>"; ?></table>' },
+      ]).status,
+    ).toBe('not-found');
+  });
+});
+
+describe('criteria summary', () => {
+  const evaluation = evaluateCriteria(criteria, project());
+  it('separates platform confirmation, learner decisions and open rows', () => {
+    const summary = summarizeCriteria(evaluation, { 'R.1.1': 'yes', 'R.1.3': 'no', 'R.1.2': 'no' });
+    expect(summary).toEqual({
+      total: 39,
+      confirmed: 10,
+      selfMet: 1,
+      selfNotMet: 1,
+      open: 27,
+      threshold: 30,
+    });
+  });
+  it('derives result reviews only for fully decided groups', () => {
+    const decisions = Object.fromEntries(
+      evaluation
+        .filter((item) => item.group.id === 'R.1' && !item.confirmed)
+        .map((item) => [item.row.id, 'yes' as const]),
+    );
+    expect(resultsFromCriteria(evaluation, decisions)).toEqual({
+      'operacje na bazie danych': 'done',
+    });
+    const one = withDecision({ confirmedFiles: [], results: {} }, evaluation, 'R.1.1', 'no');
+    expect(one.criteria).toEqual({ 'R.1.1': 'no' });
+    expect(one.results).toEqual({});
+    const groupNo = Object.fromEntries(
+      evaluation
+        .filter((item) => item.group.id === 'R.5')
+        .map((item) => [item.row.id, 'no' as const]),
+    );
+    expect(resultsFromCriteria(evaluation, groupNo)['skrypt połączenia z bazą']).toBe('missing');
+    expect(
+      resultsFromCriteria(evaluation, { ...groupNo, 'R.5.8': 'yes' })['skrypt połączenia z bazą'],
+    ).toBe('partial');
+  });
+});
+
+describe('criteria helpers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('normalises text the way the criteria allow', () => {
+    expect(normalizeText('  „Średnie   STANY wód” ')).toBe('srednie stany wod');
+    expect(normalizeText('Łazany')).toBe('lazany');
+  });
+  it('splits grouped selectors outside brackets', () => {
+    expect(splitSelectors('table tr:hover, a[title="x, y"] > b ,  *')).toEqual([
+      'table tr:hover',
+      'a[title="x, y"]>b',
+      '*',
+    ]);
+  });
+  it('reads reviews saved before row decisions and drops malformed decisions', () => {
+    const store = new Map<string, string>([
+      ['zdaj:exam-review:old', JSON.stringify({ confirmedFiles: ['kw1.jpg'], results: {} })],
+      [
+        'zdaj:exam-review:new',
+        JSON.stringify({
+          confirmedFiles: [],
+          results: {},
+          criteria: { 'R.1.1': 'yes', 'R.1.2': 'maybe' },
+        }),
+      ],
+    ]);
+    vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null });
+    expect(loadReview('old')).toEqual({ confirmedFiles: ['kw1.jpg'], results: {} });
+    expect(loadReview('new').criteria).toEqual({ 'R.1.1': 'yes' });
+  });
+});

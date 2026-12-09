@@ -111,6 +111,99 @@ const question = z
     'Odpowiedzi muszą mieć unikalne identyfikatory i treść oraz jeden poprawny wariant.',
   );
 const pixels = z.number().int().min(1).max(10_000);
+const probePath = z.string().min(1).max(120);
+const criterionProbe = z.discriminatedUnion('kind', [
+  z
+    .object({
+      kind: z.literal('file'),
+      name: probePath,
+      format: z.enum(['jpeg', 'png', 'gif']).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('html'),
+      path: probePath,
+      selector: z.string().min(1).max(500),
+      attribute: z.string().min(1).max(60).optional(),
+      equals: z.string().max(500).optional(),
+      text: z.string().min(1).max(300).optional(),
+      minCount: z.number().int().min(0).max(100).optional(),
+      maxCount: z.number().int().min(0).max(100).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('css'),
+      path: probePath,
+      selectors: z.array(z.string().min(1).max(200)).min(1).max(20),
+      properties: z
+        .array(z.string().regex(/^[a-z-]{1,60}$/))
+        .min(1)
+        .max(6),
+      tokens: z.array(z.string().min(1).max(60)).min(1).max(10),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('source'),
+      path: probePath,
+      pattern: z
+        .string()
+        .min(1)
+        .max(500)
+        .refine((pattern) => {
+          try {
+            new RegExp(pattern, 'iu');
+            return true;
+          } catch {
+            return false;
+          }
+        }, 'Nieprawidłowe wyrażenie regularne.'),
+      label: z.string().min(1).max(200),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('radio-group'),
+      path: probePath,
+      count: z.number().int().min(2).max(20),
+    })
+    .strict(),
+]);
+const criteriaSchema = z
+  .object({
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    groups: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^R\.\d{1,2}$/),
+            result: z.string().min(1).max(200),
+            note: z.string().min(1).max(1000).optional(),
+            rows: z
+              .array(
+                z
+                  .object({
+                    id: z.string().regex(/^R\.\d{1,2}\.\d{1,2}$/),
+                    page: z.number().int().min(1).max(100),
+                    summary: z.string().min(1).max(600),
+                    confirms: z.boolean().optional(),
+                    manual: z.string().min(1).max(400).optional(),
+                    probes: z.array(criterionProbe).min(1).max(12).optional(),
+                  })
+                  .strict(),
+              )
+              .min(1)
+              .max(30),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(10),
+  })
+  .strict();
 export const catalogSchema = z
   .object({
     id,
@@ -176,8 +269,52 @@ export const catalogSchema = z
       .min(1)
       .max(20)
       .optional(),
+    criteria: criteriaSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    const criteria = value.criteria;
+    if (!criteria) return;
+    if (!value.attachments.some((attachment) => attachment.sha256 === criteria.sha256))
+      context.addIssue({
+        code: 'custom',
+        path: ['criteria', 'sha256'],
+        message: 'Kryteria muszą wskazywać skrót jednego z załączników.',
+      });
+    const results = new Set(value.handIn?.results ?? []);
+    const seen = new Set<string>();
+    criteria.groups.forEach((group, groupIndex) => {
+      if (!results.has(group.result))
+        context.addIssue({
+          code: 'custom',
+          path: ['criteria', 'groups', groupIndex, 'result'],
+          message: 'Grupa kryteriów musi odpowiadać rezultatowi z listy handIn.',
+        });
+      for (const id of [group.id, ...group.rows.map((row) => row.id)]) {
+        if (seen.has(id))
+          context.addIssue({
+            code: 'custom',
+            path: ['criteria', 'groups', groupIndex],
+            message: `Powtórzony numer kryterium ${id}.`,
+          });
+        seen.add(id);
+      }
+      group.rows.forEach((row, rowIndex) => {
+        if (!row.id.startsWith(`${group.id}.`))
+          context.addIssue({
+            code: 'custom',
+            path: ['criteria', 'groups', groupIndex, 'rows', rowIndex, 'id'],
+            message: `Kryterium ${row.id} nie należy do grupy ${group.id}.`,
+          });
+        if (row.confirms && !row.probes?.length)
+          context.addIssue({
+            code: 'custom',
+            path: ['criteria', 'groups', groupIndex, 'rows', rowIndex, 'confirms'],
+            message: 'Potwierdzenie automatyczne wymaga co najmniej jednej kontroli.',
+          });
+      });
+    });
+  });
 const schemas = { task, lesson, question, catalog: catalogSchema, faq: faqSchema };
 export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
