@@ -20,6 +20,7 @@ import { salonFixtures, salonHtmlMistakes } from '../fixtures/study/salon';
 import { motocykleFixtures, motocykleHtmlMistakes } from '../fixtures/study/motocykle';
 import { systemyFixtures, systemyHtmlMistakes } from '../fixtures/study/systemy';
 import { paneleFixtures, paneleHtmlMistakes } from '../fixtures/study/panele';
+import { gryFixtures } from '../fixtures/study/gry';
 import { validStudyProjects } from '../fixtures/study/projects';
 
 const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
@@ -471,6 +472,20 @@ const WEDKOWANIE_CONFIRMED = [
   'R.4.8',
   'R.4.10',
 ];
+const GRY_CONFIRMED = [
+  'R.1.2',
+  'R.2.2',
+  'R.2.3',
+  'R.2.4',
+  'R.2.8',
+  'R.3.3',
+  'R.3.4',
+  'R.3.5',
+  'R.4.1',
+  'R.4.3',
+  'R.4.6',
+  'R.4.7',
+];
 const kursyFixtures = validStudyProjects.filter((item) => item.taskId === 'inf03-01-25-01-sg');
 const wedkowanieFixtures = validStudyProjects.filter((item) => item.taskId === 'cke-wedkowanie');
 
@@ -490,6 +505,7 @@ describe('criteria records on independent correct solutions', () => {
     { id: 'inf03-06-25-01-sg', fixtures: systemyFixtures, confirmed: SYSTEMY_CONFIRMED },
     { id: 'inf03-02-25-01-sg', fixtures: paneleFixtures, confirmed: PANELE_CONFIRMED },
     { id: 'cke-wedkowanie', fixtures: wedkowanieFixtures, confirmed: WEDKOWANIE_CONFIRMED },
+    { id: 'inf03-01-25-06-sg', fixtures: gryFixtures, confirmed: GRY_CONFIRMED },
   ];
   it('covers every catalogue entry that has criteria', () => {
     expect(
@@ -1012,5 +1028,70 @@ describe('Wędkowanie criteria', () => {
     expect(row(base)).toBe('passed');
     const wrong = queries.replace('TINYINT UNSIGNED', 'UNSIGNED TINYINT');
     expect(row(replace(base, 'kwerendy.txt', wrong))).toBe('not-found');
+  });
+});
+
+describe('Gry komputerowe criteria', () => {
+  const { entry, confirmed, content } = paperCheck('inf03-01-25-06-sg');
+  const base = gryFixtures[0]!.files;
+  it('keeps the printed row count and links the reviewed arkusze.pl copy', () => {
+    expect(entry.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 6],
+      ['R.2', 10],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 10],
+    ]);
+    const copy = entry.attachments.find(
+      (attachment) => attachment.sha256 === entry.criteria!.sha256,
+    )!;
+    expect(copy.url).toMatch(/^https:\/\/arkusze\.pl\/zawodowy\/.+zasady-oceniania\.pdf$/);
+    expect(entry.criteria!.groups.map((group) => group.result)).toEqual(entry.handIn!.results);
+  });
+  it('removes only the affected row for targeted mistakes', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['gry.php', '<title>Gry komputerowe</title>', '<title>Gry</title>', 'R.2.3'],
+      ['gry.php', 'href="http://sklep.gry.pl"', 'href="http://gry.pl"', 'R.3.3'],
+      [
+        'gry.php',
+        '<button type="submit">Pokaż opis</button>',
+        '<button type="submit">Pokaż</button>',
+        'R.2.8',
+      ],
+      [
+        'styl.css',
+        'input { margin: 10px; color: Indigo; }',
+        'input { margin: 10px; color: Navy; }',
+        'R.4.3',
+      ],
+      ['styl.css', 'li { padding: 5px; }', 'li { padding: 3px; }', 'R.4.7'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = content(base, path);
+      expect(original, row).toContain(search);
+      const files = replace(base, path, original.replace(search, replacement));
+      expect(confirmed(files), row).toEqual(GRY_CONFIRMED.filter((id) => id !== row));
+    }
+    const fourSections = content(base, 'gry.php').replace(
+      '<section id="prawa">',
+      '<section></section><section id="prawa">',
+    );
+    expect(confirmed(replace(base, 'gry.php', fourSections))).toEqual(
+      GRY_CONFIRMED.filter((id) => id !== 'R.2.4'),
+    );
+    const getOnly = content(base, 'gry.php').replaceAll('method="post"', 'method="get"');
+    expect(confirmed(replace(base, 'gry.php', getOnly))).toEqual(
+      GRY_CONFIRMED.filter((id) => id !== 'R.3.4'),
+    );
+  });
+  it('reads the four queries and rejects an ascending ranking', () => {
+    const row = (files: ProjectFile[], id: string) =>
+      evaluateCriteria(entry.criteria!, files).find((item) => item.row.id === id)!.probes[0]!
+        .status;
+    for (const fixture of gryFixtures)
+      for (const id of ['R.1.3', 'R.1.4', 'R.1.5', 'R.1.6'])
+        expect(row(fixture.files, id), `${fixture.variant} ${id}`).toBe('passed');
+    const ascending = content(base, 'kwerendy.txt').replace('punkty DESC', 'punkty ASC');
+    expect(row(replace(base, 'kwerendy.txt', ascending), 'R.1.5')).toBe('not-found');
   });
 });

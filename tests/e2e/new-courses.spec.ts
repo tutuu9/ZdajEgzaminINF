@@ -32,6 +32,8 @@ import { kolkoGuide } from '../../packages/content/src/study-project-kolko.js';
 import { kolkoFixtures } from '../../fixtures/study/kolko.js';
 import { kartaGuide } from '../../packages/content/src/study-project-karta.js';
 import { kartaFixtures } from '../../fixtures/study/karta.js';
+import { gryGuide } from '../../packages/content/src/study-project-gry.js';
+import { gryFixtures } from '../../fixtures/study/gry.js';
 
 const courses = [
   { name: 'Firma IT', guide: firmaGuide, fixtures: firmaFixtures },
@@ -50,6 +52,7 @@ const staticallyCheckedCourses = [
   { name: 'Salon rowerowy', guide: roweryGuide, fixtures: roweryFixtures },
   { name: 'Kółko i krzyżyk', guide: kolkoGuide, fixtures: kolkoFixtures },
   { name: 'Karta produktu', guide: kartaGuide, fixtures: kartaFixtures },
+  { name: 'Gry komputerowe', guide: gryGuide, fixtures: gryFixtures },
 ];
 
 const editor = (page: Page) => page.locator('.editor-pane .cm-content[contenteditable="true"]');

@@ -1,6 +1,7 @@
 import type { CatalogEntry } from '@zdaj/shared';
 import { chatCriteria } from './criteria-chat.js';
 import { firmaCriteria } from './criteria-firma.js';
+import { gryCriteria } from './criteria-gry.js';
 import { kursyCriteria } from './criteria-kursy.js';
 import { motocykleCriteria } from './criteria-motocykle.js';
 import { paneleCriteria } from './criteria-panele.js';
@@ -869,6 +870,87 @@ export const catalog: CatalogEntry[] = [
       { file: 'winylowe.png', page: 3, formats: ['png'], width: 500, height: 70 },
       { file: 'deska.png', page: 3, formats: ['png'], width: 500, height: 70 },
     ],
+  },
+  {
+    id: 'inf03-01-25-06-sg',
+    title: 'Gry komputerowe',
+    qualification: 'INF.03',
+    formula: '2019',
+    year: 2025,
+    session: 'Czerwiec',
+    identifier: 'INF.03-01-25.06-SG',
+    variant: '01',
+    topics: ['html-css', 'php', 'sql', 'graphics-security'],
+    technologies: ['HTML', 'CSS', 'PHP', 'SQL', 'Grafika'],
+    sourceUrl: 'https://arkusze.pl/egzamin-zawodowy-inf-03-2025-czerwiec/',
+    sourceName: 'Archiwum zewnętrzne — kopia CKE',
+    attachments: [
+      {
+        title: 'Arkusz CKE — zweryfikowana kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+        type: 'pdf',
+        sha256: 'c6120aa960e608621cd90a512c7d94d590531f065005ca2c3b4042e49b1ee2a2',
+      },
+      {
+        title: 'Dane wejściowe — rozpakowane pliki1 (ZIP)',
+        url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip',
+        type: 'zip',
+        sha256: '0dee1fe34b66a5defee8441e6518903119fdc7ad307e3db1075f89fa97c2e84d',
+      },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zasady-oceniania.pdf',
+        type: 'pdf',
+        sha256: '8edf988c86e910bd8e6ac7fe0f04f939f77b04a7456ceb2bd1ba424f2aaabcd0',
+      },
+    ],
+    criteriaAvailability: 'available',
+    rightsStatus: 'unknown',
+    importStatus: 'metadata-only',
+    supportStatus: 'catalog-only',
+    checkedAt: '2026-12-10T12:00:00.000Z',
+    notes:
+      'Sprawdzono kod PDF i kryteriów INF.03-01-25.06-SG (warstwa tekstowa), zawartość archiwum (11 plików: baza.sql, rekord.txt i 9 zdjęć, już rozpakowanych z pliki1.7z), nazwy, rozmiary i hasze. Kopie z archiwum zewnętrznego; arkusz i kryteria mają dopisaną stopkę wydawcy kopii. Nie potwierdzono tożsamości bajtowej z serwerem CKE ani praw redystrybucji. Pełny kurs jest materiałem objaśniającym; nie zastępuje arkusza ani oficjalnej oceny.',
+    handIn: {
+      page: 5,
+      files: [
+        'Czarodziejka.jpg',
+        'gry.php',
+        'import.png',
+        'kalipso.jpg',
+        'katedra.jpg',
+        'krokodyl.jpg',
+        'kw1.jpg',
+        'kw2.jpg',
+        'kw3.jpg',
+        'kw4.jpg',
+        'kwerendy.txt',
+        'Mag.jpg',
+        'NieznanyLad.jpg',
+        'Persja.jpg',
+        'przeglądarka.txt',
+        'styl.css',
+        'WyprawaNaKsiezyc.jpg',
+        'zamczysko.jpg',
+      ],
+      results: [
+        'operacje na bazie danych',
+        'zawartość witryny internetowej',
+        'działanie witryny internetowej',
+        'styl CSS witryny internetowej',
+        'skrypt połączenia z bazą',
+      ],
+    },
+    graphics: [
+      {
+        file: 'zamczysko.jpg',
+        page: 3,
+        formats: ['jpeg'],
+        width: 550,
+        original: { width: 640, height: 360 },
+      },
+    ],
+    criteria: gryCriteria,
   },
   {
     id: 'inf03-11-26-06-sg',

@@ -680,4 +680,44 @@ export const catalogPdfGuides: Record<string, CatalogPdfGuide> = {
       },
     ],
   },
+  'inf03-01-25-06-sg': {
+    title: 'Gry komputerowe — INF.03-01-25.06-SG',
+    sourceLabel: 'Zweryfikowana kopia arkusza CKE w archiwum zewnętrznym',
+    sourceUrl: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+    pages: [
+      {
+        page: 1,
+        title: 'Oznaczenie i czas',
+        focus: ['Sprawdź kod, wariant i czas. Oddziel zasady organizacyjne od rezultatów zadania.'],
+      },
+      {
+        page: 2,
+        title: 'Baza i zapytania',
+        focus: [
+          'Zwróć uwagę na funkcję LEFT z tabeli 2, sortowanie malejące w rankingu i INSERT z danymi z rekord.txt.',
+        ],
+      },
+      {
+        page: 3,
+        title: 'Grafika i treść strony',
+        focus: [
+          'Przeskaluj zamczysko.jpg do 550 px z zachowaniem proporcji. Podpis autora jest w sekcji lewej, nie w stopce.',
+        ],
+      },
+      {
+        page: 4,
+        title: 'Formularze, CSS i skrypty',
+        focus: [
+          'Dwa formularze POST, zapytanie medialne dla 800 px, overflow: scroll i cztery skrypty: ranking, galeria, opis i dodawanie gry.',
+        ],
+      },
+      {
+        page: 5,
+        title: 'Oddanie pracy',
+        focus: [
+          'Lista obejmuje dziewięć zdjęć z zachowaną wielkością liter, gry.php, zapytania i zrzuty (import w PNG, kwerendy w JPEG).',
+        ],
+      },
+    ],
+  },
 };

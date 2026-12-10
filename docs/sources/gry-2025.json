@@ -1,0 +1,237 @@
+{
+  "slug": "gry",
+  "title": "Gry komputerowe",
+  "code": "INF.03-01-25.06-SG",
+  "qualification": "INF.03",
+  "formula": 2019,
+  "variant": "SG",
+  "durationMinutes": 150,
+  "sourcePage": "https://arkusze.pl/egzamin-zawodowy-inf-03-2025-czerwiec/",
+  "verifiedAt": "2026-12-10T12:00:00.000Z",
+  "inputInspection": {
+    "slug": "gry",
+    "code": "INF.03-01-25.06-SG",
+    "pdf": [
+      {
+        "kind": "paper",
+        "pages": 8,
+        "numberedPages": 6,
+        "textCharacters": 12661,
+        "coverCodeVerified": true,
+        "sha256": "c6120aa960e608621cd90a512c7d94d590531f065005ca2c3b4042e49b1ee2a2"
+      },
+      {
+        "kind": "criteria",
+        "pages": 3,
+        "textCharacters": 8771,
+        "coverCodeVerified": true,
+        "sha256": "8edf988c86e910bd8e6ac7fe0f04f939f77b04a7456ceb2bd1ba424f2aaabcd0",
+        "coverVerificationMethod": "text layer: Kod arkusza INF.03-01-25.06-SG"
+      }
+    ],
+    "archive": "inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip (pliki1 already extracted; exam archive pliki1.7z)",
+    "archivePassword": "Gry&KomputErowE",
+    "memberCount": 14,
+    "fileCount": 11,
+    "totalExtractedBytes": 474347,
+    "duplicateAndCaseCollisionCheck": "passed",
+    "pathAndTypeCheck": "passed",
+    "files": [
+      {
+        "path": "pliki1/baza.sql",
+        "bytes": 3483,
+        "sha256": "140d44ff0d49a4a955960da09c8ce4ba3fd37785f68b1777790452c16b2609d6"
+      },
+      {
+        "path": "pliki1/Czarodziejka.jpg",
+        "bytes": 72508,
+        "sha256": "1c1dbaffa13bc513f7a0afd8ab9646b06d7ac2cb6b646014e58bf2027da55935",
+        "width": 300,
+        "height": 423,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/kalipso.jpg",
+        "bytes": 24290,
+        "sha256": "c34bab97dd14d6a11121074796dd1fae9e290277ded83b79fb8b503a39fed0e5",
+        "width": 300,
+        "height": 169,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/katedra.jpg",
+        "bytes": 39758,
+        "sha256": "7a5f8eb7cb7f342a33e840b06b451125db721b111c6a0c22d662c105e59f9e3d",
+        "width": 300,
+        "height": 220,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/krokodyl.jpg",
+        "bytes": 122852,
+        "sha256": "afa2e38db3aecfc88390f3f03db04d94b10971581b7d265e0628ac922f29451f",
+        "width": 500,
+        "height": 395,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/Mag.jpg",
+        "bytes": 27375,
+        "sha256": "746b5677d200332e28dc721357c5612cf7d9ac3325f118a6e0245999f80b849b",
+        "width": 300,
+        "height": 206,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/NieznanyLad.jpg",
+        "bytes": 65250,
+        "sha256": "29dc8c08fde7d9dc5c3deb1b7ffbb9c65cc8d276c029e9d1ce347b7e2f2953d4",
+        "width": 450,
+        "height": 253,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/Persja.jpg",
+        "bytes": 41102,
+        "sha256": "ce8dd10df5ceb455c320010cbf475a0c371386b07913163e7ec6e39a7ad7fa85",
+        "width": 308,
+        "height": 200,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/rekord.txt",
+        "bytes": 164,
+        "sha256": "cfc28ab434e8031a5aa06d363981b61525a86e9d0a8fdc98f0213913d124623d"
+      },
+      {
+        "path": "pliki1/WyprawaNaKsiezyc.jpg",
+        "bytes": 27332,
+        "sha256": "8130d3cead39c53b2b3c8f216f3ea50cc56fe884347c83f58c79e093ddc347a1",
+        "width": 200,
+        "height": 282,
+        "format": "JPEG"
+      },
+      {
+        "path": "pliki1/zamczysko.jpg",
+        "bytes": 50233,
+        "sha256": "d79a11a59b89954efe42d34d545eb667c50e726f7c0e38a6891cab28daf38b67",
+        "width": 640,
+        "height": 360,
+        "format": "JPEG"
+      }
+    ]
+  },
+  "deliverables": [
+    "Czarodziejka.jpg",
+    "gry.php",
+    "import.png",
+    "kalipso.jpg",
+    "katedra.jpg",
+    "krokodyl.jpg",
+    "kw1.jpg",
+    "kw2.jpg",
+    "kw3.jpg",
+    "kw4.jpg",
+    "kwerendy.txt",
+    "Mag.jpg",
+    "NieznanyLad.jpg",
+    "Persja.jpg",
+    "przeglądarka.txt",
+    "styl.css",
+    "WyprawaNaKsiezyc.jpg",
+    "zamczysko.jpg"
+  ],
+  "requirements": [
+    {
+      "id": "setup-and-database",
+      "page": 2,
+      "heading": "Operacje na bazie danych",
+      "coverage": "Create gry (utf8_unicode_ci), import baza.sql (one table gry: id, nazwa, opis, punkty, cena, zdjecie; 8 rows, AUTO_INCREMENT), full-screen import.png."
+    },
+    {
+      "id": "queries",
+      "page": 2,
+      "heading": "Operacje na bazie danych",
+      "coverage": "id, nazwa, zdjecie from gry (8 rows before the insert); nazwa, LEFT(opis, 100), punkty, cena for id 1 (Czarodziejka, 45, 100); nazwa, punkty ORDER BY punkty DESC LIMIT 5 (Mag 357 first); INSERT of rekord.txt (Zamczysko, 200, 50, zamczysko.jpg; rekord.txt is Windows-1250). JPEG screenshots kw1-kw4. Verified against criteria R.1.3-R.1.6 and the data."
+    },
+    {
+      "id": "graphics",
+      "page": 3,
+      "heading": "Przygotowanie grafiki",
+      "coverage": "Scale zamczysko.jpg (640 x 360) to width 550 keeping proportions (309 px, criteria allow +-5)."
+    },
+    {
+      "id": "document-and-content",
+      "page": 3,
+      "heading": "Cechy witryny",
+      "coverage": "gry.php; Polish HTML5, encoding, title Gry komputerowe, styl.css; header h1; left section with h3 Top 5, ul filled by script 1, h3 Nasz sklep, link Tu kupisz gry to http://sklep.gry.pl, h3 Stronę wykonał and paragraph; middle section with script 2; right section h3 Dodaj nową grę and a POST form with four labelled fields and DODAJ; footer POST form with one field, Pokaż opis and script 3."
+    },
+    {
+      "id": "css",
+      "page": 4,
+      "heading": "Styl CSS witryny internetowej",
+      "coverage": "* Garamond white; header Indigo centred padding 2 px; side sections Indigo 600 px; middle black 600 px overflow scroll; above 800 px sections 20/60/20 side by side, otherwise stacked; footer Indigo 150 px; points mark Tomato radius 50% padding 5 px; li padding 5 px; game blocks side by side centred padding 3 px; input margin 10 px colour Indigo."
+    },
+    {
+      "id": "script",
+      "page": 4,
+      "heading": "Skrypt połączenia z bazą",
+      "coverage": "Connection to gry; script 1 query 3 as list items with a styled points element; script 2 query 1 as blocks of image (src zdjecie, alt nazwa, title id) and name paragraph; script 3 query 2 for the entered id as h2 '<nazwa>, <punkty> punktów, <cena> zł' and description; script 4 query 4 from the form with 0 points when nazwa is filled; close the connection last."
+    },
+    {
+      "id": "handover",
+      "page": 5,
+      "heading": "UWAGA: po zakończeniu pracy",
+      "coverage": "przeglądarka.txt, the eighteen listed result files and disc hand-in."
+    }
+  ],
+  "files": {
+    "criteria": {
+      "slug": "gry",
+      "code": "INF.03-01-25.06-SG",
+      "kind": "criteria",
+      "requestedUrl": "https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zasady-oceniania.pdf",
+      "author": "CKE",
+      "distribution": "third-party copy",
+      "redistributionRights": "unknown",
+      "contentType": "application/pdf",
+      "status": "downloaded",
+      "bytes": 1157600,
+      "sha256": "8edf988c86e910bd8e6ac7fe0f04f939f77b04a7456ceb2bd1ba424f2aaabcd0",
+      "exactCodeVerified": true,
+      "verificationMethod": "Text layer identifier and criteria rows reviewed",
+      "watermark": "arkusze.pl footer"
+    },
+    "paper": {
+      "slug": "gry",
+      "code": "INF.03-01-25.06-SG",
+      "kind": "paper",
+      "requestedUrl": "https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny.pdf",
+      "author": "CKE",
+      "distribution": "third-party copy",
+      "redistributionRights": "unknown",
+      "contentType": "application/pdf",
+      "status": "downloaded",
+      "bytes": 1408031,
+      "sha256": "c6120aa960e608621cd90a512c7d94d590531f065005ca2c3b4042e49b1ee2a2",
+      "exactCodeVerified": true,
+      "verificationMethod": "Text extraction, cover review and rendered illustrations 2-4",
+      "watermark": "arkusze.pl footer and closing page"
+    },
+    "input": {
+      "slug": "gry",
+      "code": "INF.03-01-25.06-SG",
+      "kind": "input",
+      "requestedUrl": "https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip",
+      "author": "CKE",
+      "distribution": "third-party copy",
+      "redistributionRights": "unknown",
+      "contentType": "application/zip",
+      "status": "downloaded",
+      "bytes": 471459,
+      "sha256": "0dee1fe34b66a5defee8441e6518903119fdc7ad307e3db1075f89fa97c2e84d"
+    }
+  },
+  "watermarks": "The paper and criteria copies carry an arkusze.pl footer; the paper ends with an added arkusze.pl page. The input ZIP holds the files already extracted from pliki1.7z. Source files are preserved unchanged and not redistributed.",
+  "officialByteIdentity": "unknown"
+}

@@ -67,15 +67,18 @@ describe('short JOIN practice', () => {
 });
 
 describe('SQL practice references', () => {
-  it('assembles a statement for every SQL step of the fifteen courses and matches itself', () => {
+  it('assembles a statement for every SQL step of the sixteen courses and matches itself', () => {
     const withSql = steps.filter((step) => step.reference);
     expect(withSql.length).toBeGreaterThanOrEqual(45);
     for (const step of withSql) {
       expect(comparePractice(step.reference!, step.reference!).status, step.id).toBe('match');
-      // Layout and the closing semicolon do not matter.
+      // Layout and the closing semicolon do not matter; quoted text keeps its own spacing.
       const loose = step
-        .reference!.replace(/\n/g, '\n\n  ')
-        .replace(/, /g, ' ,\n ')
+        .reference!.split(/('(?:[^']|'')*')/)
+        .map((part, index) =>
+          index % 2 ? part : part.replace(/\n/g, '\n\n  ').replace(/, /g, ' ,\n '),
+        )
+        .join('')
         .replace(/;\s*$/, '');
       expect(comparePractice(loose, step.reference!).status, step.id).toBe('match');
     }
