@@ -221,7 +221,12 @@ for (const course of courses) {
       await restoredContext.close();
     }
   });
+}
 
+// The exam guard is one server condition for every course (apps/api/src/study.ts), so a single
+// representative attempt keeps this check without spending the shared hourly attempt budget per course.
+{
+  const course = courses[0]!;
   test(`${course.name}: an open exam denies both guide and study-check requests with valid attempt credentials`, async ({
     page,
   }) => {
