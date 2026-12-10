@@ -88,6 +88,8 @@ createRoot(document.getElementById('root')!).render(
               <Route path="nauka/15-minut" element={<ShortPracticeIndex />} />
               <Route path="nauka/15-minut/join" element={<ShortPractice />} />
               <Route path="nauka/15-minut/group-by" element={<ShortPractice kind="group-by" />} />
+              <Route path="nauka/15-minut/order-by" element={<ShortPractice kind="order-by" />} />
+              <Route path="nauka/15-minut/alias" element={<ShortPractice kind="alias" />} />
               <Route path="nauka/15-minut/post" element={<PostPractice />} />
               <Route path="nauka/:id" element={<Learn />} />
               <Route path="katalog" element={<RouteAlias to="/arkusze" />} />

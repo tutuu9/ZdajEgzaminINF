@@ -7,7 +7,11 @@ import {
   practiceSteps,
 } from '../apps/web/src/sql-practice';
 import { examStudyGuides } from '../packages/content/src/exam-study.js';
-import { sqlJoinPractice } from '../packages/content/src/short-practice.js';
+import {
+  sqlAliasPractice,
+  sqlJoinPractice,
+  sqlOrderByPractice,
+} from '../packages/content/src/short-practice.js';
 
 const steps = examStudyGuides.flatMap((guide) =>
   practiceSteps(guide).map((step) => ({ taskId: guide.taskId, ...step })),
@@ -21,6 +25,50 @@ const messages = (sql: string, ref: string) =>
   comparePractice(sql, ref)
     .findings.map((finding) => finding.message)
     .join('\n');
+
+describe('short ORDER BY and alias practice', () => {
+  it('uses query 3 of Systemy liczbowe and Gry and leaves sorting out of the starter', () => {
+    const { example, exercise } = sqlOrderByPractice;
+    const check = (sql: string) => compareSingleSelect(sql, exercise.exampleSql);
+    expect(example.source).toEqual({ catalogId: 'inf03-06-25-01-sg', page: 2, queryNumber: 3 });
+    expect(example.sql).toBe(reference(example.source.catalogId, 'queries/ranking'));
+    expect(exercise.source).toEqual({ catalogId: 'inf03-01-25-06-sg', page: 2, queryNumber: 3 });
+    expect(exercise.exampleSql).toBe(reference(exercise.source.catalogId, 'queries/query-three'));
+    expect(exercise.starterSql).not.toMatch(/\bORDER\b|\bLIMIT\b/i);
+    expect(check(exercise.starterSql).status).toBe('different');
+    expect(check('select g.nazwa, g.punkty from gry g order by g.punkty desc limit 5').status).toBe(
+      'match',
+    );
+    expect(
+      check('SELECT nazwa, punkty FROM gry ORDER BY punkty LIMIT 5;').findings.map(
+        ({ message }) => message,
+      ),
+    ).toEqual(['Posortuj: ORDER BY punkty DESC.']);
+  });
+
+  it('uses Atlas drzew and Islandia and asks for the printed alias and grouping', () => {
+    const { example, exercise } = sqlAliasPractice;
+    const check = (sql: string) => compareSingleSelect(sql, exercise.exampleSql);
+    expect(example.source).toEqual({ catalogId: 'inf03-11-26-06-sg', page: 2, queryNumber: 3 });
+    expect(example.sql).toBe(reference(example.source.catalogId, 'queries/kinds'));
+    expect(exercise.source).toEqual({ catalogId: 'inf03-01-26-06-sg', page: 2, queryNumber: 4 });
+    expect(exercise.exampleSql).toBe(reference(exercise.source.catalogId, 'queries/query-four'));
+    expect(exercise.starterSql).not.toMatch(/\bAS\b|\bGROUP\b/i);
+    expect(exercise.starterSql).toMatch(/\bJOIN\b/);
+    expect(check(exercise.starterSql).status).toBe('different');
+    expect(
+      check(
+        'SELECT r.rodzaj, COUNT(o.idObiekt) AS "Liczba obiektów" FROM rodzaje r INNER JOIN obiekty o ON o.idRodzaj = r.idRodzaj GROUP BY r.rodzaj;',
+      ).status,
+    ).toBe('match');
+    const noAlias = exercise.exampleSql.replace(" AS 'Liczba obiektów'", '');
+    expect(
+      check(noAlias)
+        .findings.map(({ message }) => message)
+        .join('\n'),
+    ).toMatch(/alias/);
+  });
+});
 
 describe('short JOIN practice', () => {
   const { example, exercise } = sqlJoinPractice;

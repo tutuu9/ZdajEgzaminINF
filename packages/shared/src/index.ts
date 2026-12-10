@@ -530,6 +530,8 @@ export interface Bootstrap {
   theoryTopicIds?: string[];
   shortPractice?: SqlJoinPractice;
   groupByPractice?: SqlShortPractice;
+  orderByPractice?: SqlShortPractice;
+  aliasPractice?: SqlShortPractice;
   postPractice?: PostShortPractice;
 }
 export interface AttemptTicket {

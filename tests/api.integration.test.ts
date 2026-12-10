@@ -955,6 +955,8 @@ describe('real Nest API and PostgreSQL boundaries', () => {
     expect(status).toBe(200);
     expect(data.shortPractice).toEqual(seed.sqlJoinPractice);
     expect(data.groupByPractice).toEqual(seed.sqlGroupByPractice);
+    expect(data.orderByPractice).toEqual(seed.sqlOrderByPractice);
+    expect(data.aliasPractice).toEqual(seed.sqlAliasPractice);
     expect(data.postPractice).toEqual(seed.riverPostPractice);
     const practice = data.shortPractice!;
     for (const { source } of [
@@ -962,6 +964,10 @@ describe('real Nest API and PostgreSQL boundaries', () => {
       practice.exercise,
       seed.sqlGroupByPractice.example,
       seed.sqlGroupByPractice.exercise,
+      seed.sqlOrderByPractice.example,
+      seed.sqlOrderByPractice.exercise,
+      seed.sqlAliasPractice.example,
+      seed.sqlAliasPractice.exercise,
       seed.riverPostPractice,
     ]) {
       expect(data.tasks.some((task) => task.sourceCatalogId === source.catalogId)).toBe(true);

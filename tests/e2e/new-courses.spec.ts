@@ -43,6 +43,8 @@ const courses = [
   { name: 'Motocykle', guide: motocykleGuide, fixtures: motocykleFixtures },
   { name: 'Chat', guide: chatGuide, fixtures: chatFixtures },
   { name: 'Poziomy rzek', guide: rzekiGuide, fixtures: rzekiFixtures },
+  { name: 'Gry komputerowe', guide: gryGuide, fixtures: gryFixtures },
+  { name: 'Islandia', guide: islandiaGuide, fixtures: islandiaFixtures },
 ];
 // Checked statically only: each attempt-creating course test above uses the shared API rate budget.
 const staticallyCheckedCourses = [
@@ -54,8 +56,6 @@ const staticallyCheckedCourses = [
   { name: 'Salon rowerowy', guide: roweryGuide, fixtures: roweryFixtures },
   { name: 'Kółko i krzyżyk', guide: kolkoGuide, fixtures: kolkoFixtures },
   { name: 'Karta produktu', guide: kartaGuide, fixtures: kartaFixtures },
-  { name: 'Gry komputerowe', guide: gryGuide, fixtures: gryFixtures },
-  { name: 'Islandia', guide: islandiaGuide, fixtures: islandiaFixtures },
 ];
 
 const editor = (page: Page) => page.locator('.editor-pane .cm-content[contenteditable="true"]');

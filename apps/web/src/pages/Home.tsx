@@ -85,7 +85,11 @@ export function Home() {
       </Link>
       <StudyPlanCard />
       <ReadinessMap />
-      {(data.shortPractice || data.groupByPractice || data.postPractice) && (
+      {(data.shortPractice ||
+        data.groupByPractice ||
+        data.orderByPractice ||
+        data.aliasPractice ||
+        data.postPractice) && (
         <Link className="learning-callout glass-panel" to="/nauka/15-minut">
           <Clock3 size={24} aria-hidden="true" />
           <span>

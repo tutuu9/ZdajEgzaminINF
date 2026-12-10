@@ -324,14 +324,14 @@ export const gryCriteria: CatalogCriteria = {
         },
         {
           id: 'R.4.6',
-          page: 3,
+          page: 2,
           summary: 'Blok nagłówkowy ma tekst wyśrodkowany.',
           confirms: true,
           probes: [css(['header'], ['text-align'], ['center'])],
         },
         {
           id: 'R.4.7',
-          page: 3,
+          page: 2,
           summary:
             'Padding bloku nagłówkowego to 2px, elementu listy 5px, a margines zewnętrzny pola edycyjnego 10px.',
           confirms: true,

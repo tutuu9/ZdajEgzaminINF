@@ -72,6 +72,55 @@ export const sqlGroupByPractice: SqlShortPractice = {
   },
 };
 
+const ranking = sqlStep('systemy-liczbowe-study', 1, 'queries', 3);
+const games = sqlStep('gry-komputerowe-study', 1, 'queries', 3);
+const topGames = games.fragment('query-three');
+
+export const sqlOrderByPractice: SqlShortPractice = {
+  id: 'sql-order-by-v1',
+  example: {
+    source: ranking.source,
+    sql: ranking.fragment('ranking'),
+    explanation:
+      'ORDER BY ranking sortuje wiersze rosnąco, bo bez słowa DESC obowiązuje ASC. Najniższy ranking jest na górze, a LIMIT 10 zostawia tylko pierwsze dziesięć wierszy po sortowaniu.',
+  },
+  exercise: {
+    source: games.source,
+    prompt:
+      'Uzupełnij zapytanie 3, żeby zwrócić nazwy i punkty pięciu gier o największej liczbie punktów.',
+    tables: [{ name: 'gry', columns: ['nazwa', 'punkty'] }],
+    starterSql: `${topGames.replace(/\s+ORDER BY[\s\S]*$/i, '')}\n-- Dopisz sortowanie i ograniczenie wyniku`,
+    exampleSql: topGames,
+    hint: 'Tu najlepsze są największe wartości, więc sortuj po punktach malejąco (DESC). LIMIT działa po sortowaniu i zostawia pięć pierwszych wierszy.',
+  },
+};
+
+const kinds = sqlStep('atlas-drzew-study', 1, 'queries', 3);
+const iceland = sqlStep('islandia-study', 1, 'queries', 4);
+const [countKinds = '', joinKinds = ''] = iceland.fragment('query-four').split('\n');
+
+export const sqlAliasPractice: SqlShortPractice = {
+  id: 'sql-alias-v1',
+  example: {
+    source: kinds.source,
+    sql: kinds.fragment('kinds'),
+    explanation:
+      'COUNT(*) liczy gatunki osobno w każdej grupie rodzaju. AS nadaje kolumnie wyniku nazwę „ilość”; nazwę z polską literą albo spacją ujmuje się w odwrotne apostrofy lub cudzysłów.',
+  },
+  exercise: {
+    source: iceland.source,
+    prompt:
+      'Uzupełnij zapytanie 4: nadaj kolumnie z liczbą obiektów nazwę „Liczba obiektów” i policz obiekty osobno dla każdego rodzaju.',
+    tables: [
+      { name: 'rodzaje', columns: ['idRodzaj', 'rodzaj'] },
+      { name: 'obiekty', columns: ['idObiekt', 'idRodzaj'] },
+    ],
+    starterSql: `${countKinds.replace(/\s+AS\s+.*$/i, '')}\n${joinKinds}\n-- Dopisz nazwę kolumny i grupowanie`,
+    exampleSql: iceland.fragment('query-four'),
+    hint: 'Po COUNT(…) dopisz AS i nazwę w cudzysłowie, bo zawiera spację. Na końcu pogrupuj wiersze według kolumny rodzaj.',
+  },
+};
+
 export const riverPostPractice: PostShortPractice = {
   source: { catalogId: rivers.source.catalogId, page: 4 },
   taskVersion: 1,
