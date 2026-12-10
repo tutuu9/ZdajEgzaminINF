@@ -1,5 +1,6 @@
 import { chatGuide } from './study-project-chat.js';
 import { gryGuide } from './study-project-gry.js';
+import { islandiaGuide } from './study-project-islandia.js';
 import { kartaGuide } from './study-project-karta.js';
 import { kolkoGuide } from './study-project-kolko.js';
 import { roweryGuide } from './study-project-rowery.js';
@@ -643,6 +644,8 @@ examStudyGuides.push(kolkoGuide);
 examStudyGuides.push(kartaGuide);
 
 examStudyGuides.push(gryGuide);
+
+examStudyGuides.push(islandiaGuide);
 
 export const allExamStudyGuides: ExamStudyGuide[] = [
   ...legacyExamStudyGuides,

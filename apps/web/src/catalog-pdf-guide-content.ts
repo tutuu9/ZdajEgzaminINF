@@ -720,4 +720,51 @@ export const catalogPdfGuides: Record<string, CatalogPdfGuide> = {
       },
     ],
   },
+  'inf03-01-26-06-sg': {
+    title: 'Islandia — INF.03-01-26.06-SG',
+    sourceLabel: 'Zweryfikowana kopia arkusza CKE w archiwum zewnętrznym',
+    sourceUrl: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+    pages: [
+      {
+        page: 1,
+        title: 'Oznaczenie i czas',
+        focus: ['Sprawdź kod, wariant i czas. Oddziel zasady organizacyjne od rezultatów zadania.'],
+      },
+      {
+        page: 2,
+        title: 'Baza i zapytania',
+        focus: [
+          'Używasz tylko tabel kontynenty, rodzaje i obiekty. Zapytanie 2 i 4 wymagają relacji, a 4 także grupowania i aliasu „Liczba obiektów”. Import zapisujesz w JPEG, kwerendy w PNG.',
+        ],
+      },
+      {
+        page: 3,
+        title: 'Dwie strony i wspólne bloki',
+        focus: [
+          'islandia.php i obiekty.php mają ten sam head, nagłówek z odnośnikiem, blok boczny z listami i stopkę. Różni je blok główny. Układ bloków pokazuje ilustracja 4.',
+        ],
+      },
+      {
+        page: 4,
+        title: 'CSS i skrypty 1–2',
+        focus: [
+          'Comic Sans MS, PaleTurquoise, szerokości 70% i 25%, sekcja z obramowaniem dashed i overflow: auto, klasa miniatury z tranzycją i :hover. Skrypty 1 i 2 różnią się tylko idRodzaj.',
+        ],
+      },
+      {
+        page: 5,
+        title: 'Skrypty 3–4 i tabele pomocnicze',
+        focus: [
+          'Obraz z galerii jest odnośnikiem do obiekty.php z parametrem GET równym idObiekt. Skrypt 4 odczytuje go z $_GET. Tabele 2–4 przypominają GET, transition i znaczniki semantyczne.',
+        ],
+      },
+      {
+        page: 6,
+        title: 'Oddanie pracy',
+        focus: [
+          'Lista obejmuje dziewięć zdjęć z zachowaną wielkością liter, obie strony PHP, styl.css, kwerendy.txt, import.jpg i kw1–kw4 w PNG.',
+        ],
+      },
+    ],
+  },
 };

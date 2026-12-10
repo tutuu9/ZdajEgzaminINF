@@ -869,7 +869,7 @@ describe('real Nest API and PostgreSQL boundaries', () => {
   it('offers only reviewed CKE practice and theory while withholding authored exercises and private checks', async () => {
     const { status, data } = await learner.request<Bootstrap>('/bootstrap');
     expect(status).toBe(200);
-    expect(data.tasks).toHaveLength(16);
+    expect(data.tasks).toHaveLength(17);
     expect(data.questionCount).toBe(seed.officialQuestions.length);
     expect(data.questionCount).toBe(65);
     expect([...(data.theoryTopicIds ?? [])].sort()).toEqual(

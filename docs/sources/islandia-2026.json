@@ -1,0 +1,227 @@
+{
+  "slug": "islandia",
+  "title": "Islandia",
+  "code": "INF.03-01-26.06-SG",
+  "qualification": "INF.03",
+  "formula": 2019,
+  "variant": "SG",
+  "durationMinutes": 150,
+  "sourcePage": "https://arkusze.pl/egzamin-zawodowy-inf-03-2026-czerwiec/",
+  "verifiedAt": "2026-12-10T12:00:00.000Z",
+  "inputInspection": {
+    "slug": "islandia",
+    "code": "INF.03-01-26.06-SG",
+    "pdf": [
+      {
+        "kind": "paper",
+        "pages": 8,
+        "numberedPages": 7,
+        "textCharacters": 13252,
+        "coverCodeVerified": true,
+        "sha256": "8cb2e1fe35fcf4c82946375da9df6903414d35e3fd9bff494f986f8640c1a7b0"
+      },
+      {
+        "kind": "criteria",
+        "pages": 3,
+        "textCharacters": 8317,
+        "coverCodeVerified": true,
+        "sha256": "a485a7d0e4003d509fbdbf87d159a1705a3a7be3fe20ad865959065852646942",
+        "coverVerificationMethod": "text layer: Kod arkusza INF.03-01-26.06-SG"
+      }
+    ],
+    "archive": "inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip (pliki1 already extracted; exam archive pliki1.7z)",
+    "archivePassword": "isLandi@",
+    "memberCount": 11,
+    "fileCount": 10,
+    "totalExtractedBytes": 725258,
+    "duplicateAndCaseCollisionCheck": "passed",
+    "pathAndTypeCheck": "passed",
+    "files": [
+      {
+        "path": "baza1.sql",
+        "bytes": 10168,
+        "sha256": "8c17673145575b5b679f9ced69ddf0d0b697d3e136e64fef1897efabbe1e40a3"
+      },
+      {
+        "path": "dettifoss.jpg",
+        "bytes": 72135,
+        "sha256": "5bd510d866e608ed9a166d2ef62e036be9d419cbfc60037053de1594e201b10f",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      },
+      {
+        "path": "godafoss.jpg",
+        "bytes": 91031,
+        "sha256": "5b1f25f867d6d17e26ae1bdd925576fea472f18d824842b2788d0dbfe383d7b3",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      },
+      {
+        "path": "hekla.jpg",
+        "bytes": 77651,
+        "sha256": "12f36c0b188741167b1353919d89ca75c3e510615427003348461382a4f7495b",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      },
+      {
+        "path": "husavik.jpg",
+        "bytes": 96297,
+        "sha256": "24ecc2b8b8f3017f0e766cb36fedaaf3aec6761e58c2aea320a576c66ac70b16",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      },
+      {
+        "path": "kirkjuffel.jpg",
+        "bytes": 133228,
+        "sha256": "6a2b3c540812e497629c1c0e404ef3e9edb062d2f4c2913fdb1b340b693b5aa5",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      },
+      {
+        "path": "maskonur.jpg",
+        "bytes": 60356,
+        "sha256": "a987bed7cd4343ace7ae08176889204fad9eb11767c0254005ab97ff5f64284d",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      },
+      {
+        "path": "Seljalandsfoss.jpg",
+        "bytes": 52254,
+        "sha256": "08f60133cd04b3f47d9d71cc5f504ee9e37348ef9653272c946dbdba910be9f5",
+        "width": 450,
+        "height": 640,
+        "format": "JPEG"
+      },
+      {
+        "path": "Skogafoss.jpg",
+        "bytes": 57791,
+        "sha256": "d99bd3a4d425cb6c51bfb370e2f15fb00d91dcfcb47305e770c6a0568d75bbaf",
+        "width": 427,
+        "height": 640,
+        "format": "JPEG"
+      },
+      {
+        "path": "Strokkur.jpg",
+        "bytes": 74347,
+        "sha256": "70e984eb2fc5b12d665f7e32a9dd40fb0f8472c5b49082d8527974d56c2090e0",
+        "width": 640,
+        "height": 427,
+        "format": "JPEG"
+      }
+    ]
+  },
+  "deliverables": [
+    "dettifoss.jpg",
+    "godafoss.jpg",
+    "hekla.jpg",
+    "husavik.jpg",
+    "import.jpg",
+    "islandia.php",
+    "kirkjuffel.jpg",
+    "kw1.png",
+    "kw2.png",
+    "kw3.png",
+    "kw4.png",
+    "kwerendy.txt",
+    "maskonur.jpg",
+    "obiekty.php",
+    "przeglądarka.txt",
+    "Seljalandsfoss.jpg",
+    "Skogafoss.jpg",
+    "Strokkur.jpg",
+    "styl.css"
+  ],
+  "requirements": [
+    {
+      "id": "setup-and-database",
+      "page": 2,
+      "heading": "Operacje na bazie danych",
+      "coverage": "Create islandia (utf8_unicode_ci), import baza1.sql (kontynenty, obiekty, osiagniecia, rodzaje, turysci; only kontynenty, rodzaje and obiekty are used; obiekty.idRodzaj references rodzaje.idRodzaj), full-screen import.jpg."
+    },
+    {
+      "id": "queries",
+      "page": 2,
+      "heading": "Operacje na bazie danych",
+      "coverage": "idObiekt, plik, nazwa for panstwo = 'Islandia' (9 rows, 46-54); plik, nazwa, nazwaCechy, wartoscCechy, opis and rodzaje.rodzaj for idObiekt 46 through the relation (Strokkur); nazwa for Iceland with idRodzaj 10 (Skogafoss, Seljalandsfoss, Godafoss, Dettifoss); rodzaj with COUNT aliased 'Liczba obiektów', JOIN and GROUP BY (8 rows, e.g. wodospad 12). PNG screenshots kw1-kw4. Verified against criteria R.1.3-R.1.6 and the data."
+    },
+    {
+      "id": "document-and-content",
+      "page": 3,
+      "heading": "Witryna internetowa",
+      "coverage": "islandia.php and obiekty.php; Polish HTML5, encoding, title Islandia, styl.css; header, aside, main with section, footer laid out as illustration 4; h1 Zwiedzaj Islandię linking to islandia.php; aside h3 Do zwiedzania and ul with Wodospady: and Siedliska zwierząt:, each holding an ol filled by scripts 1 and 2; footer hr and paragraph Autor: with the candidate number; main h2 Galeria with script 3, or Opis miejsca with script 4."
+    },
+    {
+      "id": "css",
+      "page": 4,
+      "heading": "Styl CSS witryny internetowej",
+      "coverage": "* Comic Sans MS then sans-serif; header and main 70% centred; header and aside PaleTurquoise radius 20 px; header 100 px padding 2%; aside 25%, 700 px, line-height 2; footer only padding-top 10 px; section 1 px dashed DimGray, margins 10 px/50 px, 400 px, overflow auto; class miniatury 200 px, padding 10 px, opacity 0.8, 1 s transition, opacity 1 on hover."
+    },
+    {
+      "id": "script",
+      "page": 4,
+      "heading": "Skrypty działające po stronie serwera",
+      "coverage": "Connection to islandia, meaningful names, closing last; script 1 query 3 and script 2 query 3 with idRodzaj 14 as list items on both pages; script 3 query 1 as image links to obiekty.php with a GET parameter equal to idObiekt (src plik, alt and title nazwa, class miniatury); script 4 query 2 for the GET id: image, h2 nazwa, h3 rodzaj, paragraph '<nazwaCechy>: <wartoscCechy>' and paragraph opis."
+    },
+    {
+      "id": "handover",
+      "page": 6,
+      "heading": "UWAGA: po zakończeniu pracy",
+      "coverage": "przeglądarka.txt, nine images and the ten listed result files, disc hand-in."
+    }
+  ],
+  "files": {
+    "criteria": {
+      "slug": "islandia",
+      "code": "INF.03-01-26.06-SG",
+      "kind": "criteria",
+      "requestedUrl": "https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zasady-oceniania.pdf",
+      "author": "CKE",
+      "distribution": "third-party copy",
+      "redistributionRights": "unknown",
+      "contentType": "application/pdf",
+      "status": "downloaded",
+      "bytes": 1272022,
+      "sha256": "a485a7d0e4003d509fbdbf87d159a1705a3a7be3fe20ad865959065852646942",
+      "exactCodeVerified": true,
+      "verificationMethod": "Text layer identifier and criteria rows reviewed",
+      "watermark": "arkusze.pl footer and side note"
+    },
+    "paper": {
+      "slug": "islandia",
+      "code": "INF.03-01-26.06-SG",
+      "kind": "paper",
+      "requestedUrl": "https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny.pdf",
+      "author": "CKE",
+      "distribution": "third-party copy",
+      "redistributionRights": "unknown",
+      "contentType": "application/pdf",
+      "status": "downloaded",
+      "bytes": 1422117,
+      "sha256": "8cb2e1fe35fcf4c82946375da9df6903414d35e3fd9bff494f986f8640c1a7b0",
+      "exactCodeVerified": true,
+      "verificationMethod": "Text extraction, cover review and rendered illustrations 1-4",
+      "watermark": "arkusze.pl footer"
+    },
+    "input": {
+      "slug": "islandia",
+      "code": "INF.03-01-26.06-SG",
+      "kind": "input",
+      "requestedUrl": "https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip",
+      "author": "CKE",
+      "distribution": "third-party copy",
+      "redistributionRights": "unknown",
+      "contentType": "application/zip",
+      "status": "downloaded",
+      "bytes": 713877,
+      "sha256": "452de047385bc6a732fb56b043fed2c5ff7a92e68bbb38e2f7fdf4c76a980630"
+    }
+  },
+  "watermarks": "The paper and criteria copies carry an arkusze.pl footer; the criteria also have an arkusze.pl side note. The input ZIP holds the files already extracted from pliki1.7z. Source files are preserved unchanged and not redistributed.",
+  "officialByteIdentity": "unknown"
+}

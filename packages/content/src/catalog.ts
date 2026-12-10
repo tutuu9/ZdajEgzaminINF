@@ -2,6 +2,7 @@ import type { CatalogEntry } from '@zdaj/shared';
 import { chatCriteria } from './criteria-chat.js';
 import { firmaCriteria } from './criteria-firma.js';
 import { gryCriteria } from './criteria-gry.js';
+import { islandiaCriteria } from './criteria-islandia.js';
 import { kursyCriteria } from './criteria-kursy.js';
 import { motocykleCriteria } from './criteria-motocykle.js';
 import { paneleCriteria } from './criteria-panele.js';
@@ -951,6 +952,79 @@ export const catalog: CatalogEntry[] = [
       },
     ],
     criteria: gryCriteria,
+  },
+  {
+    id: 'inf03-01-26-06-sg',
+    title: 'Islandia',
+    qualification: 'INF.03',
+    formula: '2019',
+    year: 2026,
+    session: 'Czerwiec',
+    identifier: 'INF.03-01-26.06-SG',
+    variant: '01',
+    topics: ['html-css', 'php', 'sql'],
+    technologies: ['HTML', 'CSS', 'PHP', 'SQL'],
+    sourceUrl: 'https://arkusze.pl/egzamin-zawodowy-inf-03-2026-czerwiec/',
+    sourceName: 'Archiwum zewnętrzne — kopia CKE',
+    attachments: [
+      {
+        title: 'Arkusz CKE — zweryfikowana kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+        type: 'pdf',
+        sha256: '8cb2e1fe35fcf4c82946375da9df6903414d35e3fd9bff494f986f8640c1a7b0',
+      },
+      {
+        title: 'Dane wejściowe — rozpakowane pliki1 (ZIP)',
+        url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip',
+        type: 'zip',
+        sha256: '452de047385bc6a732fb56b043fed2c5ff7a92e68bbb38e2f7fdf4c76a980630',
+      },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zasady-oceniania.pdf',
+        type: 'pdf',
+        sha256: 'a485a7d0e4003d509fbdbf87d159a1705a3a7be3fe20ad865959065852646942',
+      },
+    ],
+    criteriaAvailability: 'available',
+    rightsStatus: 'unknown',
+    importStatus: 'metadata-only',
+    supportStatus: 'catalog-only',
+    checkedAt: '2026-12-10T12:00:00.000Z',
+    notes:
+      'Sprawdzono kod PDF i kryteriów INF.03-01-26.06-SG (warstwa tekstowa), zawartość archiwum (10 plików: baza1.sql i 9 zdjęć, już rozpakowanych z pliki1.7z), nazwy, rozmiary i hasze. Kopie z archiwum zewnętrznego; arkusz i kryteria mają dopisaną stopkę wydawcy kopii. Nie potwierdzono tożsamości bajtowej z serwerem CKE ani praw redystrybucji. Pełny kurs jest materiałem objaśniającym; nie zastępuje arkusza ani oficjalnej oceny.',
+    handIn: {
+      page: 6,
+      files: [
+        'dettifoss.jpg',
+        'godafoss.jpg',
+        'hekla.jpg',
+        'husavik.jpg',
+        'import.jpg',
+        'islandia.php',
+        'kirkjuffel.jpg',
+        'kw1.png',
+        'kw2.png',
+        'kw3.png',
+        'kw4.png',
+        'kwerendy.txt',
+        'maskonur.jpg',
+        'obiekty.php',
+        'przeglądarka.txt',
+        'Seljalandsfoss.jpg',
+        'Skogafoss.jpg',
+        'Strokkur.jpg',
+        'styl.css',
+      ],
+      results: [
+        'operacje na bazie danych',
+        'zawartość witryny internetowej',
+        'działanie witryny internetowej',
+        'styl CSS witryny internetowej',
+        'skrypty',
+      ],
+    },
+    criteria: islandiaCriteria,
   },
   {
     id: 'inf03-11-26-06-sg',

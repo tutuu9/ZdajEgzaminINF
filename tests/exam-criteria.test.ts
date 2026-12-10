@@ -21,6 +21,7 @@ import { motocykleFixtures, motocykleHtmlMistakes } from '../fixtures/study/moto
 import { systemyFixtures, systemyHtmlMistakes } from '../fixtures/study/systemy';
 import { paneleFixtures, paneleHtmlMistakes } from '../fixtures/study/panele';
 import { gryFixtures } from '../fixtures/study/gry';
+import { islandiaFixtures } from '../fixtures/study/islandia';
 import { validStudyProjects } from '../fixtures/study/projects';
 
 const rzeki = catalog.find((entry) => entry.id === 'inf03-03-24-06-sg')!;
@@ -486,6 +487,25 @@ const GRY_CONFIRMED = [
   'R.4.6',
   'R.4.7',
 ];
+const ISLANDIA_CONFIRMED = [
+  'R.1.2',
+  'R.2.1',
+  'R.2.2',
+  'R.2.3',
+  'R.2.4',
+  'R.2.5',
+  'R.2.6',
+  'R.2.9',
+  'R.3.3',
+  'R.4.1',
+  'R.4.2',
+  'R.4.5',
+  'R.4.6',
+  'R.4.7',
+  'R.4.8',
+  'R.4.9',
+  'R.4.10',
+];
 const kursyFixtures = validStudyProjects.filter((item) => item.taskId === 'inf03-01-25-01-sg');
 const wedkowanieFixtures = validStudyProjects.filter((item) => item.taskId === 'cke-wedkowanie');
 
@@ -506,6 +526,7 @@ describe('criteria records on independent correct solutions', () => {
     { id: 'inf03-02-25-01-sg', fixtures: paneleFixtures, confirmed: PANELE_CONFIRMED },
     { id: 'cke-wedkowanie', fixtures: wedkowanieFixtures, confirmed: WEDKOWANIE_CONFIRMED },
     { id: 'inf03-01-25-06-sg', fixtures: gryFixtures, confirmed: GRY_CONFIRMED },
+    { id: 'inf03-01-26-06-sg', fixtures: islandiaFixtures, confirmed: ISLANDIA_CONFIRMED },
   ];
   it('covers every catalogue entry that has criteria', () => {
     expect(
@@ -1093,5 +1114,69 @@ describe('Gry komputerowe criteria', () => {
         expect(row(fixture.files, id), `${fixture.variant} ${id}`).toBe('passed');
     const ascending = content(base, 'kwerendy.txt').replace('punkty DESC', 'punkty ASC');
     expect(row(replace(base, 'kwerendy.txt', ascending), 'R.1.5')).toBe('not-found');
+  });
+});
+
+describe('Islandia criteria', () => {
+  const { entry, confirmed, content } = paperCheck('inf03-01-26-06-sg');
+  const base = islandiaFixtures[0]!.files;
+  it('keeps the printed row count and links the reviewed arkusze.pl copy', () => {
+    expect(entry.criteria!.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ['R.1', 6],
+      ['R.2', 9],
+      ['R.3', 5],
+      ['R.4', 10],
+      ['R.5', 7],
+    ]);
+    const copy = entry.attachments.find(
+      (attachment) => attachment.sha256 === entry.criteria!.sha256,
+    )!;
+    expect(copy.url).toMatch(/^https:\/\/arkusze\.pl\/zawodowy\/.+zasady-oceniania\.pdf$/);
+    expect(entry.criteria!.groups.map((group) => group.result)).toEqual(entry.handIn!.results);
+  });
+  it('removes only the affected row for targeted mistakes', () => {
+    const mistakes: [string, string, string, string][] = [
+      ['islandia.php', '<title>Islandia</title>', '<title>Turystyka</title>', 'R.2.2'],
+      ['islandia.php', '<aside>', '<div class="aside">', 'R.2.3'],
+      ['islandia.php', '<hr>', '', 'R.2.9'],
+      ['islandia.php', '<a href="islandia.php">', '<a href="index.php">', 'R.3.3'],
+      [
+        'styl.css',
+        "font-family: 'Comic Sans MS', sans-serif;",
+        'font-family: sans-serif, "Comic Sans MS";',
+        'R.4.1',
+      ],
+      ['styl.css', 'overflow: auto;', 'overflow: scroll;', 'R.4.6'],
+      ['styl.css', 'line-height: 2;', 'line-height: 20px;', 'R.4.8'],
+      ['styl.css', 'transition: opacity 1s;', 'transition: opacity 2s;', 'R.4.9'],
+      ['styl.css', '.miniatury:hover { opacity: 1; }', '', 'R.4.10'],
+    ];
+    for (const [path, search, replacement, row] of mistakes) {
+      const original = content(base, path);
+      expect(original, row).toContain(search);
+      const files = replace(base, path, original.replace(search, replacement));
+      const expected = ISLANDIA_CONFIRMED.filter(
+        (id) => id !== row && !(row === 'R.2.3' && ['R.2.4', 'R.2.5', 'R.2.6'].includes(id)),
+      );
+      expect(confirmed(files), row).toEqual(expected);
+    }
+  });
+  it('reads the four queries and rejects a query without the relation or the alias', () => {
+    const row = (files: ProjectFile[], id: string) =>
+      evaluateCriteria(entry.criteria!, files).find((item) => item.row.id === id)!.probes[0]!
+        .status;
+    for (const fixture of islandiaFixtures)
+      for (const id of ['R.1.3', 'R.1.4', 'R.1.5', 'R.1.6'])
+        expect(row(fixture.files, id), `${fixture.variant} ${id}`).toBe('passed');
+    const queries = content(base, 'kwerendy.txt');
+    const noRelation = queries.replace(
+      'FROM obiekty JOIN rodzaje ON obiekty.idRodzaj = rodzaje.idRodzaj WHERE idObiekt = 46',
+      'FROM obiekty WHERE idObiekt = 46',
+    );
+    expect(row(replace(base, 'kwerendy.txt', noRelation), 'R.1.4')).toBe('not-found');
+    const noAlias = queries.replace(" AS 'Liczba obiektów'", '');
+    expect(row(replace(base, 'kwerendy.txt', noAlias), 'R.1.6')).toBe('not-found');
+    const anyCountry = queries.replace(" AND panstwo = 'Islandia'", '');
+    expect(row(replace(base, 'kwerendy.txt', anyCountry), 'R.1.5')).toBe('not-found');
   });
 });

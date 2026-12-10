@@ -67,7 +67,7 @@ describe('short JOIN practice', () => {
 });
 
 describe('SQL practice references', () => {
-  it('assembles a statement for every SQL step of the sixteen courses and matches itself', () => {
+  it('assembles a statement for every SQL step of the seventeen courses and matches itself', () => {
     const withSql = steps.filter((step) => step.reference);
     expect(withSql.length).toBeGreaterThanOrEqual(45);
     for (const step of withSql) {

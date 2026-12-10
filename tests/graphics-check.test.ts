@@ -232,7 +232,7 @@ describe('comparing a project image with the paper', () => {
 describe('catalogue image requirements', () => {
   it('every paper with an image task lists its graphics, and each is a file to hand in', () => {
     // These papers ask for no prepared image; their pictures come ready in the archive.
-    const withoutImageTask = new Set(['inf03-07-26-06-sg']);
+    const withoutImageTask = new Set(['inf03-07-26-06-sg', 'inf03-01-26-06-sg']);
     for (const entry of catalog) {
       if (withoutImageTask.has(entry.id)) {
         expect(entry.graphics, entry.id).toBeUndefined();

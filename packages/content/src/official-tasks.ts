@@ -510,4 +510,36 @@ export const officialTasks: TaskVersion[] = [
     sourceCatalogId: 'inf03-01-25-06-sg',
     supportStatus: 'catalog-only',
   },
+  {
+    id: 'inf03-01-26-06-sg',
+    version: 1,
+    title: 'Islandia — INF.03-01-26.06-SG',
+    summary:
+      'Oryginalny arkusz CKE z 2026 roku, dostępny jako zweryfikowana kopia archiwalna. Pełny kurs rozwija jeden projekt dwóch stron małymi krokami; końcowa ocena wymaga samodzielnego porównania z PDF.',
+    qualification: 'INF.03',
+    topicIds: ['html-css', 'php', 'sql'],
+    technologies: ['HTML', 'CSS', 'PHP', 'SQL'],
+    durationMinutes: 150,
+    difficulty: 'intermediate',
+    runtimeProfile: 'web',
+    requirements: [
+      'Oryginalny PDF określa wymagania. Objaśnienia kursu pomagają wykonać je kolejno w tych samych plikach.',
+      'Sprawdź każdą nazwę pliku, wymagane zrzuty i końcową listę rezultatów w PDF.',
+      'Dane wejściowe i kryteria pochodzą z zewnętrznych kopii CKE; pochodzenie i hasze podano w źródłach.',
+      'Automatyczne kontrole kroków obejmują tylko wskazany HTML i CSS. PHP, SQL i pełna zgodność z arkuszem wymagają kontroli ręcznej.',
+    ],
+    starterFiles: [],
+    guidance: {
+      beginner: [],
+      intermediate: [],
+      advanced: [],
+    },
+    hints: [],
+    criteria: [],
+    followUp:
+      'Porównaj wszystkie rezultaty z oryginalnym arkuszem i kryteriami. Zakończenie lokalnej pracy nie jest oficjalnym wynikiem CKE.',
+    origin: 'exam',
+    sourceCatalogId: 'inf03-01-26-06-sg',
+    supportStatus: 'catalog-only',
+  },
 ];

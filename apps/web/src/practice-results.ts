@@ -49,6 +49,13 @@ const practiceSteps: Record<string, Partial<Record<ResultCategory, string>>> = {
     style: 'layout',
     script: 'php-lists',
   },
+  'inf03-01-26-06-sg': {
+    database: 'queries',
+    content: 'content',
+    behaviour: 'php-gallery',
+    style: 'layout',
+    script: 'php-side',
+  },
   'inf03-03-24-06-sg': {
     database: 'queries',
     content: 'form',
