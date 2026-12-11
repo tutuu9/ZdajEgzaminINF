@@ -65,25 +65,50 @@ export interface ExamReview {
   /** Files the learner confirms having outside this project (e.g. screenshots). */
   confirmedFiles: string[];
   results: Record<string, ResultReview>;
+  /** Row decisions for papers with recorded marking criteria (catalogue revision 6). */
+  criteria?: Record<string, 'yes' | 'no'>;
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
 
 const reviewKey = (attemptId: string) => `zdaj:exam-review:${attemptId}`;
 
-export function loadReview(attemptId: string): ExamReview {
+/** A stored or imported review, with malformed parts dropped; undefined when unusable. */
+export function parseReview(value: unknown): ExamReview | undefined {
+  if (!isRecord(value) || !Array.isArray(value.confirmedFiles) || !isRecord(value.results))
+    return undefined;
+  const confirmedFiles = value.confirmedFiles.filter(
+    (file): file is string => typeof file === 'string',
+  );
+  const results = Object.fromEntries(
+    Object.entries(value.results).filter(
+      (entry): entry is [string, ResultReview] =>
+        entry[1] === 'done' || entry[1] === 'partial' || entry[1] === 'missing',
+    ),
+  );
+  // Reviews saved before revision 6 have no row decisions; drop anything malformed.
+  const criteria = isRecord(value.criteria)
+    ? Object.fromEntries(
+        Object.entries(value.criteria).filter(
+          (entry): entry is [string, 'yes' | 'no'] => entry[1] === 'yes' || entry[1] === 'no',
+        ),
+      )
+    : undefined;
+  return { confirmedFiles, results, ...(criteria ? { criteria } : {}) };
+}
+
+/** The saved review, or undefined when this browser has none for the attempt. */
+export function storedReview(attemptId: string): ExamReview | undefined {
   try {
-    const value = JSON.parse(localStorage.getItem(reviewKey(attemptId)) ?? 'null') as ExamReview;
-    if (
-      value &&
-      Array.isArray(value.confirmedFiles) &&
-      value.results &&
-      typeof value.results === 'object' &&
-      !Array.isArray(value.results)
-    )
-      return value;
+    return parseReview(JSON.parse(localStorage.getItem(reviewKey(attemptId)) ?? 'null'));
   } catch {
-    /* A missing or unreadable review starts empty. */
+    return undefined;
   }
-  return { confirmedFiles: [], results: {} };
+}
+
+export function loadReview(attemptId: string): ExamReview {
+  return storedReview(attemptId) ?? { confirmedFiles: [], results: {} };
 }
 
 export function saveReview(attemptId: string, review: ExamReview) {
@@ -91,5 +116,15 @@ export function saveReview(attemptId: string, review: ExamReview) {
     localStorage.setItem(reviewKey(attemptId), JSON.stringify(review));
   } catch {
     /* The review still works for this visit without storage. */
+  }
+}
+
+/** Restores a review from a backup without replacing one this browser already has. */
+export function restoreReview(attemptId: string, review: ExamReview) {
+  try {
+    if (localStorage.getItem(reviewKey(attemptId)) === null)
+      localStorage.setItem(reviewKey(attemptId), JSON.stringify(review));
+  } catch {
+    /* Without storage the imported attempts still open with an empty review. */
   }
 }

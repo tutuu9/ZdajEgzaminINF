@@ -125,6 +125,18 @@ export const REVIEWED_EXAM_PDFS: Readonly<Record<string, ReviewedExamSource>> = 
     provenance: 'archive-copy',
     sha256: '9797b7c2bbaca314a85fbe2cba917d44ce097c1dc3ce1f323d6613edf28ca948',
   },
+  'inf03-01-25-06-sg': {
+    url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+    sourceLabel: 'Kopia archiwalna CKE — INF.03-01-25.06-SG',
+    provenance: 'archive-copy',
+    sha256: 'c6120aa960e608621cd90a512c7d94d590531f065005ca2c3b4042e49b1ee2a2',
+  },
+  'inf03-01-26-06-sg': {
+    url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+    sourceLabel: 'Kopia archiwalna CKE — INF.03-01-26.06-SG',
+    provenance: 'archive-copy',
+    sha256: '8cb2e1fe35fcf4c82946375da9df6903414d35e3fd9bff494f986f8640c1a7b0',
+  },
 });
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 25_000;

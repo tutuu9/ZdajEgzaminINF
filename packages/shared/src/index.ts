@@ -305,6 +305,8 @@ export interface CatalogEntry {
   handIn?: CatalogHandIn;
   /** Image files the paper asks the learner to prepare, with their measurable properties. */
   graphics?: CatalogGraphic[];
+  /** Official marking criteria by row, with browser-local probes (catalogue revision 6). */
+  criteria?: CatalogCriteria;
 }
 export type GraphicFormat = 'jpeg' | 'png' | 'gif';
 /**
@@ -338,6 +340,89 @@ export interface CatalogHandIn {
   files: string[];
   results: string[];
 }
+/**
+ * The paper's official marking criteria, row by row, as reviewed by the platform. The original
+ * criteria PDF stays authoritative; summaries are the platform's short paraphrase of each row.
+ */
+export interface CatalogCriteria {
+  /** SHA-256 of the reviewed criteria copy; equals the hash of one of the entry's attachments. */
+  sha256: string;
+  /** Date the rows were read from that copy (YYYY-MM-DD). */
+  reviewedAt: string;
+  groups: CatalogCriteriaGroup[];
+}
+export interface CatalogCriteriaGroup {
+  /** Printed group number, e.g. "R.1". */
+  id: string;
+  /** One of `handIn.results`, so a group maps to the existing result review. */
+  result: string;
+  /** Paraphrase of the group's printed note (allowed typos, fallbacks), if any. */
+  note?: string;
+  rows: CatalogCriterion[];
+}
+export interface CatalogCriterion {
+  /** Printed row number, e.g. "R.1.3". */
+  id: string;
+  /** Page of the criteria PDF that prints the row. */
+  page: number;
+  summary: string;
+  /**
+   * When true and every probe passes, the platform confirms the whole row. Otherwise probes are
+   * only hints and the learner decides. A failed probe never fails a row: another correct
+   * solution may exist.
+   */
+  confirms?: boolean;
+  /** What the learner still has to compare by eye when probes cannot cover the row. */
+  manual?: string;
+  probes?: CriterionProbe[];
+}
+/** Fixed, data-only probes evaluated in the browser on the learner's saved files. */
+export type CriterionProbe =
+  | { kind: 'file'; name: string; format?: GraphicFormat }
+  | {
+      kind: 'html';
+      /** Printed file name; matched by base name anywhere in the project. */
+      path: string;
+      selector: string;
+      attribute?: string;
+      equals?: string;
+      /** Normalised text the element must contain (case, diacritics and quotes ignored). */
+      text?: string;
+      /** Defaults to 1; 0 with `maxCount: 0` asserts absence. */
+      minCount?: number;
+      maxCount?: number;
+    }
+  | {
+      kind: 'css';
+      path: string;
+      /** Accepted selectors, compared after whitespace and case normalisation. */
+      selectors: string[];
+      /** Accepted properties, e.g. ['background-color', 'background']. */
+      properties: string[];
+      /** Every token must appear as a word in the last matching declaration. */
+      tokens: string[];
+    }
+  | {
+      kind: 'source';
+      path: string;
+      /** Case-insensitive regular expression searched in the file's text. */
+      pattern: string;
+      /** Polish description of what the pattern looks for. */
+      label: string;
+    }
+  | {
+      kind: 'script';
+      /** Page whose inline scripts and attributes are searched, with every project .js file. */
+      page: string;
+      pattern: string;
+      label: string;
+    }
+  | {
+      kind: 'radio-group';
+      path: string;
+      /** Minimum number of radio inputs that must share one name. */
+      count: number;
+    };
 export interface CriterionResult {
   criterionId: string;
   title: string;
@@ -445,6 +530,8 @@ export interface Bootstrap {
   theoryTopicIds?: string[];
   shortPractice?: SqlJoinPractice;
   groupByPractice?: SqlShortPractice;
+  orderByPractice?: SqlShortPractice;
+  aliasPractice?: SqlShortPractice;
   postPractice?: PostShortPractice;
 }
 export interface AttemptTicket {

@@ -7,6 +7,10 @@ import { motocykleGuide } from '../packages/content/src/study-project-motocykle.
 import { motocykleFixtures, motocykleHtmlMistakes } from '../fixtures/study/motocykle.js';
 import { rzekiGuide } from '../packages/content/src/study-project-rzeki.js';
 import { rzekiFixtures, rzekiHtmlMistakes } from '../fixtures/study/rzeki.js';
+import { gryGuide } from '../packages/content/src/study-project-gry.js';
+import { gryFixtures, gryHtmlMistakes } from '../fixtures/study/gry.js';
+import { islandiaGuide } from '../packages/content/src/study-project-islandia.js';
+import { islandiaFixtures, islandiaHtmlMistakes } from '../fixtures/study/islandia.js';
 
 type HtmlCheck = Extract<StudyCheckSpec, { kind: 'html' }>;
 function matches(source: string, check: HtmlCheck): boolean {
@@ -25,7 +29,7 @@ function matches(source: string, check: HtmlCheck): boolean {
   );
 }
 
-function verifyGuide(guide: ExamStudyGuide) {
+function verifyGuide(guide: ExamStudyGuide, checkedAt = '2026-11-02') {
   const actions = guide.steps.flatMap((section) =>
     section.activities!.map((activity) => ({ key: `${section.id}/${activity.id}`, activity })),
   );
@@ -52,7 +56,7 @@ function verifyGuide(guide: ExamStudyGuide) {
   }
   for (const resource of guide.resources) {
     expect(resource.provenance).toBe('third-party');
-    expect(resource.checkedAt).toBe('2026-11-02');
+    expect(resource.checkedAt).toBe(checkedAt);
   }
 }
 
@@ -250,6 +254,186 @@ describe('Poziomy rzek cumulative original-paper course', () => {
         'php-averages',
         'delivery',
       ].includes(section.id),
+    )) {
+      for (const activity of section.activities!)
+        expect(
+          activity.checks!.some((check) => check.kind === 'manual'),
+          activity.id,
+        ).toBe(true);
+    }
+  });
+});
+
+describe('Gry komputerowe cumulative original-paper course', () => {
+  it('maps the complete paper to a minimal, persistent project with exact file names', () => {
+    verifyGuide(gryGuide, '2026-12-10');
+    expect(gryGuide.project!.requiredFiles).toHaveLength(18);
+    expect(gryGuide.project!.requiredFiles).toEqual(
+      expect.arrayContaining(['gry.php', 'styl.css', 'Czarodziejka.jpg', 'zamczysko.jpg']),
+    );
+    expect(gryGuide.steps.flatMap((section) => section.activities!).length).toBeGreaterThanOrEqual(
+      50,
+    );
+    expect(gryGuide.steps.find((section) => section.id === 'queries')!.activities).toHaveLength(8);
+  });
+
+  for (const fixture of gryFixtures) {
+    it(`accepts alternate static structure and valid PHP syntax: ${fixture.variant}`, () => {
+      const source = fixture.files.find((file) => file.path === 'gry.php')!.content;
+      const errors: number[] = [];
+      phpParser
+        .configure({ top: 'Template' })
+        .parse(source)
+        .iterate({
+          enter(node) {
+            if (node.type.isError) errors.push(node.from);
+          },
+        });
+      expect(errors).toEqual([]);
+      for (const check of gryGuide.steps.flatMap((section) =>
+        section.activities!.flatMap((activity) => activity.checks!),
+      )) {
+        if (check.kind === 'html') expect(matches(source, check), check.id).toBe(true);
+      }
+      for (const asset of fixture.manualAssets)
+        expect(fixture.files.some((file) => file.path === asset)).toBe(false);
+      expect(new Set([...fixture.files.map((file) => file.path), ...fixture.manualAssets])).toEqual(
+        new Set(gryGuide.project!.requiredFiles),
+      );
+      const $ = load(staticPhpTemplate(source));
+      expect($('section')).toHaveLength(3);
+      expect($('form[method="post" i]')).toHaveLength(2);
+    });
+  }
+
+  for (const mistake of gryHtmlMistakes) {
+    it(`detects ${mistake.name} at its own learning activity`, () => {
+      const [sectionId, activityId] = mistake.activityId.split('/');
+      const activity = gryGuide.steps
+        .find((section) => section.id === sectionId)!
+        .activities!.find((candidate) => candidate.id === activityId)!;
+      expect(
+        activity
+          .checks!.filter((check): check is HtmlCheck => check.kind === 'html')
+          .some((check) => !matches(mistake.content, check)),
+      ).toBe(true);
+    });
+  }
+
+  it('teaches the printed queries, safe form handling and manual verification', () => {
+    const actions = gryGuide.steps.flatMap((section) => section.activities!);
+    const code = (id: string) => actions.find((activity) => activity.id === id)!.exampleCode;
+    expect(code('query-two')).toContain('LEFT(opis, 100)');
+    expect(code('query-three')).toContain('ORDER BY punkty DESC LIMIT 5');
+    expect(code('query-four')).toContain("'zamczysko.jpg'");
+    expect(code('query-four')).not.toMatch(/\bid\b\s*,/);
+    expect(code('add-insert')).toContain('mysqli_prepare');
+    expect(code('add-insert')).toContain('VALUES (?, ?, 0, ?, ?)');
+    expect(code('show-check')).toContain("(int) $_POST['id']");
+    expect(code('columns')).toContain('@media');
+    expect(code('middle-style')).toContain('overflow: scroll');
+    for (const section of gryGuide.steps.filter((section) =>
+      ['graphics', 'database', 'queries', 'php-lists', 'php-forms', 'delivery'].includes(
+        section.id,
+      ),
+    )) {
+      for (const activity of section.activities!)
+        expect(
+          activity.checks!.some((check) => check.kind === 'manual'),
+          activity.id,
+        ).toBe(true);
+    }
+  });
+});
+
+describe('Islandia cumulative original-paper course', () => {
+  it('maps the complete two-page paper to a minimal, persistent project with exact file names', () => {
+    verifyGuide(islandiaGuide, '2026-12-10');
+    expect(islandiaGuide.project!.requiredFiles).toHaveLength(19);
+    expect(islandiaGuide.project!.requiredFiles).toEqual(
+      expect.arrayContaining([
+        'islandia.php',
+        'obiekty.php',
+        'import.jpg',
+        'kw1.png',
+        'Strokkur.jpg',
+      ]),
+    );
+    expect(
+      islandiaGuide.project!.starterFiles.find((file) => file.path === 'obiekty.php')!.content,
+    ).toBe('');
+    expect(
+      islandiaGuide.steps.flatMap((section) => section.activities!).length,
+    ).toBeGreaterThanOrEqual(45);
+    expect(
+      islandiaGuide.steps.find((section) => section.id === 'queries')!.activities,
+    ).toHaveLength(8);
+  });
+
+  for (const fixture of islandiaFixtures) {
+    it(`accepts alternate static structure and valid PHP syntax: ${fixture.variant}`, () => {
+      for (const path of ['islandia.php', 'obiekty.php']) {
+        const source = fixture.files.find((file) => file.path === path)!.content;
+        const errors: number[] = [];
+        phpParser
+          .configure({ top: 'Template' })
+          .parse(source)
+          .iterate({
+            enter(node) {
+              if (node.type.isError) errors.push(node.from);
+            },
+          });
+        expect(errors, path).toEqual([]);
+        const $ = load(staticPhpTemplate(source));
+        expect($('aside ul > li > ol'), path).toHaveLength(2);
+        expect($('main section'), path).toHaveLength(1);
+      }
+      for (const check of islandiaGuide.steps.flatMap((section) =>
+        section.activities!.flatMap((activity) => activity.checks!),
+      )) {
+        if (check.kind !== 'html') continue;
+        const source = fixture.files.find((file) => file.path === check.path)!.content;
+        expect(matches(source, check), check.id).toBe(true);
+      }
+      for (const asset of fixture.manualAssets)
+        expect(fixture.files.some((file) => file.path === asset)).toBe(false);
+      expect(new Set([...fixture.files.map((file) => file.path), ...fixture.manualAssets])).toEqual(
+        new Set(islandiaGuide.project!.requiredFiles),
+      );
+    });
+  }
+
+  for (const mistake of islandiaHtmlMistakes) {
+    it(`detects ${mistake.name} at its own learning activity`, () => {
+      const [sectionId, activityId] = mistake.activityId.split('/');
+      const activity = islandiaGuide.steps
+        .find((section) => section.id === sectionId)!
+        .activities!.find((candidate) => candidate.id === activityId)!;
+      expect(
+        activity
+          .checks!.filter((check): check is HtmlCheck => check.kind === 'html')
+          .some((check) => !matches(mistake.content, check)),
+      ).toBe(true);
+    });
+  }
+
+  it('teaches the printed queries, the GET link and manual verification', () => {
+    const actions = islandiaGuide.steps.flatMap((section) => section.activities!);
+    const code = (id: string) => actions.find((activity) => activity.id === id)!.exampleCode;
+    expect(code('query-one')).toContain("panstwo = 'Islandia'");
+    expect(code('query-two')).toContain('JOIN rodzaje');
+    expect(code('query-two')).toContain('idObiekt = 46');
+    expect(code('query-three')).toContain('idRodzaj = 10');
+    expect(code('query-four')).toContain("AS 'Liczba obiektów'");
+    expect(code('query-four')).toContain('GROUP BY rodzaj');
+    expect(code('habitats')).toContain('idRodzaj = 14');
+    expect(code('gallery-links')).toContain('obiekty.php?id=');
+    expect(code('gallery-links')).toContain('class="miniatury"');
+    expect(code('get-check')).toContain("(int) $_GET['id']");
+    expect(code('section-size')).toContain('overflow: auto');
+    expect(code('hover')).toContain('.miniatury:hover');
+    for (const section of islandiaGuide.steps.filter((section) =>
+      ['database', 'queries', 'php-side', 'php-gallery', 'delivery'].includes(section.id),
     )) {
       for (const activity of section.activities!)
         expect(

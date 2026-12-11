@@ -7,5 +7,11 @@ export { officialQuestions } from './official-questions.js';
 export { writtenExam2024Source } from './written-questions-2024.js';
 export { informaticsInformatorSource } from './written-informatics-2022.js';
 export { examStudyGuides, legacyExamStudyGuides, allExamStudyGuides } from './exam-study.js';
-export { riverPostPractice, sqlGroupByPractice, sqlJoinPractice } from './short-practice.js';
+export {
+  riverPostPractice,
+  sqlAliasPractice,
+  sqlGroupByPractice,
+  sqlJoinPractice,
+  sqlOrderByPractice,
+} from './short-practice.js';
 export { faq } from './faq.js';

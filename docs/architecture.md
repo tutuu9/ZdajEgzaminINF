@@ -35,7 +35,7 @@ The API does not execute uploaded code or receive the Docker socket. The worker 
 | Text extracted from a reviewed original PDF                             | API process memory           | Up to six hours; rebuilt from the pinned source              |
 | Operational events                                                      | PostgreSQL                   | Seven days; counters remain aggregated                       |
 
-No permanent student account or `StudentAttempt` history exists on the server. A local backup contains sensitive attempt tokens and the learner's own files; treat it as private. There is no automatic cross-device sync.
+No permanent student account or `StudentAttempt` history exists on the server. A local backup contains sensitive attempt tokens and the learner's own files; treat it as private. It also carries the exam report reviews (`examReviews`, including row decisions on marking criteria) of the attempts it contains; an import restores them under the attempt's stored id and never replaces a review the browser already has. There is no automatic cross-device sync.
 
 `AttemptSnapshot.files` is the sole editable project. `ProjectStore` serializes functional changes using an IndexedDB transaction that compares the persisted revision before writing. A second tab cannot silently overwrite a newer revision. Failed writes keep the current in-memory files available for download and block completing a step until saving succeeds. Explicit reload is separate from retrying a save.
 

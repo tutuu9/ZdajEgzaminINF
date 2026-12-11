@@ -17,6 +17,48 @@ import { compareSingleSelect, type PracticeComparison } from '../sql-practice';
 import { readExercise, saveExercise } from '../storage';
 import '../short-practice.css';
 
+type SqlKind = 'join' | 'group-by' | 'order-by' | 'alias';
+
+const SQL_PRACTICES: Record<
+  SqlKind,
+  {
+    topic: string;
+    field: 'shortPractice' | 'groupByPractice' | 'orderByPractice' | 'aliasPractice';
+    title: string;
+    papers: string;
+    stage: [step: string, activity?: string];
+  }
+> = {
+  join: {
+    topic: 'JOIN',
+    field: 'shortPractice',
+    title: 'Połącz tabele za pomocą JOIN',
+    papers: 'Chat i Baza Smoków',
+    stage: ['sql'],
+  },
+  'group-by': {
+    topic: 'GROUP BY',
+    field: 'groupByPractice',
+    title: 'Policz wyniki w grupach za pomocą GROUP BY',
+    papers: 'Poziomy rzek i Moje zadania',
+    stage: ['queries', 'group'],
+  },
+  'order-by': {
+    topic: 'ORDER BY',
+    field: 'orderByPractice',
+    title: 'Ułóż ranking za pomocą ORDER BY i LIMIT',
+    papers: 'Systemy liczbowe i Gry komputerowe',
+    stage: ['queries', 'query-three'],
+  },
+  alias: {
+    topic: 'AS',
+    field: 'aliasPractice',
+    title: 'Nazwij kolumnę wyniku za pomocą AS',
+    papers: 'Atlas drzew i Islandia',
+    stage: ['queries', 'query-four'],
+  },
+};
+
 function PaperLink({
   paper,
   source,
@@ -45,7 +87,7 @@ function SqlPractice({
   courseHref,
 }: {
   material: SqlShortPractice;
-  kind: 'join' | 'group-by';
+  kind: SqlKind;
   examplePaper: CatalogEntry;
   exercisePaper: CatalogEntry;
   courseHref: string;
@@ -98,7 +140,7 @@ function SqlPractice({
       <Link className="back-link" to="/nauka/15-minut">
         Wróć do krótkich ćwiczeń
       </Link>
-      <PageHeading title={kind === 'join' ? 'SQL JOIN w 15 minut' : 'SQL GROUP BY w 15 minut'} />
+      <PageHeading title={`SQL ${SQL_PRACTICES[kind].topic} w 15 minut`} />
       <ErrorNotice message={storageError} />
       {practicing ? (
         <section
@@ -208,13 +250,13 @@ function SqlPractice({
   );
 }
 
-export function ShortPractice({ kind = 'join' }: { kind?: 'join' | 'group-by' } = {}) {
+export function ShortPractice({ kind = 'join' }: { kind?: SqlKind } = {}) {
   const { data, loading } = useApp();
-  const topic = kind === 'join' ? 'JOIN' : 'GROUP BY';
+  const { topic, field, papers, stage } = SQL_PRACTICES[kind];
   usePageTitle(`SQL ${topic} w 15 minut`);
   if (loading && !data) return <Loading />;
 
-  const practice = kind === 'join' ? data?.shortPractice : data?.groupByPractice;
+  const practice = data?.[field];
   const exampleId = practice?.example.source.catalogId;
   const exerciseId = practice?.exercise.source.catalogId;
   const examplePaper = data?.catalog.find(({ id }) => id === exampleId);
@@ -228,9 +270,7 @@ export function ShortPractice({ kind = 'join' }: { kind?: 'join' | 'group-by' } 
         to="/nauka/15-minut"
         label="Wróć do krótkich ćwiczeń"
       >
-        {kind === 'join'
-          ? 'Do tego treningu potrzebne są materiały z arkuszy Chat i Baza Smoków.'
-          : 'Do tego treningu potrzebne są materiały z arkuszy Poziomy rzek i Moje zadania.'}
+        {`Do tego treningu potrzebne są materiały z arkuszy ${papers}.`}
       </EmptyState>
     );
 
@@ -241,11 +281,7 @@ export function ShortPractice({ kind = 'join' }: { kind?: 'join' | 'group-by' } 
       kind={kind}
       examplePaper={examplePaper}
       exercisePaper={exercisePaper}
-      courseHref={
-        kind === 'join'
-          ? studyStageHref(course.id, 'sql')
-          : studyStageHref(course.id, 'queries', 'group')
-      }
+      courseHref={studyStageHref(course.id, ...stage)}
     />
   );
 }
@@ -255,18 +291,12 @@ export function ShortPracticeIndex() {
   usePageTitle('Mam 15 minut');
   if (loading && !data) return <Loading />;
   const activities = [
-    {
-      available: data?.shortPractice,
-      path: 'join',
-      title: 'Połącz tabele za pomocą JOIN',
-      paper: 'Chat i Baza Smoków',
-    },
-    {
-      available: data?.groupByPractice,
-      path: 'group-by',
-      title: 'Policz wyniki w grupach za pomocą GROUP BY',
-      paper: 'Poziomy rzek i Moje zadania',
-    },
+    ...(Object.keys(SQL_PRACTICES) as SqlKind[]).map((path) => ({
+      available: data?.[SQL_PRACTICES[path].field],
+      path,
+      title: SQL_PRACTICES[path].title,
+      paper: SQL_PRACTICES[path].papers,
+    })),
     {
       available: data?.postPractice,
       path: 'post',

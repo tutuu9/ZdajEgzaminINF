@@ -1,4 +1,15 @@
 import type { CatalogEntry } from '@zdaj/shared';
+import { chatCriteria } from './criteria-chat.js';
+import { firmaCriteria } from './criteria-firma.js';
+import { gryCriteria } from './criteria-gry.js';
+import { islandiaCriteria } from './criteria-islandia.js';
+import { kursyCriteria } from './criteria-kursy.js';
+import { motocykleCriteria } from './criteria-motocykle.js';
+import { paneleCriteria } from './criteria-panele.js';
+import { rzekiCriteria } from './criteria-rzeki.js';
+import { salonCriteria } from './criteria-salon.js';
+import { systemyCriteria } from './criteria-systemy.js';
+import { wedkowanieCriteria } from './criteria-wedkowanie.js';
 
 /** Source metadata only. No third-party exam files are redistributed by this package. */
 export const catalog: CatalogEntry[] = [
@@ -34,7 +45,15 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: 'eead99c079cd92942a37709a892037bacc6052f9aec34fad10da2c2aff13aa14',
       },
+      {
+        title:
+          'Kryteria zgodnego arkusza INF.03-01-22.06-SG — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758021676_inf_03_2022_06_01_SG_zo.pdf',
+        type: 'pdf',
+        sha256: '66085ba02695219925f8e0c14f7afef005df0c54b3ee3cf29b5d728a191bb6d5',
+      },
     ],
+    criteria: wedkowanieCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -105,7 +124,14 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: '992564aa3c406c5099ec5ba245a00fcaa4541b614e2c3c9bf22fe904510f260c',
       },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758023520_inf_03_2025_01_01_SG_zo.pdf',
+        type: 'pdf',
+        sha256: 'b887346c4009e07a7c8f6545bc792c49d308b9e36a885b8b04735a5d680d3a13',
+      },
     ],
+    criteria: kursyCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -287,6 +313,7 @@ export const catalog: CatalogEntry[] = [
         original: { width: 1000, height: 750 },
       },
     ],
+    criteria: motocykleCriteria,
   },
   {
     id: 'inf03-03-24-06-sg',
@@ -352,6 +379,7 @@ export const catalog: CatalogEntry[] = [
       ],
     },
     graphics: [{ file: 'obraz1.png', page: 3, formats: ['png'], transparent: true }],
+    criteria: rzekiCriteria,
   },
   {
     id: 'inf03-01-24-01-sg',
@@ -448,6 +476,7 @@ export const catalog: CatalogEntry[] = [
         frameDelayMs: 3000,
       },
     ],
+    criteria: firmaCriteria,
   },
   {
     id: 'inf03-05-24-01-sg',
@@ -529,6 +558,7 @@ export const catalog: CatalogEntry[] = [
         original: { width: 900, height: 381 },
       },
     ],
+    criteria: salonCriteria,
   },
   {
     id: 'inf03-02-24-06-sg',
@@ -595,6 +625,7 @@ export const catalog: CatalogEntry[] = [
       ],
     },
     graphics: [{ file: 'Jolka.jpg', page: 3, formats: ['jpeg'], width: 70, height: 70 }],
+    criteria: chatCriteria,
   },
   {
     id: 'inf03-02-25-06-sg',
@@ -700,7 +731,14 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: '32b114fa2a51cd9b9ccdcff81aabcdfd8f9ab9e8441c6ab16cd770a23d29c411',
       },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758023640_inf_03_2025_01_06_SG_zo.pdf',
+        type: 'pdf',
+        sha256: '7cd4d89f6cfdfc4d1111f9ec3b7b9c330a407787e011cd18023669ea62fae273',
+      },
     ],
+    criteria: systemyCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -778,7 +816,14 @@ export const catalog: CatalogEntry[] = [
         type: 'pdf',
         sha256: '3064004584a1a86f9e96da1e00eb51ba17e9e4168b1b566392d33fff680f61d3',
       },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna (technikinformatyk.pl)',
+        url: 'https://technikinformatyk.pl/practical_exam_attachments/1758023541_inf_03_2025_01_02_SG_zo.pdf',
+        type: 'pdf',
+        sha256: '0630886c6e54d54fc46756a9388fe86cfad160e8699ffdc9daed4787cc5b02d5',
+      },
     ],
+    criteria: paneleCriteria,
     criteriaAvailability: 'available',
     rightsStatus: 'unknown',
     importStatus: 'metadata-only',
@@ -826,6 +871,160 @@ export const catalog: CatalogEntry[] = [
       { file: 'winylowe.png', page: 3, formats: ['png'], width: 500, height: 70 },
       { file: 'deska.png', page: 3, formats: ['png'], width: 500, height: 70 },
     ],
+  },
+  {
+    id: 'inf03-01-25-06-sg',
+    title: 'Gry komputerowe',
+    qualification: 'INF.03',
+    formula: '2019',
+    year: 2025,
+    session: 'Czerwiec',
+    identifier: 'INF.03-01-25.06-SG',
+    variant: '01',
+    topics: ['html-css', 'php', 'sql', 'graphics-security'],
+    technologies: ['HTML', 'CSS', 'PHP', 'SQL', 'Grafika'],
+    sourceUrl: 'https://arkusze.pl/egzamin-zawodowy-inf-03-2025-czerwiec/',
+    sourceName: 'Archiwum zewnętrzne — kopia CKE',
+    attachments: [
+      {
+        title: 'Arkusz CKE — zweryfikowana kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+        type: 'pdf',
+        sha256: 'c6120aa960e608621cd90a512c7d94d590531f065005ca2c3b4042e49b1ee2a2',
+      },
+      {
+        title: 'Dane wejściowe — rozpakowane pliki1 (ZIP)',
+        url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip',
+        type: 'zip',
+        sha256: '0dee1fe34b66a5defee8441e6518903119fdc7ad307e3db1075f89fa97c2e84d',
+      },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2025-czerwiec-egzamin-zawodowy-praktyczny-zasady-oceniania.pdf',
+        type: 'pdf',
+        sha256: '8edf988c86e910bd8e6ac7fe0f04f939f77b04a7456ceb2bd1ba424f2aaabcd0',
+      },
+    ],
+    criteriaAvailability: 'available',
+    rightsStatus: 'unknown',
+    importStatus: 'metadata-only',
+    supportStatus: 'catalog-only',
+    checkedAt: '2026-12-10T12:00:00.000Z',
+    notes:
+      'Sprawdzono kod PDF i kryteriów INF.03-01-25.06-SG (warstwa tekstowa), zawartość archiwum (11 plików: baza.sql, rekord.txt i 9 zdjęć, już rozpakowanych z pliki1.7z), nazwy, rozmiary i hasze. Kopie z archiwum zewnętrznego; arkusz i kryteria mają dopisaną stopkę wydawcy kopii. Nie potwierdzono tożsamości bajtowej z serwerem CKE ani praw redystrybucji. Pełny kurs jest materiałem objaśniającym; nie zastępuje arkusza ani oficjalnej oceny.',
+    handIn: {
+      page: 5,
+      files: [
+        'Czarodziejka.jpg',
+        'gry.php',
+        'import.png',
+        'kalipso.jpg',
+        'katedra.jpg',
+        'krokodyl.jpg',
+        'kw1.jpg',
+        'kw2.jpg',
+        'kw3.jpg',
+        'kw4.jpg',
+        'kwerendy.txt',
+        'Mag.jpg',
+        'NieznanyLad.jpg',
+        'Persja.jpg',
+        'przeglądarka.txt',
+        'styl.css',
+        'WyprawaNaKsiezyc.jpg',
+        'zamczysko.jpg',
+      ],
+      results: [
+        'operacje na bazie danych',
+        'zawartość witryny internetowej',
+        'działanie witryny internetowej',
+        'styl CSS witryny internetowej',
+        'skrypt połączenia z bazą',
+      ],
+    },
+    graphics: [
+      {
+        file: 'zamczysko.jpg',
+        page: 3,
+        formats: ['jpeg'],
+        width: 550,
+        original: { width: 640, height: 360 },
+      },
+    ],
+    criteria: gryCriteria,
+  },
+  {
+    id: 'inf03-01-26-06-sg',
+    title: 'Islandia',
+    qualification: 'INF.03',
+    formula: '2019',
+    year: 2026,
+    session: 'Czerwiec',
+    identifier: 'INF.03-01-26.06-SG',
+    variant: '01',
+    topics: ['html-css', 'php', 'sql'],
+    technologies: ['HTML', 'CSS', 'PHP', 'SQL'],
+    sourceUrl: 'https://arkusze.pl/egzamin-zawodowy-inf-03-2026-czerwiec/',
+    sourceName: 'Archiwum zewnętrzne — kopia CKE',
+    attachments: [
+      {
+        title: 'Arkusz CKE — zweryfikowana kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny.pdf',
+        type: 'pdf',
+        sha256: '8cb2e1fe35fcf4c82946375da9df6903414d35e3fd9bff494f986f8640c1a7b0',
+      },
+      {
+        title: 'Dane wejściowe — rozpakowane pliki1 (ZIP)',
+        url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zalaczniki.zip',
+        type: 'zip',
+        sha256: '452de047385bc6a732fb56b043fed2c5ff7a92e68bbb38e2f7fdf4c76a980630',
+      },
+      {
+        title: 'Zasady oceniania CKE — kopia archiwalna',
+        url: 'https://arkusze.pl/zawodowy/inf03-2026-czerwiec-egzamin-zawodowy-praktyczny-zasady-oceniania.pdf',
+        type: 'pdf',
+        sha256: 'a485a7d0e4003d509fbdbf87d159a1705a3a7be3fe20ad865959065852646942',
+      },
+    ],
+    criteriaAvailability: 'available',
+    rightsStatus: 'unknown',
+    importStatus: 'metadata-only',
+    supportStatus: 'catalog-only',
+    checkedAt: '2026-12-10T12:00:00.000Z',
+    notes:
+      'Sprawdzono kod PDF i kryteriów INF.03-01-26.06-SG (warstwa tekstowa), zawartość archiwum (10 plików: baza1.sql i 9 zdjęć, już rozpakowanych z pliki1.7z), nazwy, rozmiary i hasze. Kopie z archiwum zewnętrznego; arkusz i kryteria mają dopisaną stopkę wydawcy kopii. Nie potwierdzono tożsamości bajtowej z serwerem CKE ani praw redystrybucji. Pełny kurs jest materiałem objaśniającym; nie zastępuje arkusza ani oficjalnej oceny.',
+    handIn: {
+      page: 6,
+      files: [
+        'dettifoss.jpg',
+        'godafoss.jpg',
+        'hekla.jpg',
+        'husavik.jpg',
+        'import.jpg',
+        'islandia.php',
+        'kirkjuffel.jpg',
+        'kw1.png',
+        'kw2.png',
+        'kw3.png',
+        'kw4.png',
+        'kwerendy.txt',
+        'maskonur.jpg',
+        'obiekty.php',
+        'przeglądarka.txt',
+        'Seljalandsfoss.jpg',
+        'Skogafoss.jpg',
+        'Strokkur.jpg',
+        'styl.css',
+      ],
+      results: [
+        'operacje na bazie danych',
+        'zawartość witryny internetowej',
+        'działanie witryny internetowej',
+        'styl CSS witryny internetowej',
+        'skrypty',
+      ],
+    },
+    criteria: islandiaCriteria,
   },
   {
     id: 'inf03-11-26-06-sg',

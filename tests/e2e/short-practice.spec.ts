@@ -171,12 +171,64 @@ test('learners practise GROUP BY and resume the single POST activity with its st
   ).toBeVisible();
 });
 
+test('learners practise ORDER BY with Gry and column aliases with Islandia', async ({ page }) => {
+  await page.goto('/nauka/15-minut');
+  await page.getByRole('link', { name: /ORDER BY i LIMIT/ }).click();
+  await expect(page.getByRole('heading', { name: 'SQL ORDER BY w 15 minut' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Zobacz przykład w arkuszu Systemy liczbowe' }),
+  ).toBeFocused();
+  await expect(page.getByRole('link', { name: /str\. 2, zapytanie 3/ })).toHaveAttribute(
+    'href',
+    /\.pdf#page=2$/,
+  );
+  await page.getByRole('button', { name: 'Spróbuj samodzielnie' }).click();
+  const ranking = page.getByRole('region', {
+    name: 'Spróbuj samodzielnie w arkuszu Gry komputerowe',
+  });
+  const sql = ranking.getByLabel('Twoje zapytanie SQL: kwerenda.sql');
+  await expect(sql).toContainText('Dopisz sortowanie i ograniczenie wyniku');
+  await sql.fill('SELECT nazwa, punkty FROM gry ORDER BY punkty LIMIT 5;');
+  await sql.press('Control+Enter');
+  await expect(ranking.getByRole('status')).toContainText('ORDER BY punkty DESC');
+  await sql.fill('SELECT nazwa, punkty FROM gry ORDER BY punkty DESC LIMIT 5;');
+  await sql.press('Control+Enter');
+  await expect(ranking.getByRole('status')).toContainText('Zapytanie zgodne z wariantem kursu');
+  await expect(ranking.getByRole('link', { name: 'Otwórz kurs Gry komputerowe' })).toHaveAttribute(
+    'href',
+    '/praktyka/inf03-01-25-06-sg?tryb=nauka&widok=nauka&etap=queries&krok=query-three',
+  );
+
+  await page.getByRole('link', { name: 'Wróć do krótkich ćwiczeń' }).click();
+  await page.getByRole('link', { name: /za pomocą AS/ }).click();
+  await expect(page.getByRole('heading', { name: 'SQL AS w 15 minut' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /str\. 2, zapytanie 3/ })).toHaveAttribute(
+    'href',
+    /\.pdf#page=2$/,
+  );
+  await page.getByRole('button', { name: 'Spróbuj samodzielnie' }).click();
+  const alias = page.getByRole('region', { name: 'Spróbuj samodzielnie w arkuszu Islandia' });
+  await expect(alias.getByRole('link', { name: /str\. 2, zapytanie 4/ })).toBeVisible();
+  const query = alias.getByLabel('Twoje zapytanie SQL: kwerenda.sql');
+  await query.fill(
+    'SELECT rodzaj, COUNT(obiekty.idObiekt) AS "Liczba obiektów" FROM rodzaje JOIN obiekty ON rodzaje.idRodzaj = obiekty.idRodzaj GROUP BY rodzaj;',
+  );
+  await query.press('Control+Enter');
+  await expect(alias.getByRole('status')).toContainText('Zapytanie zgodne z wariantem kursu');
+  await expect(alias.getByRole('link', { name: 'Otwórz kurs Islandia' })).toHaveAttribute(
+    'href',
+    '/praktyka/inf03-01-26-06-sg?tryb=nauka&widok=nauka&etap=queries&krok=query-four',
+  );
+});
+
 test('a site without the practice payload offers a way back to learning', async ({ page }) => {
   await page.route('**/api/v1/bootstrap', async (route) => {
     const response = await route.fetch();
     const data = (await response.json()) as Bootstrap;
     delete data.shortPractice;
     delete data.groupByPractice;
+    delete data.orderByPractice;
+    delete data.aliasPractice;
     delete data.postPractice;
     await route.fulfill({ response, json: data });
   });

@@ -1,4 +1,4 @@
-type ResultCategory = 'database' | 'content' | 'behaviour' | 'style' | 'script' | 'graphics';
+export type ResultCategory = 'database' | 'content' | 'behaviour' | 'style' | 'script' | 'graphics';
 
 const resultCategories = new Map<string, ResultCategory>([
   ['operacje na bazie danych', 'database'],
@@ -41,6 +41,20 @@ const practiceSteps: Record<string, Partial<Record<ResultCategory, string>>> = {
     behaviour: 'php-count',
     style: 'layout',
     script: 'php-list',
+  },
+  'inf03-01-25-06-sg': {
+    database: 'queries',
+    content: 'left',
+    behaviour: 'forms',
+    style: 'layout',
+    script: 'php-lists',
+  },
+  'inf03-01-26-06-sg': {
+    database: 'queries',
+    content: 'content',
+    behaviour: 'php-gallery',
+    style: 'layout',
+    script: 'php-side',
   },
   'inf03-03-24-06-sg': {
     database: 'queries',
@@ -120,6 +134,10 @@ const practiceSteps: Record<string, Partial<Record<ResultCategory, string>>> = {
     script: 'script',
   },
 };
+
+export function resultCategory(result: string): ResultCategory | undefined {
+  return resultCategories.get(result);
+}
 
 export function practiceStepForResult(taskId: string, result: string): string | undefined {
   const category = resultCategories.get(result);

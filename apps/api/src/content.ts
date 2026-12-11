@@ -4,8 +4,10 @@ import {
   topics,
   lessons as seedLessons,
   riverPostPractice,
+  sqlAliasPractice,
   sqlGroupByPractice,
   sqlJoinPractice,
+  sqlOrderByPractice,
 } from '@zdaj/content';
 import {
   DEFAULT_SETTINGS,
@@ -143,6 +145,8 @@ export async function bootstrap(): Promise<Bootstrap> {
     theoryTopicIds: [...new Set(ckeQuestions.map((question) => question.topicId))],
     ...(sqlPracticeAvailable(sqlJoinPractice) ? { shortPractice: sqlJoinPractice } : {}),
     ...(sqlPracticeAvailable(sqlGroupByPractice) ? { groupByPractice: sqlGroupByPractice } : {}),
+    ...(sqlPracticeAvailable(sqlOrderByPractice) ? { orderByPractice: sqlOrderByPractice } : {}),
+    ...(sqlPracticeAvailable(sqlAliasPractice) ? { aliasPractice: sqlAliasPractice } : {}),
     ...(postPracticeAvailable ? { postPractice: riverPostPractice } : {}),
     features: {
       aiAvailable: options.aiEnabled && Boolean(config.deepseekKey),

@@ -32,6 +32,10 @@ import { kolkoGuide } from '../../packages/content/src/study-project-kolko.js';
 import { kolkoFixtures } from '../../fixtures/study/kolko.js';
 import { kartaGuide } from '../../packages/content/src/study-project-karta.js';
 import { kartaFixtures } from '../../fixtures/study/karta.js';
+import { gryGuide } from '../../packages/content/src/study-project-gry.js';
+import { gryFixtures } from '../../fixtures/study/gry.js';
+import { islandiaGuide } from '../../packages/content/src/study-project-islandia.js';
+import { islandiaFixtures } from '../../fixtures/study/islandia.js';
 
 const courses = [
   { name: 'Firma IT', guide: firmaGuide, fixtures: firmaFixtures },
@@ -39,6 +43,8 @@ const courses = [
   { name: 'Motocykle', guide: motocykleGuide, fixtures: motocykleFixtures },
   { name: 'Chat', guide: chatGuide, fixtures: chatFixtures },
   { name: 'Poziomy rzek', guide: rzekiGuide, fixtures: rzekiFixtures },
+  { name: 'Gry komputerowe', guide: gryGuide, fixtures: gryFixtures },
+  { name: 'Islandia', guide: islandiaGuide, fixtures: islandiaFixtures },
 ];
 // Checked statically only: each attempt-creating course test above uses the shared API rate budget.
 const staticallyCheckedCourses = [
@@ -215,7 +221,12 @@ for (const course of courses) {
       await restoredContext.close();
     }
   });
+}
 
+// The exam guard is one server condition for every course (apps/api/src/study.ts), so a single
+// representative attempt keeps this check without spending the shared hourly attempt budget per course.
+{
+  const course = courses[0]!;
   test(`${course.name}: an open exam denies both guide and study-check requests with valid attempt credentials`, async ({
     page,
   }) => {

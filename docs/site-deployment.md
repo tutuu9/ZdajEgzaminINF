@@ -1,6 +1,6 @@
 # Public site without a code executor
 
-This profile serves 15 CKE INF.03 paper guides, eight thematic courses, 65 published theory questions and 51 FAQ entries after the current application image has been deployed at `https://zdajegzamin.sbs`. It runs PostgreSQL, one-shot initialization and the API serving the built frontend. Browser HTML/CSS checks and isolated preview are available. Server behaviour checks have an explicit manual fallback. AI is disabled by default and can be enabled separately as described below.
+This profile serves 17 CKE INF.03 paper guides, eight thematic courses, 65 published theory questions and 51 FAQ entries after the current application image has been deployed at `https://zdajegzamin.sbs`. It runs PostgreSQL, one-shot initialization and the API serving the built frontend. Browser HTML/CSS checks and isolated preview are available. Server behaviour checks have an explicit manual fallback. AI is disabled by default and can be enabled separately as described below.
 
 ## Build and transfer
 
@@ -146,7 +146,7 @@ Code rollback means loading/selecting an earlier verified image and recreating o
 ## Acceptance
 
 - Validate HTTPS certificate, apex/www redirects including path/query, and public API responses from this application.
-- Bootstrap returns 15 tasks, 65 questions and disabled checking and runtime. AI is available only when explicitly enabled. FAQ returns 51 published entries. Exercise the 15 practical and three theory PDF endpoints.
+- Bootstrap returns 17 tasks, 65 questions and disabled checking and runtime. AI is available only when explicitly enabled. FAQ returns 51 published entries. Exercise the 17 practical and three theory PDF endpoints.
 - Validate secure HttpOnly SameSite cookies, CSRF/origin rejection, anonymous admin rejection and owner login.
 - Create a project, edit, change steps, reload and export/import; verify pinned guide and saved files. Check dark theme, theory and responsive navigation. Full browser CI remains required before deployment.
 - A server study check returns unavailable/manual without creating an execution job; manual completion works. Inspect runtime limits, mounts, published ports and feature flags.

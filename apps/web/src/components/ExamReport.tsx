@@ -18,6 +18,7 @@ import {
 } from '../exam-report';
 import { practiceStepForResult } from '../practice-results';
 import { readStation } from '../exam-station';
+import { CriteriaReview } from './CriteriaReview';
 import '../exam-report.css';
 
 const REVIEW_OPTIONS: { value: ResultReview; label: string }[] = [
@@ -61,7 +62,9 @@ export function ExamReport({
       ? examTiming(attempt.deadlineAt, attempt.submittedAt, limitMinutes)
       : null;
   const station = attempt.mode === 'egzamin' ? readStation(attempt.id) : undefined;
-  const criteria = entry.attachments.find((item) => /kryteri|zasad/i.test(item.title));
+  const criteria =
+    entry.attachments.find((item) => entry.criteria && item.sha256 === entry.criteria.sha256) ??
+    entry.attachments.find((item) => /kryteri|zasad/i.test(item.title));
 
   return (
     <section className="exam-report" aria-labelledby="exam-report-title">
@@ -125,72 +128,86 @@ export function ExamReport({
         </ul>
       </div>
 
-      <div className="exam-report-block">
-        <h3>Twoja samoocena rezultatów</h3>
-        <p className="exam-report-note">
-          Arkusz ocenia {handIn.results.length} rezultatów. Porównaj swoją pracę z zasadami
-          oceniania i zaznacz, co według Ciebie jest gotowe.
-        </p>
-        <ul className="exam-report-results">
-          {handIn.results.map((result) => {
-            const status = review.results[result];
-            const stepId =
-              status === 'partial' || status === 'missing'
-                ? practiceStepForResult(entry.id, result)
-                : undefined;
-            return (
-              <li key={result}>
-                <span>{result}</span>
-                <div role="radiogroup" aria-label={`Samoocena: ${result}`}>
-                  {REVIEW_OPTIONS.map((option) => (
-                    <label key={option.value} className={`review-${option.value}`}>
-                      <input
-                        type="radio"
-                        name={`review-${result}`}
-                        checked={status === option.value}
-                        onChange={() =>
-                          update({
-                            ...review,
-                            results: { ...review.results, [result]: option.value },
-                          })
-                        }
-                      />
-                      {option.label}
-                    </label>
-                  ))}
-                </div>
-                {stepId && (
-                  <div className="exam-result-practice">
-                    <button
-                      className="button secondary"
-                      type="button"
-                      disabled={practicing}
-                      onClick={() => onPractice(stepId)}
-                      aria-label={`Przećwicz ten etap – ${result}`}
-                    >
-                      Przećwicz ten etap
-                      <ArrowRight size={17} aria-hidden />
-                    </button>
-                    <small>Otworzysz naukę z kopią swoich plików.</small>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        {reviewed.length === handIn.results.length && (
-          <p className="exam-report-summary" role="status">
-            Według Twojej samooceny gotowe: {done} z {handIn.results.length} rezultatów. To nie jest
-            wynik CKE — egzaminator ocenia każde kryterium osobno.
+      {entry.criteria ? (
+        <CriteriaReview
+          criteria={entry.criteria}
+          files={attempt.files ?? []}
+          paperId={entry.id}
+          review={review}
+          onChange={update}
+          practicing={practicing}
+          onPractice={onPractice}
+        />
+      ) : (
+        <div className="exam-report-block">
+          <h3>Twoja samoocena rezultatów</h3>
+          <p className="exam-report-note">
+            Arkusz ocenia {handIn.results.length} rezultatów. Porównaj swoją pracę z zasadami
+            oceniania i zaznacz, co według Ciebie jest gotowe.
           </p>
-        )}
-        {criteria && (
+          <ul className="exam-report-results">
+            {handIn.results.map((result) => {
+              const status = review.results[result];
+              const stepId =
+                status === 'partial' || status === 'missing'
+                  ? practiceStepForResult(entry.id, result)
+                  : undefined;
+              return (
+                <li key={result}>
+                  <span>{result}</span>
+                  <div role="radiogroup" aria-label={`Samoocena: ${result}`}>
+                    {REVIEW_OPTIONS.map((option) => (
+                      <label key={option.value} className={`review-${option.value}`}>
+                        <input
+                          type="radio"
+                          name={`review-${result}`}
+                          checked={status === option.value}
+                          onChange={() =>
+                            update({
+                              ...review,
+                              results: { ...review.results, [result]: option.value },
+                            })
+                          }
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                  {stepId && (
+                    <div className="exam-result-practice">
+                      <button
+                        className="button secondary"
+                        type="button"
+                        disabled={practicing}
+                        onClick={() => onPractice(stepId)}
+                        aria-label={`Przećwicz ten etap – ${result}`}
+                      >
+                        Przećwicz ten etap
+                        <ArrowRight size={17} aria-hidden />
+                      </button>
+                      <small>Otworzysz naukę z kopią swoich plików.</small>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {reviewed.length === handIn.results.length && (
+            <p className="exam-report-summary" role="status">
+              Według Twojej samooceny gotowe: {done} z {handIn.results.length} rezultatów. To nie
+              jest wynik CKE — egzaminator ocenia każde kryterium osobno.
+            </p>
+          )}
+        </div>
+      )}
+      {criteria && (
+        <div className="exam-report-block">
           <a className="exam-report-criteria" href={criteria.url} target="_blank" rel="noreferrer">
             Otwórz zasady oceniania tego arkusza
             <ExternalIcon size={14} aria-hidden="true" />
           </a>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
