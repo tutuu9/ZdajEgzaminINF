@@ -7,7 +7,13 @@ import { resumeHref } from '../resume';
 import { createTheoryAttempt, theoryReviewTitle } from '../theory-review';
 import { ErrorNotice } from './common';
 
-export function TheoryReviewButton({ questionIds }: { questionIds: string[] }) {
+export function TheoryReviewButton({
+  questionIds,
+  primary = false,
+}: {
+  questionIds: string[];
+  primary?: boolean;
+}) {
   const { level } = useApp();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -29,7 +35,11 @@ export function TheoryReviewButton({ questionIds }: { questionIds: string[] }) {
   };
   return (
     <div>
-      <button className="button secondary" disabled={busy} onClick={() => void start()}>
+      <button
+        className={primary ? 'button primary' : 'button secondary'}
+        disabled={busy}
+        onClick={() => void start()}
+      >
         {busy ? (
           <Loader2 className="spin" size={17} aria-hidden />
         ) : (

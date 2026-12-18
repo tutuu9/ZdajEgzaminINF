@@ -176,6 +176,7 @@ export function LevelPicker({
     <div className="level-picker" role="group" aria-label="Poziom przygotowania">
       {LEVELS.map((level) => (
         <button
+          type="button"
           key={level.id}
           onClick={() => onChange(level.id)}
           className={value === level.id ? 'selected' : ''}

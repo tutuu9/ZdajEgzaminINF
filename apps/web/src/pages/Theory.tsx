@@ -388,7 +388,7 @@ export function Theory() {
           <span className="theory-start-icon">
             <GraduationCap size={34} strokeWidth={1.5} />
           </span>
-          <h2>Chwila skupienia. Kolejny krok.</h2>
+          <h2>Trening z pytaniami CKE</h2>
           <p>
             Opublikowane przykłady CKE z objaśnieniami odpowiedzi. Zacznij od krótkiej serii i
             wracaj do trudniejszych tematów.

@@ -7,19 +7,19 @@ import {
   Clock3,
   Code2,
   GraduationCap,
-  Play,
   Settings2,
   Timer,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { courseHref, courseModuleProgress, modulesOf, topicCourses } from '../topic-courses';
 import { useApp } from '../context';
-import { resumeHref, resumeStep } from '../resume';
 import { EmptyState, LevelPicker, Loading, TopicIcon } from '../components/common';
 import { StudyPlanCard } from '../components/StudyPlanCard';
 import { ReadinessMap } from '../components/ReadinessMap';
 
 export function Home() {
-  const { data, loading, level, setLevel, attempts, completed } = useApp();
+  const { data, loading, level, setLevel, completed, attempts, progressLoaded, progressError } =
+    useApp();
   if (loading && !data) return <Loading />;
   if (!data)
     return (
@@ -32,15 +32,20 @@ export function Home() {
         Sprawdź połączenie z serwerem. Twoje zapisane pliki nadal są w tej przeglądarce.
       </EmptyState>
     );
-  const recent = attempts.find((attempt) => !attempt.submittedAt);
-  const currentActivity = recent ? resumeStep(recent) : undefined;
+  const active =
+    progressLoaded && !progressError && attempts.find((a) => !a.submittedAt && a.study);
+  const course =
+    active &&
+    topicCourses.find((c) => modulesOf(c).some((m) => courseModuleProgress(m, [active]).draft));
+  const modules = course ? modulesOf(course) : [];
+  const doneCount = modules.filter((m) => courseModuleProgress(m, attempts).done).length;
   return (
     <div className="learning-home">
       <header className="learning-heading">
         <div>
           <p className="qualification-label">Przygotowanie do INF.03</p>
           <h1>Ucz się. Po swojemu.</h1>
-          <p>Najpierw zrozum mały krok. Potem napisz go sam.</p>
+          <p>Wróć do swojej pracy lub wybierz temat na dziś.</p>
         </div>
         <details className="learning-preferences">
           <summary aria-label="Ustawienia nauki">
@@ -54,59 +59,52 @@ export function Home() {
           </div>
         </details>
       </header>
-      {recent && (
-        <section className="continue-panel glass-panel">
-          <div className="continue-symbol">
-            <Play size={25} fill="currentColor" />
-          </div>
-          <div>
-            <span className="subtle-label">Wróć do ostatniej pracy</span>
-            <h2>{recent.title}</h2>
-            <p>
-              {currentActivity ??
-                (recent.kind === 'theory'
-                  ? 'Twoje odpowiedzi czekają w zapisanej serii.'
-                  : 'Otwórz zapisane pliki i miejsce, w którym skończyłeś.')}
-            </p>
-          </div>
-          <Link className="button primary" to={resumeHref(recent)}>
-            Kontynuuj
-            <ArrowRight size={17} />
-          </Link>
-        </section>
-      )}
-      <Link className="learning-callout glass-panel" to="/nauka/kursy">
-        <BookOpen size={24} aria-hidden="true" />
-        <span>
-          <strong>Kursy</strong>
-          Wybierz, czego chcesz się nauczyć, i pracuj krok po kroku.
-        </span>
-        <ChevronRight size={18} aria-hidden="true" />
-      </Link>
       <StudyPlanCard />
-      <ReadinessMap />
-      {(data.shortPractice ||
-        data.groupByPractice ||
-        data.orderByPractice ||
-        data.aliasPractice ||
-        data.postPractice) && (
-        <Link className="learning-callout glass-panel" to="/nauka/15-minut">
-          <Clock3 size={24} aria-hidden="true" />
+      {course && (
+        <Link className="course-resume" to={courseHref(course)}>
+          <BookOpen size={20} />
+          <strong>{course.title}</strong>
+          <progress value={doneCount} max={modules.length} aria-label="Postęp kursu" />
           <span>
-            <strong>Mam 15 minut</strong>
-            Przećwicz jeden krok SQL albo PHP z arkusza CKE.
+            Ukończono {doneCount} z {modules.length}
+          </span>
+          <ChevronRight size={17} />
+        </Link>
+      )}
+      <div className="dashboard-links">
+        <Link className="learning-callout glass-panel" to="/nauka/kursy">
+          <BookOpen size={24} aria-hidden="true" />
+          <span>
+            <strong>Kursy</strong>
+            Wybierz, czego chcesz się nauczyć, i pracuj krok po kroku.
           </span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
-      )}
-      <Link className="learning-callout glass-panel" to="/nauka/podrecznik">
-        <BookMarked size={24} />
-        <span>
-          <strong>Podręcznik: HTML, CSS, JavaScript, SQL i PHP</strong>
-          Wyjaśnienia i krótkie przykłady powiązane z arkuszami CKE.
-        </span>
-        <ChevronRight size={18} />
-      </Link>
+
+        {(data.shortPractice ||
+          data.groupByPractice ||
+          data.orderByPractice ||
+          data.aliasPractice ||
+          data.postPractice) && (
+          <Link className="learning-callout glass-panel" to="/nauka/15-minut">
+            <Clock3 size={24} aria-hidden="true" />
+            <span>
+              <strong>Mam 15 minut</strong>
+              Przećwicz jeden krok SQL albo PHP z arkusza CKE.
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        )}
+        <Link className="learning-callout glass-panel" to="/nauka/podrecznik">
+          <BookMarked size={24} />
+          <span>
+            <strong>Podręcznik: HTML, CSS, JavaScript, SQL i PHP</strong>
+            Wyjaśnienia i krótkie przykłady powiązane z arkuszami CKE.
+          </span>
+          <ChevronRight size={18} />
+        </Link>
+      </div>
+      <ReadinessMap />
       <div className="learning-secondary">
         <section className="foundation-section">
           <div className="section-heading">

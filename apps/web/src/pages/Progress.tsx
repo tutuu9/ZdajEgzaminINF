@@ -32,12 +32,19 @@ import {
 } from '../components/common';
 
 export function Progress() {
-  const { data, attempts, completed, progressLoaded, refreshProgress } = useApp();
+  const { data, attempts, completed, progressLoaded, progressError, refreshProgress } = useApp();
   const today = useLocalStudyDay();
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  if (!progressLoaded) return <Loading label="Wczytywanie zapisanych prac…" />;
+  if (progressError)
+    return (
+      <PageHeading title="Moje prace">
+        Lista prac jest chwilowo niedostępna. Spróbuj ponownie odczytać postęp.
+      </PageHeading>
+    );
   const theory = attempts.filter((a) => a.theoryResult),
     practice = attempts.filter((a) => a.kind === 'practice' && a.submittedAt);
   const weak = new Map<string, number>();
@@ -116,7 +123,7 @@ export function Progress() {
           {notice}
         </div>
       )}
-      <div className="progress-summary">
+      <div className="progress-summary" role="group" aria-label="Podsumowanie postępów">
         <span>
           <BookOpen size={17} />
           {plural(completed.length, 'ukończona lekcja', 'ukończone lekcje', 'ukończonych lekcji')}
@@ -217,10 +224,12 @@ export function Progress() {
                 </section>
               ))}
             </div>
-          ) : !progressLoaded ? (
-            <Loading label="Wczytywanie zapisanych prac…" />
           ) : (
-            <EmptyState title="Tutaj pojawi się Twoja pierwsza próba" to="/nauka">
+            <EmptyState
+              title="Tutaj pojawi się Twoja pierwsza próba"
+              to="/nauka"
+              label="Przejdź do nauki"
+            >
               Zacznij od lekcji lub krótkiego testu. Postęp będzie zapisywany automatycznie.
             </EmptyState>
           )}

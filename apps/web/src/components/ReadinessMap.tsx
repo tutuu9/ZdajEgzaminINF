@@ -27,13 +27,19 @@ function tallyText(tally: Tally) {
 
 /** Home page summary of exam criteria reviews and recent theory answers. */
 export function ReadinessMap() {
-  const { data, attempts, progressLoaded } = useApp();
+  const { data, attempts, progressLoaded, progressError } = useApp();
   const headingId = useId();
   const readiness = useMemo(
     () => (data && progressLoaded ? examReadiness(attempts, data.catalog, data.tasks) : undefined),
     [attempts, data, progressLoaded],
   );
-  if (!readiness || (!readiness.papers.length && !readiness.theory)) return null;
+  if (progressError || !readiness) return null;
+  if (!readiness.papers.length && !readiness.theory)
+    return (
+      <p className="readiness-empty">
+        Po pierwszej serii pytań lub próbnym egzaminie z kryteriami zobaczysz tu mapę gotowości.
+      </p>
+    );
   const { practical, theory, areas, papers, weakest } = readiness;
   const open = practical.total - practical.assessed;
 

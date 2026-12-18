@@ -14,6 +14,7 @@ interface AppContextValue {
   completed: string[];
   /** False until saved work has been read once; lists are not yet known to be empty. */
   progressLoaded: boolean;
+  progressError: boolean;
   reload: () => Promise<void>;
   refreshProgress: () => Promise<void>;
 }
@@ -25,6 +26,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [level, updateLevel] = useState<Level>('beginner'),
     [attempts, setAttempts] = useState<AttemptSnapshot[]>([]),
     [completed, setCompleted] = useState<string[]>([]),
+    [progressError, setProgressError] = useState(false),
     [progressLoaded, setProgressLoaded] = useState(false);
   const location = useLocation();
   const refreshProgress = useCallback(async () => {
@@ -34,11 +36,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         completedLessons(),
         getLevel(),
       ]);
+      setProgressError(false);
       setAttempts(all);
       setCompleted(lessons);
       updateLevel(savedLevel);
-    } catch (e) {
-      setError(errorMessage(e));
+    } catch {
+      setProgressError(true);
     } finally {
       setProgressLoaded(true);
     }
@@ -57,13 +60,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     void reload();
-    void getLevel()
-      .then(updateLevel)
-      .catch(() =>
-        setError(
-          'Przeglądarka nie udostępnia lokalnego zapisu. Włącz przechowywanie danych dla tej witryny.',
-        ),
-      );
   }, [reload]);
   useEffect(() => {
     void refreshProgress();
@@ -83,6 +79,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         attempts,
         completed,
         progressLoaded,
+        progressError,
         reload,
         refreshProgress,
       }}

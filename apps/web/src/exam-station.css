@@ -271,7 +271,7 @@
   background: var(--surface-subtle);
   font-size: 13px;
 }
-.station-materials h3 {
+.station-materials :is(h3, h4) {
   margin: 0;
   font-size: 14px;
 }
@@ -285,6 +285,45 @@
 }
 .station-materials a {
   overflow-wrap: anywhere;
+}
+
+.exam-readiness {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.exam-readiness > h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.exam-readiness h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+.exam-readiness p {
+  margin: 0;
+}
+.exam-readiness .station-materials {
+  padding: 0;
+  background: transparent;
+}
+.exam-readiness :is(.exam-readiness-help, .station-materials a) {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.exam-readiness-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 /* Results folder */

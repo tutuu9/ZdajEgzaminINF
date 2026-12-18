@@ -2,7 +2,12 @@
 @import './page-surfaces.css';
 
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    'Source Sans 3',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   font-synthesis: none;
   color: var(--ink);
   background: var(--page-bg);
@@ -17,10 +22,7 @@
 body {
   margin: 0;
   min-width: 320px;
-  background:
-    radial-gradient(ellipse at 5% 2%, var(--page-glow-blue), transparent 44%),
-    radial-gradient(ellipse at 98% 20%, var(--page-glow-violet), transparent 40%), var(--page-bg);
-  background-attachment: fixed;
+  background: var(--page-bg);
 }
 button,
 input,
@@ -1615,11 +1617,6 @@ input[type='radio'] {
   }
 }
 @media (max-width: 760px) {
-  body {
-    background:
-      radial-gradient(ellipse at 0 0, var(--page-glow-blue), transparent 65%),
-      radial-gradient(ellipse at 100% 25%, var(--page-glow-violet), transparent 55%), var(--page-bg);
-  }
   .app-shell {
     padding-top: 13px;
     padding-bottom: calc(100px + env(safe-area-inset-bottom));

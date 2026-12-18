@@ -117,3 +117,34 @@ test('all project views fit 320px and 390px phones without horizontal scrolling'
   );
   expect(created).toHaveLength(0);
 });
+
+test('switching project panes preserves the file, edits and cursor on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await openSeededChat(page);
+  await page.getByRole('tab', { name: 'Projekt', exact: true }).click();
+  const controls = page.getByRole('group', { name: 'Układ projektu' });
+  const editor = page.locator('.editor-pane .cm-content[contenteditable="true"]');
+  const preview = page.locator('.project-workbench > .preview-pane');
+  await controls.getByRole('button', { name: 'Edytor' }).click();
+  await expect(preview).toBeHidden();
+  await editor.press('ControlOrMeta+Home');
+  await page.keyboard.insertText('abc');
+  await editor.press('ArrowLeft');
+  await controls.getByRole('button', { name: 'Podgląd' }).click();
+  await expect(editor).toBeHidden();
+  await expect(preview).toBeVisible();
+  await controls.getByRole('button', { name: 'Oba widoki' }).click();
+  await expect(preview).toBeVisible();
+  await expect(editor).toBeVisible();
+  await editor.focus();
+  await page.keyboard.insertText('123');
+  await expect(editor).toContainText('ab123c');
+  await expect(page.locator('.workspace-meta .save-state')).toHaveText('Zapisano lokalnie');
+  await page.reload();
+  await expect(editor).toContainText('ab123c');
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(320);
+});

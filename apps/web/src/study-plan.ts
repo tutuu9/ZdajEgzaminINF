@@ -12,16 +12,16 @@ import { studySequence } from './study-progress';
 import { theoryReview } from './theory-review';
 
 export interface StudyPlan {
-  examDate: string;
+  examDate: string | null;
   minutesPerDay: number;
 }
 
-type DailyAction =
+export type DailyAction =
   | { kind: 'review'; questionIds: string[] }
   | { kind: 'topic'; topics: Topic[]; count: number }
   | { kind: 'continue' | 'course' | 'short-practice'; title: string; href: string };
 
-type ExamAction = { kind: 'follow-up' | 'practice'; title: string; href: string };
+export type ExamAction = { kind: 'follow-up' | 'practice'; title: string; href: string };
 
 type DailyStudyContent = Pick<
   Bootstrap,
@@ -31,6 +31,8 @@ type DailyStudyContent = Pick<
   | 'theoryTopicIds'
   | 'shortPractice'
   | 'groupByPractice'
+  | 'orderByPractice'
+  | 'aliasPractice'
   | 'postPractice'
 >;
 type ExamStudyContent = Pick<Bootstrap, 'tasks' | 'catalog' | 'groupByPractice' | 'postPractice'>;
@@ -45,24 +47,32 @@ export function validStudyMinutes(minutes: number): boolean {
   return Number.isInteger(minutes) && minutes > 0 && minutes <= 1440;
 }
 
-export function readStudyPlan(): StudyPlan | null {
+export function validExamDate(value: string, today: string) {
+  return daysUntilExam(value, today) >= 0;
+}
+
+export type PlanState = { plan: StudyPlan | null; error: string };
+
+export function readPlanState(): PlanState {
   try {
-    const plan: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    const stored = localStorage.getItem(storageKey);
+    if (stored === null) return { plan: null, error: '' };
+    const plan: unknown = JSON.parse(stored);
     if (
       plan &&
       typeof plan === 'object' &&
       'examDate' in plan &&
-      typeof plan.examDate === 'string' &&
-      Number.isFinite(studyDayNumber(plan.examDate)) &&
+      (plan.examDate === null ||
+        (typeof plan.examDate === 'string' && Number.isFinite(studyDayNumber(plan.examDate)))) &&
       'minutesPerDay' in plan &&
       typeof plan.minutesPerDay === 'number' &&
       validStudyMinutes(plan.minutesPerDay)
     )
-      return { examDate: plan.examDate, minutesPerDay: plan.minutesPerDay };
+      return { plan: { examDate: plan.examDate, minutesPerDay: plan.minutesPerDay }, error: '' };
+    return { plan: null, error: 'Nie udało się odczytać planu. Możesz ustawić go ponownie.' };
   } catch {
-    // The plan is optional when browser storage is unavailable.
+    return { plan: null, error: 'Ta przeglądarka nie pozwala odczytać planu nauki.' };
   }
-  return null;
 }
 
 export function saveStudyPlan(plan: StudyPlan | null) {
@@ -159,6 +169,7 @@ export function examPracticeSuggestion(
   attempts: AttemptSnapshot[],
   data: ExamStudyContent,
 ): ExamAction | undefined {
+  if (plan.examDate === null) return undefined;
   const days = daysUntilExam(plan.examDate, today);
   if (days < 0) return undefined;
   const followUp = examFollowUp(attempts, data);
@@ -183,6 +194,42 @@ export function examPracticeSuggestion(
   }
 }
 
+type Suggestion = DailyAction | ExamAction;
+
+function sameDestination(a: Suggestion, b: Suggestion) {
+  if (!('href' in a && 'href' in b)) return a.kind === b.kind;
+  const id = (href: string) => new URLSearchParams(href.split('?')[1]).get('proba');
+  return a.href === b.href || (id(a.href) !== null && id(a.href) === id(b.href));
+}
+
+export function recommendations(
+  plan: StudyPlan | null,
+  today: string,
+  attempts: AttemptSnapshot[],
+  data: DailyStudyContent & ExamStudyContent,
+) {
+  const daily = dailyStudyAction(plan, today, attempts, data);
+  const exam = plan && examPracticeSuggestion(plan, today, attempts, data);
+  const days = plan?.examDate ? daysUntilExam(plan.examDate, today) : 0;
+  const urgent = days > 0 && days <= 7 && (plan?.minutesPerDay ?? 0) >= 30;
+  const draft = attempts.find(
+    (a) =>
+      !a.submittedAt &&
+      (a.kind === 'theory' || (a.taskId && (!a.study || hasUnfinishedStep(a.study)))),
+  );
+  const resume: DailyAction | undefined = draft
+    ? { kind: 'continue', title: resumeStep(draft) ?? draft.title, href: resumeHref(draft) }
+    : undefined;
+  const choices = [urgent && exam, daily?.kind === 'review' && daily, resume, daily, exam];
+  const result: Suggestion[] = [];
+  for (const item of choices) {
+    if (!item || result.some((a) => sameDestination(a, item))) continue;
+    if (item.kind === 'continue' && result.some((a) => a.kind === 'continue')) continue;
+    result.push(item);
+  }
+  return result;
+}
+
 export function dailyStudyAction(
   plan: StudyPlan | null,
   today: string,
@@ -190,13 +237,13 @@ export function dailyStudyAction(
   data: DailyStudyContent,
 ): DailyAction | undefined {
   const { tasks, reviewQuestionIds } = data;
-  const { hasHistory, questionIds } = theoryReview(attempts, reviewQuestionIds, today);
+  const { questionIds } = theoryReview(attempts, reviewQuestionIds, today);
   const count = plan
     ? Math.min(THEORY_REVIEW_LIMIT, Math.max(1, Math.floor(plan.minutesPerDay / 2)))
     : THEORY_REVIEW_LIMIT;
   if (questionIds.length) return { kind: 'review', questionIds: questionIds.slice(0, count) };
 
-  if (!hasHistory) {
+  if (!attempts.length) {
     const topics = data.topics.filter(({ id }) => data.theoryTopicIds?.includes(id));
     if (topics.length) return { kind: 'topic', topics, count };
   }
@@ -218,6 +265,8 @@ export function dailyStudyAction(
   const shortPractice = [
     { available: data.shortPractice, path: 'join', title: 'SQL JOIN w 15 minut' },
     { available: data.groupByPractice, path: 'group-by', title: 'SQL GROUP BY w 15 minut' },
+    { available: data.orderByPractice, path: 'order-by', title: 'SQL ORDER BY w 15 minut' },
+    { available: data.aliasPractice, path: 'alias', title: 'SQL AS w 15 minut' },
     { available: data.postPractice, path: 'post', title: 'PHP POST w 15 minut' },
   ].find(({ available }) => available);
   if (shortPractice)

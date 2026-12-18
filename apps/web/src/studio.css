@@ -1,0 +1,165 @@
+.workspace-root .workspace-heading {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace-root .workspace-tabs.glass-panel {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 5px;
+}
+.workspace-root .workspace-tabs > button[aria-selected='true'] {
+  background: var(--academy);
+  color: white;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.studio-controls {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.studio-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+  background: var(--surface);
+  padding: 9px 16px;
+  min-height: 44px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.studio-controls [aria-expanded] {
+  margin-right: auto;
+}
+.studio-controls [aria-pressed='true'],
+.studio-controls [aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+  border-color: var(--accent-border);
+}
+.studio-desk,
+.studio-requirements {
+  min-width: 0;
+}
+.studio-requirements {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.studio-requirements h2 {
+  font-size: 19px;
+}
+.studio-requirements ol {
+  padding-left: 20px;
+}
+.studio-requirements li {
+  margin-top: 12px;
+}
+.studio-desk .project-workbench {
+  gap: 14px;
+}
+.studio-desk .project-workbench:not([data-layout='both']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.project-workbench[data-layout='preview'] > .editor-shell,
+.project-workbench[data-layout='editor'] > .preview-pane {
+  display: none;
+}
+.studio-desk .project-workbench > .editor-shell,
+.studio-desk .project-workbench > .preview-pane {
+  border-radius: 14px;
+}
+.workspace-root .project-workbench .file-tree,
+.workspace-root .project-workbench .editor-filebar {
+  background: var(--studio);
+  color: #f4f3ff;
+}
+.workspace-root .project-workbench .file-tree :is(.icon-button, button),
+.workspace-root .project-workbench .editor-filebar :is(.icon-button, span) {
+  color: inherit;
+}
+.workspace-root .project-workbench .file-tree button:is(:hover, .active),
+.workspace-root .project-workbench .editor-filebar button:hover {
+  background: #494073;
+  color: white;
+}
+.workspace-root .project-workbench .file-tree input {
+  background: #fff;
+  color: #191735;
+}
+.workspace-root .preview-toolbar {
+  background: var(--surface-subtle);
+}
+.workspace-root .course-heading,
+.workspace-root .exam-report-block {
+  border-radius: 14px;
+}
+.workspace-root .course-overview {
+  padding: 14px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+}
+.workspace-root .exam-report h2 {
+  letter-spacing: -0.025em;
+}
+.workspace-root .exam-report .exam-report-block {
+  border: 1px solid var(--line);
+  padding: clamp(12px, 2.1vw, 24px);
+  background: var(--surface);
+}
+.workspace-root .exam-report-summary {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  padding: 15px;
+  border-radius: 12px;
+}
+.workspace-shell .station-window-bar,
+.workspace-shell .station-taskbar .station-start {
+  background: var(--academy);
+  color: white;
+}
+.workspace-shell .station-reading-panel,
+.workspace-shell .exam-readiness {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.workspace-shell .station-clock:not(.urgent) {
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1340px) {
+  .studio-desk:has(.studio-requirements) {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 4fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .studio-requirements {
+    position: sticky;
+    top: 90px;
+    max-height: calc(100dvh - 120px);
+    overflow: auto;
+  }
+}
+@media (max-width: 760px) {
+  .studio-controls button {
+    flex: auto;
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .studio-controls [aria-expanded] {
+    flex-basis: 100%;
+  }
+  .studio-desk .project-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

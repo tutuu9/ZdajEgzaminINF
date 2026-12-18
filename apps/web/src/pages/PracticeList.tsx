@@ -133,6 +133,11 @@ export function PracticeList() {
               <div className="exam-row-content">
                 <p>{task.summary}</p>
                 <Tags items={task.technologies} />
+                <p className="paper-review">
+                  {source?.criteria
+                    ? 'Po próbie egzaminacyjnej sprawdzisz każde kryterium w raporcie.'
+                    : 'Po zakończeniu samodzielnie porównasz pracę z wymaganiami.'}
+                </p>
                 <div className="exam-row-actions">
                   <Link
                     className="button primary"

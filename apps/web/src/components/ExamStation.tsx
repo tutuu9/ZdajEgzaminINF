@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Clock3,
   Disc3,
+  ExternalLink,
   File,
   FileText,
   FolderOpen,
@@ -12,8 +13,10 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { CatalogEntry, ProjectFile } from '@zdaj/shared';
 import { matchHandInFiles } from '../exam-report';
+import { XAMPP_START } from '../xampp-help';
 import { plural } from './common';
 import {
   candidateProblem,
@@ -79,17 +82,22 @@ export function materialArchives(entry: CatalogEntry | undefined) {
   return (entry?.attachments ?? []).filter((item) => /^(7z|zip|rar)$/i.test(item.type));
 }
 
-export function ExamMaterials({ entry }: { entry: CatalogEntry | undefined }) {
+function ExamMaterials({
+  entry,
+  heading: Heading = 'h3',
+}: {
+  entry: CatalogEntry | undefined;
+  heading?: 'h3' | 'h4';
+}) {
   const archives = materialArchives(entry);
   return (
     <div className="station-materials">
-      <h3>Materiały z arkusza</h3>
+      <Heading>Materiały z arkusza</Heading>
       {archives.length ? (
         <>
           <p>
-            Na egzaminie archiwum z plikami leży na pulpicie i jest zabezpieczone hasłem podanym w
-            arkuszu. Pobierz je teraz, a po starcie rozpakuj programem do archiwów (np. 7-Zip) i
-            dodaj pliki do folderu z wynikami.
+            Pobierz archiwum i przygotuj program do rozpakowania, np. 7-Zip. Hasło znajdziesz w
+            arkuszu. Po rozpoczęciu pracy dodaj rozpakowane pliki do folderu z wynikami.
           </p>
           <ul>
             {archives.map((item) => (
@@ -108,6 +116,49 @@ export function ExamMaterials({ entry }: { entry: CatalogEntry | undefined }) {
         </p>
       )}
     </div>
+  );
+}
+
+export function ExamReadiness({
+  entry,
+  technologies,
+  runsAvailable,
+}: {
+  entry: CatalogEntry | undefined;
+  technologies: readonly string[];
+  runsAvailable: boolean;
+}) {
+  const databaseTools = ['SQL', 'PHP'].filter((technology) => technologies.includes(technology));
+  return (
+    <section className="exam-readiness" aria-labelledby="exam-readiness-title">
+      <h3 id="exam-readiness-title">Kontrola stanowiska przed egzaminem</h3>
+      <div>
+        <h4>Edytor i podgląd</h4>
+        <p>W zakładce „Projekt” piszesz kod i sprawdzasz podgląd strony.</p>
+      </div>
+      {databaseTools.length > 0 && (
+        <div>
+          <h4>{databaseTools.join(' i ')}</h4>
+          <p>
+            {runsAvailable
+              ? 'Uruchamianie w przeglądarce jest dostępne w zakładce „Baza i PHP”. Jeśli arkusz wymaga phpMyAdmin, przygotuj też lokalne środowisko.'
+              : 'Uruchamianie w przeglądarce jest niedostępne dla tej próby. Uruchom XAMPP lub środowisko wskazane w arkuszu.'}
+          </p>
+          <Link className="exam-readiness-help" to={XAMPP_START} target="_blank" rel="noopener">
+            Pomoc z XAMPP
+            <ExternalLink size={14} aria-hidden="true" />
+            <span className="visually-hidden"> (otwiera się w nowej karcie)</span>
+          </Link>
+        </div>
+      )}
+      {technologies.includes('Grafika') && (
+        <div>
+          <h4>Grafika i zrzuty ekranu</h4>
+          <p>Przygotuj edytor grafiki i narzędzie do zrzutów ekranu.</p>
+        </div>
+      )}
+      <ExamMaterials entry={entry} heading="h4" />
+    </section>
   );
 }
 

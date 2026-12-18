@@ -4,11 +4,12 @@ import { EmptyState, Loading, PageHeading } from '../components/common';
 import { useApp } from '../context';
 import { resumeHref } from '../resume';
 import { LEARNING_FAQ } from '../faq-help';
-import { courseHref, topicCourses } from '../topic-courses';
+import { CourseArt } from '../components/CourseArt';
+import { courseModuleProgress, modulesOf, courseHref, topicCourses } from '../topic-courses';
 import '../topic-courses.css';
 
 export function Courses() {
-  const { attempts, data, loading } = useApp();
+  const { attempts, data, loading, progressLoaded, progressError } = useApp();
   if (loading && !data) return <Loading />;
   if (!data)
     return (
@@ -32,17 +33,30 @@ export function Courses() {
           </p>
         </div>
         <div className="learning-project-list">
-          {topicCourses.map((course) => (
-            <Link className="learning-project-row" key={course.id} to={courseHref(course)}>
-              <div>
-                <h3>{course.title}</h3>
-                <p>{course.description}</p>
-              </div>
-              <span className="learning-row-action">
-                Otwórz kurs <ChevronRight size={18} aria-hidden="true" />
-              </span>
-            </Link>
-          ))}
+          {topicCourses.map((course) => {
+            const modules = modulesOf(course);
+            const completed = modules.filter(
+              (module) => courseModuleProgress(module, attempts).done,
+            ).length;
+            return (
+              <Link className="learning-project-row" key={course.id} to={courseHref(course)}>
+                <CourseArt id={course.id} />
+                <div>
+                  <h3>{course.title}</h3>
+                  <p>{course.description}</p>
+                  {progressLoaded && !progressError && (
+                    <span className="course-count">
+                      Ukończono {completed} z {modules.length}
+                      <progress aria-label={course.title} max={modules.length} value={completed} />
+                    </span>
+                  )}
+                </div>
+                <span className="learning-row-action">
+                  Otwórz kurs <ChevronRight size={18} aria-hidden="true" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
       <section className="learning-projects surface-panel" aria-labelledby="paper-courses">
