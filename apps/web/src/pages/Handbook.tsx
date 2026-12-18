@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Markdown from 'react-markdown';
 import {
@@ -181,8 +181,40 @@ function Chapter({
 export function Handbook() {
   const { book: bookId, chapter: chapterId } = useParams();
   const [read, setRead] = useState(() => new Set(readChapters()));
+  const [expanded, setExpanded] = useState(false);
   const found = bookId ? findChapter(bookId, chapterId) : undefined;
   usePageTitle(found ? `${found.chapter.title} — ${found.book.title}` : 'Podręcznik');
+
+  const positionKey = found ? chapterKey(found.book.id, found.chapter.id) : null;
+  useEffect(() => {
+    if (!positionKey) return;
+    const key = 'zdaj:reading:' + positionKey;
+    let lastY = 0;
+    try {
+      lastY = Number(sessionStorage.getItem(key)) || 0;
+    } catch {
+      /* Optional reading position. */
+    }
+    const restore = requestAnimationFrame(() => window.scrollTo(0, lastY));
+    function record() {
+      lastY = window.scrollY;
+    }
+    function save() {
+      try {
+        sessionStorage.setItem(key, String(lastY));
+      } catch {
+        /* Reading still works. */
+      }
+    }
+    window.addEventListener('scroll', record);
+    window.addEventListener('pagehide', save);
+    return () => {
+      cancelAnimationFrame(restore);
+      window.removeEventListener('scroll', record);
+      window.removeEventListener('pagehide', save);
+      save();
+    };
+  }, [positionKey]);
 
   if (bookId && !found) return <Navigate replace to="/nauka/podrecznik" />;
   if (!found)
@@ -214,7 +246,15 @@ export function Handbook() {
             'rozdziałów przeczytanych',
           )}
         </small>
-        <ol>
+        <button
+          className="button secondary toc-control"
+          aria-expanded={expanded}
+          aria-controls="chapter-list"
+          onClick={() => setExpanded(!expanded)}
+        >
+          Spis treści
+        </button>
+        <ol id="chapter-list" data-expanded={expanded}>
           {book.chapters.map((item) => (
             <li key={item.id}>
               <Link

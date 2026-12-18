@@ -9,6 +9,10 @@ import { planBackupMerge, readProgressBackup } from '../apps/web/src/backup-merg
 import { practiceStepForResult } from '../apps/web/src/practice-results';
 import {
   dailyStudyAction,
+  readPlanState,
+  validStudyMinutes,
+  validExamDate,
+  recommendations,
   daysUntilExam,
   examPracticeSuggestion,
 } from '../apps/web/src/study-plan';
@@ -23,6 +27,8 @@ import {
   riverPostPractice,
   sqlGroupByPractice,
   sqlJoinPractice,
+  sqlAliasPractice,
+  sqlOrderByPractice,
   topics,
 } from '../packages/content/src/index';
 
@@ -295,6 +301,38 @@ describe('the daily study plan', () => {
     }
   });
 
+  it('distinguishes an undated plan, legacy date, empty preferences and invalid data', () => {
+    try {
+      let value: string | null = null;
+      vi.stubGlobal('localStorage', { getItem: () => value });
+      expect(readPlanState()).toEqual({ plan: null, error: '' });
+      for (const examDate of [null, '2027-01-15']) {
+        const plan = { examDate, minutesPerDay: 30 };
+        value = JSON.stringify(plan);
+        expect(readPlanState()).toEqual({ plan, error: '' });
+      }
+      for (value of [
+        '{',
+        'null',
+        '{}',
+        JSON.stringify({ examDate: null, minutesPerDay: 0 }),
+        JSON.stringify({ examDate: '2027-02-29', minutesPerDay: 30 }),
+      ])
+        expect(readPlanState().error).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('accepts a whole daily time budget and dates from today onwards', () => {
+    for (const minutes of [1, 15, 1440]) expect(validStudyMinutes(minutes)).toBe(true);
+    for (const minutes of [0, -1, 1441, 1.5, NaN, Infinity])
+      expect(validStudyMinutes(minutes)).toBe(false);
+    expect(validExamDate(today, today)).toBe(true);
+    expect(validExamDate('2027-01-11', today)).toBe(false);
+    expect(validExamDate('2027-01-13', today)).toBe(true);
+  });
+
   it('counts calendar days across a timezone change and rejects imaginary dates', () => {
     expect(daysUntilExam('2027-03-29', '2027-03-27')).toBe(2);
     expect(daysUntilExam('2027-02-29', '2027-02-28')).toBeNaN();
@@ -320,6 +358,13 @@ describe('the daily study plan', () => {
     ).toEqual({ kind: 'review', questionIds: [question.id] });
     const near = { examDate: '2027-01-15', minutesPerDay: 30 };
     expect(dailyStudyAction(near, today, history, data)?.kind).toBe('review');
+    const priority = (examDate: string | null, minutesPerDay: number) =>
+      recommendations({ examDate, minutesPerDay }, today, history, data).map((a) => a.kind);
+    expect(priority(null, 15)).toEqual(['review']);
+    expect(priority('2027-01-19', 30)).toEqual(['practice', 'review']);
+    expect(priority('2027-01-19', 29)).toEqual(['review']);
+    expect(priority('2027-01-20', 30)).toEqual(['review']);
+    expect(priority(today, 30)).toEqual(['review']);
     expect(examPracticeSuggestion(near, today, history, data)).toMatchObject({
       kind: 'practice',
       href: expect.stringContaining('tryb=trening'),
@@ -368,6 +413,23 @@ describe('the daily study plan', () => {
       title: positions[1]!.activity.title,
       href: `/praktyka/${paper.id}?proba=${attempt.id}&widok=nauka`,
     });
+    const training: AttemptSnapshot = { ...attempt, mode: 'trening' };
+    delete training.study;
+    const mistakes = theory('mistakes', time, [[question, false]]);
+    const order = (examDate: string | null) =>
+      recommendations({ examDate, minutesPerDay: 45 }, today, [training, mistakes], {
+        ...data,
+        catalog,
+      });
+    expect(order(null).map((a) => a.kind)).toEqual(['review', 'continue']);
+    expect(order('2027-01-15')).toEqual([
+      {
+        kind: 'practice',
+        title: training.title,
+        href: `/praktyka/${paper.id}?proba=${attempt.id}&widok=preview`,
+      },
+      { kind: 'review', questionIds: [question.id] },
+    ]);
     attempt.study = {
       ...study,
       completed: Object.fromEntries(
@@ -393,6 +455,20 @@ describe('the daily study plan', () => {
       title: 'SQL JOIN w 15 minut',
       href: '/nauka/15-minut/join',
     });
+    expect(
+      recommendations(null, today, [attempt], {
+        ...data,
+        catalog,
+        aliasPractice: sqlAliasPractice,
+      }),
+    ).toMatchObject([{ kind: 'short-practice', href: '/nauka/15-minut/alias' }]);
+    expect(
+      recommendations(null, today, [attempt], {
+        ...data,
+        catalog,
+        orderByPractice: sqlOrderByPractice,
+      }),
+    ).toMatchObject([{ kind: 'short-practice', href: '/nauka/15-minut/order-by' }]);
     expect(dailyStudyAction(null, today, [answered, attempt], data)).toMatchObject({
       kind: 'course',
       title: next.title,

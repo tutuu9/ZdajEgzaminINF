@@ -7,12 +7,15 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/ibm-plex-mono/latin-ext-500.css';
 import './workspace-base.css';
 import './styles.css';
+import './academy.css';
+import { Entry, Landing } from './pages/Landing';
+import { Setup } from './pages/Setup';
 import { AppProvider } from './context';
 import { Shell } from './components/Shell';
-import { Home } from './pages/Home';
 import { EmptyState } from './components/common';
 import { ThemeProvider } from './theme';
 
+const Home = lazy(() => import('./pages/Home').then((module) => ({ default: module.Home })));
 const Courses = lazy(() =>
   import('./pages/Courses').then((module) => ({ default: module.Courses })),
 );
@@ -77,7 +80,9 @@ createRoot(document.getElementById('root')!).render(
         <AppProvider>
           <Routes>
             <Route element={<Shell />}>
-              <Route index element={<RouteAlias to="/nauka" />} />
+              <Route index element={<Entry />} />
+              <Route path="start" element={<Landing />} />
+              <Route path="plan" element={<Setup />} />
               <Route path="nauka" element={<LearningEntry />} />
               <Route path="nauka/kursy" element={<Courses />} />
               <Route path="nauka/kursy/:courseId" element={<TopicCourse />} />

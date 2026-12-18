@@ -35,7 +35,7 @@ function applyTheme(preference: ThemePreference): Theme {
   document.documentElement.style.colorScheme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#101419' : '#f5f5f7');
+    ?.setAttribute('content', theme === 'dark' ? '#131321' : '#f6f7fc');
   return theme;
 }
 

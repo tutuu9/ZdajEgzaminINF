@@ -8,7 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Suspense } from 'react';
+import { Suspense, useLayoutEffect, useRef } from 'react';
 import { useApp } from '../context';
 import { ErrorNotice, Loading, usePageTitle } from './common';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
@@ -22,6 +22,9 @@ const navigation = [
   { to: '/faq', label: 'Pytania i odpowiedzi', shortLabel: 'FAQ', icon: CircleHelp },
 ];
 const staticTitles: Record<string, string> = {
+  '/': 'Przygotowanie do INF.03',
+  '/start': 'Przygotowanie do INF.03',
+  '/plan': 'Twój plan nauki',
   '/nauka': 'Nauka',
   '/nauka/kursy': 'Kursy',
   '/nauka/podstawy': 'Lekcje',
@@ -35,8 +38,17 @@ const staticTitles: Record<string, string> = {
   '/admin': 'Administracja',
 };
 export function Shell() {
-  const { error, reload } = useApp();
+  const { error, reload, progressError, refreshProgress } = useApp();
   const location = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef(location.pathname);
+  useLayoutEffect(() => {
+    const changed = previous.current !== location.pathname;
+    previous.current = location.pathname;
+    if (!changed || location.hash) return;
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
   const workspace = /^\/(praktyka|arkusze)\/[^/]+/.test(location.pathname);
   // Sections name the tab here; a lesson or a paper sets its own, more specific title.
   const section = staticTitles[location.pathname.replace(/\/+$/, '') || '/nauka'];
@@ -81,8 +93,19 @@ export function Shell() {
         </header>
       )}
       <div className="main-area">
-        <main id="main-content" className={`main-content${workspace ? ' workspace-main' : ''}`}>
+        <main
+          ref={main}
+          tabIndex={-1}
+          id="main-content"
+          className={`main-content${workspace ? ' workspace-main' : ''}`}
+        >
           {error && <ErrorNotice message={error} onRetry={() => void reload()} />}
+          {progressError && (
+            <ErrorNotice
+              message="Nie udało się odczytać postępu w tej przeglądarce."
+              onRetry={() => void refreshProgress()}
+            />
+          )}
           <RouteErrorBoundary key={location.pathname}>
             <Suspense fallback={<Loading />}>
               <Outlet />
@@ -97,6 +120,7 @@ export function Shell() {
             </span>
             <div>
               <span>Niezależny projekt edukacyjny</span>
+              <NavLink to="/start">O platformie</NavLink>
               <NavLink to="/co-nowego">Co nowego</NavLink>
               <a href="https://t.me/tutuu9" target="_blank" rel="noopener noreferrer">
                 <Send size={13} aria-hidden="true" />

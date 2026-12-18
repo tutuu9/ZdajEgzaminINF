@@ -437,8 +437,8 @@ test('cumulative course keeps shared files, step position, undo and legacy notes
   await expect(projectEditor(page)).not.toContainText('dawny_fragment');
   await page.goto('/nauka');
   await page
-    .locator('.continue-panel')
-    .getByRole('link', { name: 'Kontynuuj', exact: true })
+    .getByRole('region', { name: 'Plan nauki' })
+    .getByRole('link', { name: 'Kontynuuj praktykę', exact: true })
     .click();
   await expect(page.getByRole('tab', { name: 'Nauka', exact: true })).toHaveAttribute(
     'aria-selected',

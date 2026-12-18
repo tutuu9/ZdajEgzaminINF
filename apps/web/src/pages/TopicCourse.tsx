@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, Check, FileText } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, Loading, PageHeading, usePageTitle } from '../components/common';
+import { CourseArt } from '../components/CourseArt';
 import { useApp } from '../context';
 import {
   courseModuleHref,
@@ -32,7 +33,10 @@ function Lesson({ course, module }: { course: Course; module: CourseModule }) {
   );
   const { done, draft } = courseModuleProgress(module, attempts);
   return (
-    <article className="topic-lesson surface-panel">
+    <article
+      className="topic-lesson surface-panel"
+      data-state={done ? 'done' : draft ? 'draft' : 'open'}
+    >
       <div className="topic-lesson-heading">
         <h3>{module.title}</h3>
         {done && (
@@ -75,7 +79,7 @@ function Lesson({ course, module }: { course: Course; module: CourseModule }) {
 
 export function TopicCourse() {
   const { courseId } = useParams();
-  const { attempts, loading, progressLoaded } = useApp();
+  const { attempts, loading, progressLoaded, progressError } = useApp();
   const course = topicCourses.find(({ id }) => id === courseId);
   usePageTitle(course?.title);
   if (!course)
@@ -86,16 +90,36 @@ export function TopicCourse() {
     );
   if (loading || !progressLoaded) return <Loading label="Wczytywanie postępu kursu…" />;
   const modules = modulesOf(course);
+  const current = progressError
+    ? undefined
+    : (modules.find(
+        (module) =>
+          courseModuleProgress(module, attempts).draft &&
+          !courseModuleProgress(module, attempts).done,
+      ) ?? modules.find((module) => !courseModuleProgress(module, attempts).done));
   const completed = modules.filter((module) => courseModuleProgress(module, attempts).done).length;
   return (
     <div className="topic-course-page">
       <Link className="text-link" to="/nauka/kursy">
         <ArrowLeft size={16} aria-hidden="true" /> Kursy
       </Link>
-      <PageHeading title={course.title}>{course.description}</PageHeading>
-      <p className="topic-course-progress">
-        Ukończono {completed} z {modules.length} części kursu.
-      </p>
+      <div className="course-intro">
+        <PageHeading title={course.title}>{course.description}</PageHeading>
+        <CourseArt id={course.id} />
+      </div>
+      {!progressError && (
+        <>
+          <p className="topic-course-progress">
+            Ukończono {completed} z {modules.length} części kursu.
+          </p>
+          <progress
+            className="course-progress-meter"
+            aria-label="Postęp kursu"
+            max={modules.length}
+            value={completed}
+          />
+        </>
+      )}
       {course.help && (
         <Link className="text-link" to={course.help.href}>
           {course.help.label}
@@ -105,7 +129,8 @@ export function TopicCourse() {
         <h2 id="course-lessons">Lekcje i praktyka</h2>
         <ol className="topic-lessons">
           {course.lessons.map((module) => (
-            <li key={module.id}>
+            <li key={module.id} aria-current={current === module ? 'step' : undefined}>
+              {current === module && <strong className="route-here">Twój kolejny krok</strong>}
               <Lesson course={course} module={module} />
             </li>
           ))}
@@ -113,6 +138,7 @@ export function TopicCourse() {
       </section>
       <section aria-labelledby="course-project">
         <h2 id="course-project">Praca końcowa</h2>
+        {current === course.project && <strong className="route-here">Twój kolejny krok</strong>}
         <Lesson course={course} module={course.project} />
       </section>
     </div>

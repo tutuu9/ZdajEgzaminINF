@@ -7,10 +7,12 @@ import { useApp } from '../context';
 import { resumeHref } from '../resume';
 import { useLocalStudyDay } from '../study-day';
 import {
-  dailyStudyAction,
+  recommendations,
+  validExamDate,
+  type DailyAction,
+  type ExamAction,
   daysUntilExam,
-  examPracticeSuggestion,
-  readStudyPlan,
+  readPlanState,
   saveStudyPlan,
   validStudyMinutes,
   type StudyPlan,
@@ -21,12 +23,13 @@ import { TheoryReviewButton } from './TheoryReviewButton';
 import '../study-plan.css';
 
 export function StudyPlanCard() {
-  const { data, attempts, progressLoaded } = useApp();
+  const { data, attempts, progressLoaded, progressError } = useApp();
   const headingId = useId();
-  const [plan, setPlan] = useState(readStudyPlan);
+  const [initial] = useState(readPlanState);
+  const [plan, setPlan] = useState(initial.plan);
   const [editing, setEditing] = useState(false);
   const today = useLocalStudyDay();
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initial.error);
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
   useEffect(() => {
@@ -34,14 +37,9 @@ export function StudyPlanCard() {
     wasEditing.current = editing;
   }, [editing]);
 
-  const days = plan ? daysUntilExam(plan.examDate, today) : null;
-  const action = data && progressLoaded ? dailyStudyAction(plan, today, attempts, data) : undefined;
-  const examSuggestion =
-    plan && data && progressLoaded
-      ? examPracticeSuggestion(plan, today, attempts, data)
-      : undefined;
-  const showExamSuggestion =
-    examSuggestion && (!action || !('href' in action) || action.href !== examSuggestion.href);
+  const days = plan?.examDate ? daysUntilExam(plan.examDate, today) : null;
+  const choices =
+    data && progressLoaded && !progressError ? recommendations(plan, today, attempts, data) : [];
   const update = (value: StudyPlan | null) => {
     try {
       saveStudyPlan(value);
@@ -64,7 +62,9 @@ export function StudyPlanCard() {
           <h2 id={headingId}>Plan nauki</h2>
           <p>
             {days === null
-              ? 'Możesz dodać termin egzaminu i ustawić dzienny czas nauki.'
+              ? plan
+                ? `${plan.minutesPerDay} min dziennie · bez terminu egzaminu`
+                : 'Możesz dodać termin egzaminu i ustawić dzienny czas nauki.'
               : days < 0
                 ? 'Termin minął. Możesz ustawić nową datę egzaminu.'
                 : days === 0
@@ -74,63 +74,71 @@ export function StudyPlanCard() {
         </div>
         {!editing && (
           <button ref={editButton} className="button secondary" onClick={() => setEditing(true)}>
-            {plan ? 'Zmień plan' : 'Ułóż plan'}
+            {plan?.examDate === null ? 'Dodaj termin egzaminu' : plan ? 'Zmień plan' : 'Ułóż plan'}
           </button>
         )}
       </div>
       {editing && <StudyPlanForm plan={plan} today={today} onSave={update} onCancel={cancel} />}
       <ErrorNotice message={error} />
-      {!editing && action && (
-        <div className="study-plan-action">
-          <div>
-            <h3>Na dziś</h3>
-            {action.kind === 'review' ? (
-              <p>
-                Wróć do pytań CKE, które wymagają powtórki ·{' '}
-                {plural(action.questionIds.length, 'pytanie', 'pytania', 'pytań')}
-              </p>
-            ) : action.kind === 'topic' ? (
-              <p>Wybierz temat krótkiej serii pytań CKE.</p>
-            ) : (
-              <p>
-                <strong>{action.title}</strong>
-              </p>
-            )}
-          </div>
-          {action.kind === 'review' ? (
-            <TheoryReviewButton questionIds={action.questionIds} />
-          ) : action.kind === 'topic' ? (
-            <StudyPlanTopicForm topics={action.topics} count={action.count} />
-          ) : (
-            <Link className="button primary" to={action.href}>
-              {action.kind === 'continue'
-                ? 'Kontynuuj praktykę'
-                : action.kind === 'short-practice'
-                  ? 'Otwórz krótkie ćwiczenie'
-                  : 'Przejdź do nauki'}
-              <ArrowRight size={17} aria-hidden />
-            </Link>
-          )}
-        </div>
-      )}
-      {!editing && showExamSuggestion && (
-        <div className="study-plan-action">
-          <div>
-            <h3>
-              {examSuggestion.kind === 'follow-up' ? 'Po próbnym egzaminie' : 'Przed egzaminem'}
-            </h3>
-            <p>{examSuggestion.title}</p>
-          </div>
-          <Link className="button secondary" to={examSuggestion.href}>
-            Otwórz trening <ArrowRight size={17} aria-hidden />
-          </Link>
-        </div>
-      )}
+      {!editing &&
+        choices.map((action, i) => <Suggestion key={action.kind} action={action} main={i === 0} />)}
     </section>
   );
 }
 
-function StudyPlanTopicForm({ topics, count }: { topics: Topic[]; count: number }) {
+function Suggestion({ action, main }: { action: DailyAction | ExamAction; main: boolean }) {
+  const messages = {
+    topic: 'Wybierz temat krótkiej serii pytań CKE.',
+    continue: 'Wróć do miejsca, w którym przerwano pracę.',
+    'short-practice': 'Wystarczy kwadrans, żeby przećwiczyć jeden krok.',
+    course: 'Przejdź do kolejnego arkusza.',
+    practice: 'Do egzaminu został najwyżej tydzień. W planie masz czas na trening SQL.',
+    'follow-up': 'Ten krok pomoże Ci poprawić pracę po próbnym egzaminie.',
+    review: 'Czas na powtórkę pytań CKE.',
+  };
+  const practice = action.kind === 'continue' && action.href.startsWith('/praktyka');
+  return (
+    <div className={`study-plan-action ${main ? 'today-focus' : 'today-other'}`}>
+      <div>
+        {main && <h3>Na dziś</h3>}
+        {'title' in action && <strong>{action.title}</strong>}
+        <p>
+          {messages[action.kind]}{' '}
+          {action.kind === 'review' &&
+            plural(action.questionIds.length, 'pytanie', 'pytania', 'pytań')}
+        </p>
+      </div>
+      {action.kind === 'review' ? (
+        <TheoryReviewButton questionIds={action.questionIds} primary={main} />
+      ) : action.kind === 'topic' ? (
+        <StudyPlanTopicForm topics={action.topics} count={action.count} primary={main} />
+      ) : (
+        <Link className={`button ${main ? 'primary' : 'secondary'}`} to={action.href}>
+          {action.kind === 'continue'
+            ? practice
+              ? 'Kontynuuj praktykę'
+              : 'Kontynuuj'
+            : action.kind === 'short-practice'
+              ? 'Otwórz krótkie ćwiczenie'
+              : action.kind === 'course'
+                ? 'Przejdź do nauki'
+                : 'Otwórz trening'}
+          <ArrowRight size={17} aria-hidden />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function StudyPlanTopicForm({
+  topics,
+  count,
+  primary,
+}: {
+  topics: Topic[];
+  count: number;
+  primary: boolean;
+}) {
   const { level } = useApp();
   const navigate = useNavigate();
   const [topicId, setTopicId] = useState('');
@@ -172,7 +180,10 @@ function StudyPlanTopicForm({ topics, count }: { topics: Topic[]; count: number 
             ))}
           </select>
         </label>
-        <button className="button primary" disabled={!topic || busy}>
+        <button
+          className={primary ? 'button primary' : 'button secondary'}
+          disabled={!topic || busy}
+        >
           Rozpocznij trening
           {busy ? (
             <Loader2 className="spin" size={17} aria-hidden />
@@ -198,18 +209,18 @@ function StudyPlanForm({
   onCancel: () => void;
 }) {
   const [examDate, setExamDate] = useState(plan?.examDate ?? '');
+  const [unknown, setUnknown] = useState(plan?.examDate === null);
   const [minutes, setMinutes] = useState(String(plan?.minutesPerDay ?? 20));
   const [invalid, setInvalid] = useState<'date' | 'minutes'>();
   const errorId = useId();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const days = daysUntilExam(examDate, today);
     const minutesPerDay = Number(minutes);
-    if (!Number.isFinite(days) || days < 0) setInvalid('date');
+    if (!unknown && !validExamDate(examDate, today)) setInvalid('date');
     else if (!validStudyMinutes(minutesPerDay)) setInvalid('minutes');
     else {
       setInvalid(undefined);
-      onSave({ examDate, minutesPerDay });
+      onSave({ examDate: unknown ? null : examDate, minutesPerDay });
     }
   };
   return (
@@ -219,7 +230,8 @@ function StudyPlanForm({
           <span>Data egzaminu</span>
           <input
             type="date"
-            autoFocus
+            autoFocus={!unknown}
+            disabled={unknown}
             min={today}
             value={examDate}
             aria-invalid={invalid === 'date'}
@@ -243,6 +255,17 @@ function StudyPlanForm({
           />
         </label>
       </div>
+      <label className="unknown-date">
+        <input
+          type="checkbox"
+          checked={unknown}
+          onChange={(event) => {
+            setUnknown(event.target.checked);
+            setInvalid(undefined);
+          }}
+        />
+        Jeszcze nie wiem
+      </label>
       {invalid && (
         <p id={errorId} className="study-plan-error" role="alert">
           {invalid === 'date'

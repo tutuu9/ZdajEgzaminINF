@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import '../pdf-sheet.css';
+import '../studio.css';
 import type {
   AttemptSnapshot,
   AttemptTicket,
@@ -48,7 +49,7 @@ import { ExamChecklist, ExamPlan } from '../components/ExamPlan';
 import { ExamReport } from '../components/ExamReport';
 import {
   ExamFolder,
-  ExamMaterials,
+  ExamReadiness,
   ExamReading,
   HandInDialog,
   StationClock,
@@ -187,6 +188,8 @@ export function Workspace() {
     [error, setError] = useState(''),
     [importNote, setImportNote] = useState(''),
     [saved, setSaved] = useState(true);
+  const [layout, setLayout] = useState<'both' | 'editor' | 'preview'>('both');
+  const [requirements, setRequirements] = useState(false);
   const [selected, setSelectedState] = useState(''),
     [editorReveal, setEditorReveal] = useState<EditorReveal>(),
     [newPath, setNewPath] = useState(''),
@@ -272,6 +275,7 @@ export function Workspace() {
     (view: NonNullable<AttemptSnapshot['workspace']>['view']) => {
       setEditorReveal(undefined);
       setTabState(view);
+      setLayout('both');
       remember({ view });
       setParams(
         (current) => {
@@ -955,10 +959,17 @@ export function Workspace() {
             {mode === 'egzamin' && (
               <p className="fine-print">
                 Najpierw otworzy się stanowisko z arkuszem i 10 minutami na zapoznanie się z
-                zadaniem. Czas egzaminu ruszy po kliknięciu „Rozpocznij pracę”.
+                zadaniem. Czas pracy ruszy po kliknięciu „Rozpocznij pracę” lub po upływie czasu na
+                czytanie.
               </p>
             )}
-            {mode === 'egzamin' && <ExamMaterials entry={sourceEntry} />}
+            {mode === 'egzamin' && (
+              <ExamReadiness
+                entry={sourceEntry}
+                technologies={task.technologies}
+                runsAvailable={runsAvailable}
+              />
+            )}
             <ErrorNotice message={error} />
             <button
               className="button primary full"
@@ -989,9 +1000,10 @@ export function Workspace() {
             <Notice>
               Pracuj w edytorze przeglądarkowym lub w swojej IDE. Możesz przesłać pojedyncze pliki
               albo archiwum ZIP.{' '}
-              {runsAvailable && usesDatabase(task)
-                ? 'SQL i PHP z własną bazą uruchomisz w widoku „Baza i PHP”.'
-                : 'PHP i SQL uruchom we własnym środowisku.'}{' '}
+              {mode !== 'egzamin' &&
+                (runsAvailable && usesDatabase(task)
+                  ? 'SQL i PHP z własną bazą uruchomisz w widoku „Baza i PHP”. '
+                  : 'PHP i SQL uruchom we własnym środowisku. ')}
               Zakończenie tej próby zapisuje pracę bez automatycznej oceny.
             </Notice>
           </section>
@@ -1463,7 +1475,7 @@ export function Workspace() {
             <span className="pill">{modeLabel(attempt.mode)}</span>
             <span>{levelLabel(attempt.level)}</span>
             <span>Wersja {attempt.taskVersion}</span>
-            <span className={`save-state ${saved ? '' : 'saving'}`}>
+            <span aria-live="polite" className={`save-state ${saved ? '' : 'saving'}`}>
               {saved ? <Check size={14} /> : <Loader2 size={14} className="spin" />}
               {saved ? 'Zapisano lokalnie' : 'Zapisywanie…'}
             </span>
@@ -1851,10 +1863,46 @@ export function Workspace() {
             />
           )}
           {(tab === 'code' || tab === 'preview') && (
-            <div className="project-workbench">
-              {editorPanel}
-              {previewPanel}
-            </div>
+            <>
+              <div className="studio-controls" role="group" aria-label="Układ projektu">
+                {!station && task.requirements.length > 0 && (
+                  <button
+                    aria-expanded={requirements}
+                    onClick={() => setRequirements(!requirements)}
+                  >
+                    <FileText size={16} />
+                    Wymagania
+                  </button>
+                )}
+                {(
+                  [
+                    ['both', 'Oba widoki'],
+                    ['editor', 'Edytor'],
+                    ['preview', 'Podgląd'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button key={id} aria-pressed={layout === id} onClick={() => setLayout(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="studio-desk">
+                {!station && requirements && task.requirements.length > 0 && (
+                  <section className="studio-requirements">
+                    <h2>Wymagania arkusza</h2>
+                    <ol>
+                      {task.requirements.map((requirement, i) => (
+                        <li key={i}>{requirement}</li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
+                <div className="project-workbench" data-layout={layout}>
+                  {editorPanel}
+                  {previewPanel}
+                </div>
+              </div>
+            </>
           )}
           {(tab === 'code' || tab === 'preview') && paperGraphics && !station && (
             <GraphicsCheck graphics={paperGraphics} files={attempt.files ?? []} />

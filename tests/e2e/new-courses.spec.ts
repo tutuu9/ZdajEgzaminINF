@@ -165,8 +165,8 @@ for (const course of courses) {
     expect((await storedAttempt(page)).study?.guide.version).toBe(1);
     await page.goto('/nauka');
     await page
-      .locator('.continue-panel')
-      .getByRole('link', { name: 'Kontynuuj', exact: true })
+      .getByRole('region', { name: 'Plan nauki' })
+      .getByRole('link', { name: 'Kontynuuj praktykę', exact: true })
       .click();
     await expect(page.locator('.course-step-select select')).toHaveValue(first.key);
     await expect(editor(page)).toContainText(marker);
