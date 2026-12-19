@@ -1048,9 +1048,11 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+  .ai-panel-heading > div {
+    flex-basis: 200px;
+  }
   .ai-panel-heading > .pill {
     margin-left: 33px;
-    margin-top: -8px;
   }
   .ai-panel p {
     font-size: 12px;

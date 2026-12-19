@@ -103,10 +103,13 @@ test('the exam-system view starts on Start, marks open tasks and ends only when 
 });
 
 test('the exam-system view hands the series in when the time runs out', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/teoria');
   await page.getByRole('button', { name: 'Rozpocznij test jak na egzaminie' }).click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByLabel('Pozostały czas')).toBeVisible();
+  await expect(page.locator('.theory-exam-task canvas')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const id = new URL(page.url()).searchParams.get('proba')!;
   // Move the start back so that only a few seconds of the guide time are left.
   await page.evaluate((attemptId) => {

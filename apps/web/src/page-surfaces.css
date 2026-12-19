@@ -168,7 +168,7 @@
 .answer-options > label > input {
   margin: 0;
 }
-.answer-options > label > span:nth-last-child(2) {
+.answer-options > label > span:not(.option-letter) {
   flex: 1;
 }
 .answer-options > label > svg {
@@ -365,9 +365,11 @@
 }
 .question-feedback-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 .question-feedback {
+  overflow-wrap: anywhere;
   background: var(--surface);
   border-radius: 22px;
   padding: 26px;
@@ -392,6 +394,10 @@
 .feedback-options {
   display: grid;
   gap: 10px;
+  overflow-wrap: anywhere;
+}
+.feedback-options + .muted {
+  margin-top: 12px;
 }
 .feedback-options > div {
   display: flex;
@@ -1019,7 +1025,8 @@
     gap: 8px;
   }
   .theory-set-summary > span {
-    padding-left: 8px;
+    border-left: 0;
+    padding-left: 0;
   }
   .setup-fields {
     grid-template-columns: 1fr;

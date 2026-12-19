@@ -45,6 +45,18 @@ test('learning mode explains each question at once and hands the series in from 
     page.getByRole('heading', { name: 'Omówienie odpowiedzi', exact: true }),
   ).toBeVisible();
   await expect(page.locator('.question-feedback')).toHaveCount(5);
+  await page.setViewportSize({ width: 320, height: 740 });
+  const source = page.locator('.question-feedback .pdf-sheet:visible').first();
+  await expect(source.locator('canvas')).toBeVisible();
+  const viewport = source.locator('.pdf-viewport');
+  await expect(viewport).toHaveAttribute('aria-busy', 'false');
+  await expect
+    .poll(() => viewport.evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThanOrEqual(1);
+  expect
+    .soft(await source.locator('.pdf-toolbar').evaluate((bar) => bar.scrollWidth - bar.clientWidth))
+    .toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('answers given in two tabs of one series are both kept', async ({ page, context }) => {

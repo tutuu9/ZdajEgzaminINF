@@ -7,6 +7,9 @@
   margin-bottom: 28px;
   padding: clamp(18px, 3vw, 30px);
 }
+.topic-course-catalogue h2 {
+  margin-bottom: 8px;
+}
 .topic-course-catalogue .learning-project-row {
   padding-block: 16px;
 }

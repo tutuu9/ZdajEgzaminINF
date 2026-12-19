@@ -706,6 +706,8 @@
   display: flex;
   grid-column: 2;
   justify-self: start;
+  font-size: 14px;
+  gap: 8px;
 }
 .topic-course-catalogue .learning-project-row p,
 .topic-course-catalogue .learning-project-row .course-count {
