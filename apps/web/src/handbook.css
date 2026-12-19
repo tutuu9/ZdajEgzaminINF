@@ -53,7 +53,7 @@
 }
 .handbook-toc {
   position: sticky;
-  top: 16px;
+  top: var(--sticky-panel-top);
   display: grid;
   gap: 6px;
   padding: 16px 18px;
@@ -75,8 +75,10 @@
 
 .handbook-chapter {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .handbook-chapter h1 {
   font-size: clamp(26px, 4vw, 34px);
@@ -199,5 +201,14 @@
   }
   .handbook-toc {
     position: static;
+  }
+}
+@media (max-width: 420px) {
+  .handbook-result th,
+  .handbook-result td {
+    padding-inline: 5px;
+  }
+  .handbook-result th {
+    white-space: normal;
   }
 }

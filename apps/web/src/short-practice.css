@@ -10,6 +10,16 @@
   padding: clamp(16px, 4vw, 30px);
 }
 
+.short-practice-panel + .short-practice-panel {
+  margin-top: 16px;
+}
+
+.short-practice-panel h2:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 .short-practice-code {
   margin: 0;
   padding: 14px 16px;

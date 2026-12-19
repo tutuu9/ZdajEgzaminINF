@@ -15,6 +15,8 @@
   line-height: 1.5;
   --radius: 18px;
   --space-page: clamp(20px, 4vw, 56px);
+  /* Leave room for the sticky site header and a gap above reading panels. */
+  --sticky-panel-top: 92px;
 }
 * {
   box-sizing: border-box;
@@ -1988,6 +1990,12 @@ input[type='radio'] {
 @media (max-width: 380px) {
   .header-tools .qualification-badge {
     display: none;
+  }
+}
+@media (max-width: 520px) {
+  .page-heading:has(> .button) {
+    flex-direction: column;
+    gap: 16px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {

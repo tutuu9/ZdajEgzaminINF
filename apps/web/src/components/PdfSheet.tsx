@@ -158,7 +158,8 @@ export function PdfReader({
     if (!element) return;
     const observer = new ResizeObserver((entries) => {
       const next = entries[0]?.contentRect.width;
-      if (next) setWidth(Math.max(220, next - 32));
+      // The content box already excludes the responsive viewport padding.
+      if (next) setWidth(next);
     });
     observer.observe(element);
     return () => observer.disconnect();
