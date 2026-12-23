@@ -21,7 +21,7 @@ const openDocuments = new Map<
   string,
   { task: ReturnType<typeof getDocument>; users: number; close?: ReturnType<typeof setTimeout> }
 >();
-function sharedDocument(url: string) {
+function sharedDocument(url: string, pagesOnly: boolean) {
   let entry = openDocuments.get(url);
   if (!entry) {
     const created = {
@@ -31,6 +31,10 @@ function sharedDocument(url: string) {
         // PDF.js 6 removed the eval-based compiler and its isEvalSupported option.
         useWasm: false,
         useSystemFonts: true,
+        // A question shows one crop of a multi-megabyte document: load only what it needs.
+        // Sources served without byte ranges still arrive whole.
+        disableAutoFetch: pagesOnly,
+        disableStream: pagesOnly,
       }),
       users: 0,
     };
@@ -134,7 +138,7 @@ export function PdfReader({
     setError('');
     setPageNumber(requestedPage ?? 1);
     setPageText('');
-    const job = sharedDocument(url);
+    const job = sharedDocument(url, compact);
     void job.promise
       .then((document) => {
         if (!cancelled) setPdf(document);

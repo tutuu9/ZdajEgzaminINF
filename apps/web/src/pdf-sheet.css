@@ -59,6 +59,10 @@
 .theory-source-question > .fine-print {
   margin-top: 10px;
 }
+.theory-media-note {
+  margin-top: 14px;
+  max-width: 70ch;
+}
 .theory-source-question .pdf-heading h2 {
   font-size: 17px;
 }

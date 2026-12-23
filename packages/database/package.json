@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",
+  "scripts": {
+    "build": "node ../../scripts/bundle-server.mjs src/initialize-site.ts"
+  },
   "dependencies": {
     "@prisma/client": "^7.3.0",
     "@prisma/adapter-pg": "^7.3.0",

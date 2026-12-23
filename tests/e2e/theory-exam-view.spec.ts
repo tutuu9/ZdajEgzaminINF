@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 import type { TheoryTicket } from '@zdaj/shared';
 
-test('learners open all 65 questions and see both illustrated and editorially checked examples', async ({
+test('learners open all 67 questions and see both illustrated and editorially checked examples', async ({
   page,
 }) => {
   await page.goto('/teoria');
   await page.getByText('Zmień zestaw', { exact: true }).click();
-  await page.getByLabel('Liczba pytań').selectOption('65');
+  await page.getByLabel('Liczba pytań').selectOption('67');
   const starting = page.waitForResponse((response) =>
     response.url().endsWith('/api/v1/theory/start'),
   );
@@ -14,13 +14,13 @@ test('learners open all 65 questions and see both illustrated and editorially ch
   const response = await starting;
   expect(response.ok()).toBe(true);
   const ticket = (await response.json()) as TheoryTicket;
-  expect(ticket.questions).toHaveLength(65);
+  expect(ticket.questions).toHaveLength(67);
   const pictured = ticket.questions.findIndex(({ id }) => id === 'cke-inf03-2024-q09');
   expect(pictured).toBeGreaterThanOrEqual(0);
   await page
     .getByRole('button', { name: `Przejdź do pytania ${pictured + 1}`, exact: true })
     .click();
-  await expect(page.getByText(`Pytanie ${pictured + 1} z 65`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`Pytanie ${pictured + 1} z 67`, { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Zadanie 9 z dokumentu CKE' })).toBeVisible();
   await expect(page.locator('.theory-source-question canvas')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Oryginalny dokument CKE' })).toHaveAttribute(
@@ -46,6 +46,16 @@ test('learners open all 65 questions and see both illustrated and editorially ch
   await expect(page.getByText('Dobrze. To poprawna odpowiedź.')).toBeVisible();
   await expect(page.locator('.feedback-explanation')).toContainText('w kluczu wydrukowano D');
   await expect(page.locator('.feedback-explanation')).toContainText('RFC 1812');
+
+  // The viewer cannot play the video of this example, so the question describes it.
+  const description = page.getByText('Opis filmu, opracowanie redakcji.');
+  await expect(description).toHaveCount(0);
+  const video = ticket.questions.findIndex(({ id }) => id === 'cke-inf03-2022-q12');
+  expect(video).toBeGreaterThanOrEqual(0);
+  await page.getByRole('button', { name: `Przejdź do pytania ${video + 1}`, exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Zadanie 12 z dokumentu CKE' })).toBeVisible();
+  await expect(page.locator('.theory-source-question canvas')).toBeVisible();
+  await expect(description).toBeVisible();
 });
 
 test('the exam-system view starts on Start, marks open tasks and ends only when all are answered', async ({

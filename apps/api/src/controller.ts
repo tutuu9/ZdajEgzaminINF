@@ -40,7 +40,7 @@ import {
 } from './attempts.js';
 import { askAi, providerBalance, settleUncertain } from './ai.js';
 import { createTaskSheet } from './task-pdf.js';
-import { originalExamSheet } from './exam-pdf.js';
+import { originalExamSheet, sendExamSheet } from './exam-pdf.js';
 import { revealStudyGuide } from './study.js';
 import { acknowledgeStudyCheck, getStudyCheck, submitStudyCheck } from './study-checks.js';
 import { acknowledgeSandboxRun, getSandboxRun, submitSandboxRun } from './sandbox-runs.js';
@@ -90,6 +90,7 @@ export class ApiController {
   @Get('tasks/:id/sheet.pdf') async taskSheet(
     @Param('id') id: string,
     @Query('version') version: string | undefined,
+    @Req() req: Request,
     @Res() res: Response,
   ) {
     const task = await taskVersion(
@@ -97,16 +98,8 @@ export class ApiController {
       version === undefined ? undefined : parse(z.coerce.number().int().positive(), version),
     );
     if (task.origin === 'exam' && task.sourceCatalogId) {
-      const { bytes, source } = await originalExamSheet(task.sourceCatalogId);
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader(
-        'Content-Disposition',
-        `inline; filename="${task.sourceCatalogId.replace(/[^a-zA-Z0-9._-]/g, '_')}-original.pdf"`,
-      );
-      res.setHeader('X-Pdf-Source-Url', source.url);
-      res.setHeader('X-Pdf-Provenance', source.provenance);
-      res.setHeader('Cache-Control', 'no-store');
-      res.send(bytes);
+      const sheet = await originalExamSheet(task.sourceCatalogId);
+      sendExamSheet(req, res, task.sourceCatalogId, sheet);
       return;
     }
     if (version === undefined)
@@ -121,16 +114,11 @@ export class ApiController {
   @Get('catalog/:id/sheet.pdf') async originalSheet(
     @Param('id') id: string,
     @Query() query: Record<string, unknown>,
+    @Req() req: Request,
     @Res() res: Response,
   ) {
     parse(z.object({}).strict(), query);
-    const { bytes, source } = await originalExamSheet(id);
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${id}-original.pdf"`);
-    res.setHeader('X-Pdf-Source-Url', source.url);
-    res.setHeader('X-Pdf-Provenance', source.provenance);
-    res.setHeader('Cache-Control', 'no-store');
-    res.send(bytes);
+    sendExamSheet(req, res, id, await originalExamSheet(id));
   }
   @Post('attempts') async attempt(@Body() body: unknown, @Req() req: Request) {
     await protectMutation(req);

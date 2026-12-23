@@ -1,6 +1,6 @@
 # Public site without a code executor
 
-This profile serves 17 CKE INF.03 paper guides, eight thematic courses, 65 published theory questions and 51 FAQ entries after the current application image has been deployed at `https://zdajegzamin.sbs`. It runs PostgreSQL, one-shot initialization and the API serving the built frontend. Browser HTML/CSS checks and isolated preview are available. Server behaviour checks have an explicit manual fallback. AI is disabled by default and can be enabled separately as described below.
+This profile serves 17 CKE INF.03 paper guides, eight thematic courses, 67 published theory questions and 51 FAQ entries after the current application image has been deployed at `https://zdajegzamin.sbs`. It runs PostgreSQL, one-shot initialization and the API serving the built frontend. Browser HTML/CSS checks and isolated preview are available. Server behaviour checks have an explicit manual fallback. AI is disabled by default and can be enabled separately as described below.
 
 ## Build and transfer
 
@@ -46,7 +46,7 @@ Run `npm run test:site-config` with the Docker Compose CLI to verify both blank-
 `infra/site/deploy.sh` runs as root and works only on root-owned copies of the uploaded files. It holds a lock and, in order:
 
 - refuses if the uploaded `compose.site.yaml` differs from `/opt/zdaj-egzamin-inf/compose.site.yaml` (review and update the server copy manually first);
-- requires at least 8 GiB free for the deployment, Docker and backup directories and 1280 MiB `MemAvailable` (the running API stays up and only `initialize`, limited to 1 GiB, starts beside it);
+- requires at least 8 GiB free for the deployment, Docker and backup directories and 768 MiB `MemAvailable` (the running API stays up and only `initialize` starts beside it);
 - verifies the archive SHA-256; requires the archive to tag exactly one image, `zdaj-inf-site:git-<sha>`, so it cannot retag other images; loads it and checks the revision label and `amd64` architecture; keeps the archive and checksum in `/opt/zdaj-egzamin-inf/releases`;
 - exits successfully without changes if `.env` already selects this image;
 - runs `zdaj-egzamin-backup.service` and refuses unless a new `zdaj-*.dump` appears in `/var/backups/zdaj-egzamin-inf`;
@@ -96,7 +96,7 @@ Start it from **Actions → Deploy public site → Run workflow** on `main`, typ
 
 ## Host capacity and startup
 
-Before deployment record disk, `MemAvailable`, swap, load and the start times of unrelated services. The current VPS has 2 vCPU, 4 GB RAM and 120 GB NVMe. Require at least **8 GiB free disk and 2 GiB MemAvailable** for the first start; later image updates through `deploy.sh` require 1280 MiB. Do not reclaim another application's data to pass this gate. PostgreSQL is limited to 768 MiB (`shared_buffers` 192 MB), API and initialization to 1 GiB each; these are limits, not guaranteed total VPS requirements. `deploy.sh` recreates only `api`; after changing the PostgreSQL limits, update the server copy of `compose.site.yaml`, make a fresh backup and recreate PostgreSQL deliberately with `docker compose --env-file .env -f compose.site.yaml up -d --no-deps --wait postgres`.
+Before deployment record disk, `MemAvailable`, swap, load and the start times of unrelated services. The current VPS has 2 vCPU, 4 GB RAM and 120 GB NVMe. Require at least **8 GiB free disk and 2 GiB MemAvailable** for the first start; later image updates through `deploy.sh` require 768 MiB. Do not reclaim another application's data to pass this gate. PostgreSQL is limited to 768 MiB (`shared_buffers` 192 MB), API and initialization to 1 GiB each; these are limits, not guaranteed total VPS requirements. Both run as bundled JavaScript. Measured locally on 2026-12-23, initialization peaked at about 160 MiB and the API used about 95 MiB idle and 260 MiB at the peak of a short load test with 40 parallel visitors. If an update is refused for low memory, find out what uses it before trying again. `deploy.sh` recreates only `api`; after changing the PostgreSQL limits, update the server copy of `compose.site.yaml`, make a fresh backup and recreate PostgreSQL deliberately with `docker compose --env-file .env -f compose.site.yaml up -d --no-deps --wait postgres`.
 
 Set `PUBLIC_TRUST_PROXY` temporarily to an exact loopback address only to let Compose resolve its environment. Start **only** PostgreSQL:
 
@@ -146,7 +146,7 @@ Code rollback means loading/selecting an earlier verified image and recreating o
 ## Acceptance
 
 - Validate HTTPS certificate, apex/www redirects including path/query, and public API responses from this application.
-- Bootstrap returns 17 tasks, 65 questions and disabled checking and runtime. AI is available only when explicitly enabled. FAQ returns 51 published entries. Exercise the 17 practical and three theory PDF endpoints.
+- Bootstrap returns 17 tasks, 67 questions and disabled checking and runtime. AI is available only when explicitly enabled. FAQ returns 51 published entries. Exercise the 17 practical and three theory PDF endpoints.
 - Validate secure HttpOnly SameSite cookies, CSRF/origin rejection, anonymous admin rejection and owner login.
 - Create a project, edit, change steps, reload and export/import; verify pinned guide and saved files. Check dark theme, theory and responsive navigation. Full browser CI remains required before deployment.
 - A server study check returns unavailable/manual without creating an execution job; manual completion works. Inspect runtime limits, mounts, published ports and feature flags.

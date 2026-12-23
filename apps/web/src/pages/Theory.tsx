@@ -44,6 +44,7 @@ import {
   Loading,
   ModePicker,
   PageHeading,
+  QuestionMediaNote,
   Timer,
   modeLabel,
   plural,
@@ -82,6 +83,7 @@ function ReviewSource({ question, open }: { question: ReviewedQuestion; open: bo
               }
             />
           </Suspense>
+          <QuestionMediaNote source={source} />
         </div>
       )}
     </details>
@@ -497,6 +499,10 @@ export function Theory() {
             rozbieżności z drukowanymi kluczami informatorów.
           </p>
           <p>
+            To wszystkie zadania części pisemnej INF.03, które CKE udostępniła publicznie. Arkuszy z
+            sesji ani pełnej bazy pytań CKE nie publikuje.
+          </p>
+          <p>
             Prawdziwa część pisemna to 40 pytań w 60 minut, z progiem 50%. Wyniki na tej stronie
             służą nauce.
           </p>
@@ -704,6 +710,7 @@ export function Theory() {
                   }
                 />
               </Suspense>
+              <QuestionMediaNote source={question.source} />
               <p className="fine-print">
                 <a href={question.source.url} target="_blank" rel="noreferrer">
                   Oryginalny dokument CKE

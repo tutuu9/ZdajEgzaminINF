@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, type RefObject } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Loader2, Play, Send } from 'lucide-react';
 import type { AttemptSnapshot } from '@zdaj/shared';
 import { StationClock } from './ExamStation';
-import { ErrorNotice, Loading } from './common';
+import { ErrorNotice, Loading, QuestionMediaNote } from './common';
 import {
   guideTimeLabel,
   OFFICIAL_MINUTES,
@@ -145,6 +145,7 @@ export function TheoryExamView({
                   }
                 />
               </Suspense>
+              <QuestionMediaNote source={question.source} />
             </div>
           )}
           <fieldset className="theory-exam-options">

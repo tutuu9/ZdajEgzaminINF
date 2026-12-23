@@ -871,7 +871,7 @@ describe('real Nest API and PostgreSQL boundaries', () => {
     expect(status).toBe(200);
     expect(data.tasks).toHaveLength(17);
     expect(data.questionCount).toBe(seed.officialQuestions.length);
-    expect(data.questionCount).toBe(65);
+    expect(data.questionCount).toBe(67);
     expect([...(data.theoryTopicIds ?? [])].sort()).toEqual(
       [...new Set(seed.officialQuestions.map(({ topicId }) => topicId))].sort(),
     );
@@ -2339,6 +2339,11 @@ describe('real Nest API and PostgreSQL boundaries', () => {
       expect((await request()).status).toBe(503);
       vi.stubGlobal(
         'fetch',
+        vi.fn(async () => new Response('busy', { status: 500 })),
+      );
+      expect((await request()).status).toBe(503);
+      vi.stubGlobal(
+        'fetch',
         vi.fn(
           async () =>
             new Response('%PDF-1.7\n%%EOF', { headers: { 'Content-Type': 'application/pdf' } }),
@@ -2348,6 +2353,115 @@ describe('real Nest API and PostgreSQL boundaries', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('sends parts of a pinned document from memory and repeats a failed connection once', async () => {
+    const { REVIEWED_EXAM_PDFS } = await import('../apps/api/src/exam-pdf.js');
+    const id = 'inf03-01-24-06-sg';
+    const bytes = Buffer.from(`%PDF-1.7\n${'0123456789'.repeat(20)}\n%%EOF`);
+    const source = REVIEWED_EXAM_PDFS[id]!;
+    const reviewedHash = source.sha256;
+    const provider = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockImplementation(
+        async () => new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } }),
+      );
+    vi.stubGlobal('fetch', provider);
+    source.sha256 = createHash('sha256').update(bytes).digest('hex');
+    const get = (range?: string, path = `/catalog/${id}/sheet.pdf`, ifRange?: string) =>
+      actualFetch(baseUrl + path, {
+        headers: { ...(range && { Range: range }), ...(ifRange && { 'If-Range': ifRange }) },
+      });
+    try {
+      const whole = await get();
+      expect(whole.status).toBe(200);
+      expect(whole.headers.get('accept-ranges')).toBe('bytes');
+      expect(whole.headers.get('cache-control')).toBe('no-store');
+      expect(Buffer.from(await whole.arrayBuffer())).toEqual(bytes);
+      expect(provider).toHaveBeenCalledTimes(2);
+
+      const part = await get('bytes=9-18');
+      expect(part.status).toBe(206);
+      expect(part.headers.get('content-range')).toBe(`bytes 9-18/${bytes.length}`);
+      expect(part.headers.get('content-length')).toBe('10');
+      expect(await part.text()).toBe('0123456789');
+      const tail = await get('bytes=-5');
+      expect(tail.status).toBe(206);
+      expect(await tail.text()).toBe('%%EOF');
+      const task = seed.officialTasks.find((item) => item.sourceCatalogId === id)!;
+      const alias = await get('bytes=0-4', `/tasks/${task.id}/sheet.pdf?version=${task.version}`);
+      expect(alias.status).toBe(206);
+      expect(await alias.text()).toBe('%PDF-');
+
+      const etag = whole.headers.get('etag')!;
+      expect(etag).toBe(`"${source.sha256}"`);
+      expect((await get('bytes=0-4', undefined, etag)).status).toBe(206);
+      expect((await get('bytes=0-4', undefined, '"another-document"')).status).toBe(200);
+
+      const outside = await get('bytes=99999-');
+      expect(outside.status).toBe(416);
+      expect(outside.headers.get('content-range')).toBe(`bytes */${bytes.length}`);
+      for (const unsupported of ['bytes=0-1,5-6', 'lines=0-1', 'bytes=x']) {
+        const response = await get(unsupported);
+        expect(response.status, unsupported).toBe(200);
+        expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
+      }
+      expect(provider).toHaveBeenCalledTimes(2);
+
+      // Hours later the source is down: the copy with the reviewed checksum is still served.
+      const later = Date.now() + 7 * 3_600_000;
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => later);
+      provider.mockResolvedValueOnce(new Response('busy', { status: 503 }));
+      try {
+        expect((await get('bytes=0-4')).status).toBe(206);
+        expect(provider).toHaveBeenCalledTimes(3);
+      } finally {
+        clock.mockRestore();
+      }
+
+      // Unpinned documents are downloaded for every request, so they are never split.
+      const unpinned = await get('bytes=0-4', '/catalog/cke-wedkowanie/sheet.pdf');
+      expect(unpinned.status).toBe(200);
+      expect(unpinned.headers.get('accept-ranges')).toBeNull();
+      expect((await unpinned.arrayBuffer()).byteLength).toBe(bytes.length);
+    } finally {
+      source.sha256 = reviewedHash;
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reads stored content once and shows a new publication at once', async () => {
+    const reads = vi.spyOn(db.contentRevision, 'findMany');
+    const key = seed.officialQuestions[0]!.id;
+    try {
+      const before = (await learner.request<Bootstrap>('/bootstrap')).data;
+      reads.mockClear();
+      const repeated = await Promise.all(
+        Array.from({ length: 5 }, () => learner.request<Bootstrap>('/bootstrap')),
+      );
+      for (const { data } of repeated) expect(data).toEqual(before);
+      expect(reads).not.toHaveBeenCalled();
+      await db.contentRevision.create({
+        data: {
+          kind: 'question',
+          key: `${key}-cache-test`,
+          version: 1,
+          status: 'published',
+          payload: { ...seed.officialQuestions[0]!, id: `${key}-cache-test` } as object,
+          publishedAt: new Date(),
+        },
+      });
+      const after = (await learner.request<Bootstrap>('/bootstrap')).data;
+      expect(after.questionCount).toBe(before.questionCount + 1);
+      expect(after.reviewQuestionIds).toContain(`${key}-cache-test`);
+    } finally {
+      reads.mockRestore();
+      await db.contentRevision.deleteMany({ where: { key: `${key}-cache-test` } });
+    }
+    expect((await learner.request<Bootstrap>('/bootstrap')).data.reviewQuestionIds).not.toContain(
+      `${key}-cache-test`,
+    );
   });
 
   it('bounds simultaneous original-PDF downloads and releases slots after completion', async () => {

@@ -32,8 +32,8 @@ The initial source is the [CKE informator for technik programista, updated 25 Au
 - Source identifier: `cke-inf03-informator-2022`.
 - Original document: 42 PDF pages.
 - Reviewed SHA-256: `4db0fbf07b802fa4d5121baa701f15045f6b6c2e74a17be5fc3c9f2831873cc5`.
-- Published examples reviewed: 1–26. Included: 1–11 and 13–26, giving 25 questions.
-- Example 12 is excluded because the task depends on an embedded Joomla video that this viewer does not support.
+- Published examples reviewed: 1–26. All are included.
+- Example 12 refers to a 29-second Joomla video embedded in the PDF, which this viewer cannot play. The platform shows its own description of the video below the excerpt, labelled as editorial. The description states what is filled in and what stays empty; it does not name the answer.
 - All included question numbers, printed answer keys, diagrams and crop boundaries were checked. The UI renders the original excerpt rather than transcribing a replacement question. Explanations are separately labelled platform commentary.
 
 The informator prints an answer key alongside its questions. The reader renders each excerpt and offers the original PDF for download. These questions are available in learning and practice.
@@ -46,7 +46,7 @@ The [original CKE informator, updated 25 August 2022](https://bip.cke.gov.pl/att
 
 - Source identifier `cke-inf03-informatyk-2022`.
 - Reviewed SHA-256 `dd541354cf2d2cd2fcec5b6d5868975786e3e2424a0301caa698fe5aba570bfd`.
-- Compared all 26 INF.03 examples against the technik programista informator. Only example 23 on PDF page 34 differs. The other 25 are omitted as duplicates, including the video-dependent example.
+- Compared all 26 INF.03 examples against the technik programista informator. Only example 23 on PDF page 34 differs. The other 25 are omitted as duplicates.
 - The printed key for example 23 says D (access point). The platform credits B (router) and discloses the difference in feedback. [RFC 1812 section 2.2.3](https://www.rfc-editor.org/rfc/rfc1812.html#section-2.2.3)
 
 ### CKE sample written paper from 2024
@@ -55,9 +55,18 @@ CKE links the [original PDF](https://cke.gov.pl/images/_EGZAMIN_ZAWODOWY/Formula
 
 - Source identifier `cke-inf03-written-2024`.
 - Reviewed SHA-256 `596d946e546d05b8a964baa84dcbd2050c314817e0b6822bd742b24f6b6c0e06`.
-- Reviewed all 40 tasks and checked for duplicates against the informator. Included 39 tasks. Task 6 names a `.jpg` in the stem and `.png` in all options, so it is excluded.
+- Reviewed all 40 tasks and checked for duplicates against the informator. All 40 are included. Task 6 names a `.jpg` in the stem and `.png` in all options; the options differ only in the image size, so the answer does not depend on it and the feedback discloses the difference.
 - The PDF contains no answer key. The platform independently checks the answers and writes feedback. For example, the MySQL documentation confirms the `CHANGED` option, Joomla's brand manual identifies its mark, and the Polish Labour Code and PIP guidance support the workplace questions. [MySQL](https://dev.mysql.com/doc/refman/8.4/en/check-table.html) · [Joomla](https://docs.joomla.org/Joomla%3ABrand_Identity_Elements/Intro/en) · [Labour Code](https://eli.gov.pl/api/acts/DU/2023/1465/text.html) · [PIP](https://www.pip.gov.pl/dla-pracodawcow/porady-prawne/szkolenia-w-dziedzinie-bezpieczenstwa-i-higieny-pracy)
+- Tasks 2, 3, 4, 5, 7, 8, 11 and 32 are published as version 2. Version 1 named the topics `html` and `css`, which the site does not have, so the HTML i CSS filter never offered them. Only the topic changed.
 - The explanations describe the CSS layout context for task 7 and the spelling of `console` in task 38. The original excerpts keep the printed text.
+
+### Completeness of the written pool
+
+Checked on 2026-12-23. The three documents above contain every INF.03 written task that CKE has published: 26 examples in the technik programista informator, one different example in the technik informatyk informator and 40 tasks in the 2024 sample paper, 67 in total. All are on the site.
+
+- CKE does not publish the papers of past written sessions or its question bank. It refers to art. 44zzzd ust. 3a and 3b of the ustawa o systemie oświaty.
+- The 2019 editions of both informators, compared by text, contain the same INF.03 examples and add nothing.
+- Archives and quiz sites that offer more INF.03 written questions do not link them to a published CKE document, so they are not used. Papers for the earlier qualifications E.14 and EE.09 belong to different qualifications.
 
 ## Electronic written part (exam-system view)
 
@@ -66,7 +75,7 @@ The theory exam-system view and the practical workstation describe the examinati
 - [CKE informator o egzaminie zawodowym, część ogólna, formuła 2019 (update of 7 December 2023)](https://oke.waw.pl/wp-content/uploads/OKE_WARSZAWA/EE/EE_Zawodowy/Informatory/Informatory_Czesc-ogolna__Formula-2019.pdf), prepared by CKE with the OKEs; copy hosted by OKE Warszawa, 28 pages, reviewed on 2026-11-26, SHA-256 `6985d5e0e40a246097c80843410380ba3291e33f39a2be56a82fff936895466e`. Pages 13–17: 60 minutes, 40 closed tasks with four options and one correct answer; the countdown starts with the Start button; tasks may be answered in any order; unanswered tasks are marked red; the right side shows the numbers of given and missing answers and the remaining time; any answer can be changed; "Zakończ egzamin" ends the exam once 40 answers are given; the candidate then sees the preliminary number of correct answers. Page 17 and the pass rule state the 50% threshold.
 - The practical workstation (10-minute reading time outside the 150 minutes, the results folder named with the candidate's number, the archive, the disc) follows the stages already sourced in `apps/web/src/exam-day-content.ts` and the FAQ.
 
-The view draws 40 tasks from the 65 public questions for 60 minutes. It uses the API's `trening` mode and shows a practice result. Untimed learning and training can use the whole pool.
+The view draws 40 tasks from the 67 public questions for 60 minutes. It uses the API's `trening` mode and shows a practice result. Untimed learning and training can use the whole pool.
 
 ## Catalogue and review workflow
 

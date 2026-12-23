@@ -112,6 +112,47 @@ describe('brief cache for pinned exam documents', () => {
     expect(reload).toHaveBeenCalledOnce();
     expect(await cache('c', reload)).toBe('C');
   });
+
+  it('bounds the total size and keeps the entries used most recently', async () => {
+    const cache = createBriefCache<string>(60_000, 10, {
+      maxWeight: 5,
+      weigh: (value) => value.length,
+    });
+    const reload = vi.fn(async () => 'xx');
+    await cache('a', async () => 'aa');
+    await cache('b', async () => 'bb');
+    expect(await cache('a', reload)).toBe('aa');
+    await cache('c', async () => 'cc');
+    expect(await cache('a', reload)).toBe('aa');
+    expect(reload).not.toHaveBeenCalled();
+    expect(await cache('b', reload)).toBe('xx');
+    // One value above the limit is still kept: the learner needs it now.
+    await cache('big', async () => 'bbbbbbbb');
+    expect(await cache('big', reload)).toBe('bbbbbbbb');
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it('serves an expired value only for the allowed failures and does not retry at once', async () => {
+    vi.useFakeTimers();
+    try {
+      const offline = new Error('offline');
+      const cache = createBriefCache<string>(60 * 60_000, 2, {
+        staleIf: (error) => error === offline,
+      });
+      const failing = vi.fn(async () => Promise.reject(offline));
+      await cache('a', async () => 'A');
+      vi.advanceTimersByTime(60 * 60_000 + 1);
+      expect(await cache('a', failing)).toBe('A');
+      expect(await cache('a', failing)).toBe('A');
+      expect(failing).toHaveBeenCalledOnce();
+      vi.advanceTimersByTime(5 * 60_000 + 1);
+      const changed = async () => Promise.reject(new Error('changed'));
+      await expect(cache('a', changed)).rejects.toThrow('changed');
+      await expect(cache('a', failing)).rejects.toThrow('offline');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('preview console messages', () => {

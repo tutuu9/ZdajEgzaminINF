@@ -94,6 +94,7 @@ const question = z
         questionNumber: z.number().int().positive(),
         top: z.number().min(0).max(1).optional(),
         bottom: z.number().min(0).max(1).optional(),
+        mediaDescription: text.optional(),
       })
       .strict()
       .refine(
