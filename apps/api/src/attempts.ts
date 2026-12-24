@@ -31,9 +31,9 @@ import { config, DAY_MS } from './config.js';
 import { hash, rateLimit, requestIpKey, safeEqual, secretToken } from './security.js';
 import { modeSchema, levelSchema, parse } from './validation.js';
 import {
+  ckeQuestionPool,
   isCkeQuestion,
   isCkeTask,
-  published,
   settings,
   taskVersion,
   workerAvailable,
@@ -126,8 +126,7 @@ export async function startTheory(body: unknown, req: Request): Promise<TheoryTi
     throw new ServiceUnavailableException(
       'Opublikowane zadania CKE są dostępne do nauki i treningu. Egzamin z ukrytym kluczem jest niedostępny.',
     );
-  const pool = (await published<QuestionRevision>('question')).filter(isCkeQuestion);
-  const selected = selectTheoryQuestions(pool, value);
+  const selected = selectTheoryQuestions(await ckeQuestionPool(), value);
   if (!selected.length)
     throw new ServiceUnavailableException('Brakuje opublikowanych pytań dla tego zestawu.');
   const token = secretToken();

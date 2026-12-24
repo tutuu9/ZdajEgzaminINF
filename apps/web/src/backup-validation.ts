@@ -72,6 +72,7 @@ function validateQuestion(value: unknown): PublicQuestion {
     if (!integer(source.page, 500) || !integer(source.questionNumber, 1000)) fail();
     if (source.top !== undefined) numeric(source.top, 1);
     if (source.bottom !== undefined) numeric(source.bottom, 1);
+    if (source.mediaDescription !== undefined) text(source.mediaDescription);
     if (
       source.top !== undefined &&
       source.bottom !== undefined &&

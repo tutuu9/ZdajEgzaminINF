@@ -33,6 +33,7 @@ The API does not execute uploaded code or receive the Docker socket. The worker 
 | AI request token counts and accounting status                           | PostgreSQL                   | Budget accounting; no prompt or code content                 |
 | Assistant conversation                                                  | Browser memory of one tab    | Until the tab is closed or the learner clears it             |
 | Text extracted from a reviewed original PDF                             | API process memory           | Up to six hours; rebuilt from the pinned source              |
+| Pinned original PDFs of theory questions and papers                     | API process memory           | Up to six hours and 32 MB in total; downloaded again         |
 | Operational events                                                      | PostgreSQL                   | Seven days; counters remain aggregated                       |
 
 No permanent student account or `StudentAttempt` history exists on the server. A local backup contains sensitive attempt tokens and the learner's own files; treat it as private. It also carries the exam report reviews (`examReviews`, including row decisions on marking criteria) of the attempts it contains; an import restores them under the attempt's stored id and never replaces a review the browser already has. There is no automatic cross-device sync.
@@ -45,9 +46,11 @@ The local project ID is independent of its server ticket. An unfinished Nauka/Tr
 
 Content has stable keys and increasing revision numbers. Published rows are not edited in place. An administrator creates and previews a draft, then publishes it. Task tickets reference the exact task revision; theory tickets reference question revisions. The seed is idempotent and does not overwrite existing published content.
 
+The API keeps the public views of this content (bootstrap, FAQ, sitemap and the question pool) in memory. Each request compares the number of published rows and the latest publication date, so a publication is visible at once and unchanged content is not read again. Code that publishes content must therefore set `publishedAt`.
+
 Public task DTOs omit grading probes and prepared hint arrays. Public question DTOs omit correct-answer IDs and all answer explanations. New attempts accept only source-backed CKE INF.03 content. Legacy authored tasks and questions remain available for historical attempt compatibility and regression tests, not new learning sessions; short authored exercises are removed from the public bootstrap and reveal route.
 
-Original PDF requests use a code-reviewed exact-URL allowlist, bounded downloads and no persistent server copy. Catalogue metadata distinguishes an official CKE host from an archive copy. Theory examples show reviewed page fragments from the CKE informator, which itself includes answers; the application therefore offers learning/practice but disables a purported hidden-key theory examination. The repository is open source: these controls govern the platform experience, not proof that the learner used no outside help.
+Original PDF requests use a code-reviewed exact-URL allowlist, bounded downloads and no persistent server copy. Documents pinned by SHA-256 are held in memory and support byte ranges, so a theory question loads about 2 MB instead of a whole informator. If CKE cannot be reached, an expired copy with the reviewed checksum is still served; a changed document is refused. Catalogue metadata distinguishes an official CKE host from an archive copy. Theory examples show reviewed page fragments from the CKE informator, which itself includes answers; the application therefore offers learning/practice but disables a purported hidden-key theory examination. The repository is open source: these controls govern the platform experience, not proof that the learner used no outside help.
 
 ## Submission flow
 

@@ -35,7 +35,7 @@ Wędkowanie's navigation separates data and SQL on page 2, layout and graphics o
 
 ## Theory excerpts
 
-`packages/content/src/official-questions.ts` references the CKE informator for technik programista, updated 25 August 2022. The INF.03 written examples are on PDF pages 6–17. The pool contains examples 1–11 and 13–26: 25 questions. Example 12 requires embedded video and is excluded.
+`packages/content/src/official-questions.ts` references the CKE informator for technik programista, updated 25 August 2022. The INF.03 written examples are on PDF pages 6–17. All 26 examples are included. Example 12 refers to an embedded video, so its source carries a platform description of what the video shows.
 
 Each question stores its original number, page and reviewed vertical crop fractions. The interface renders the original question and answer choices from the PDF; A–D selection controls are separate. Platform explanations are explicitly separate commentary and become available in feedback. The source hash is pinned so changed PDF bytes cannot silently invalidate page coordinates or answer mapping.
 

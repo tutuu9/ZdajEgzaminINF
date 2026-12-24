@@ -107,6 +107,8 @@ export interface QuestionSource {
   questionNumber: number;
   top?: number;
   bottom?: number;
+  /** Platform description of a video or sound in the document that the page viewer cannot play. */
+  mediaDescription?: string;
 }
 export interface PublicQuestion {
   id: string;

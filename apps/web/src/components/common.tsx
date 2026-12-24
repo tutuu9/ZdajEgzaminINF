@@ -16,7 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { Level, Mode } from '@zdaj/shared';
+import type { Level, Mode, QuestionSource } from '@zdaj/shared';
 
 export const LEVELS: { id: Level; label: string; short: string; description: string }[] = [
   {
@@ -128,6 +128,15 @@ export function PageHeading({
       </div>
       {action}
     </header>
+  );
+}
+/** What a video in the CKE document shows; the page viewer cannot play it. */
+export function QuestionMediaNote({ source }: { source: QuestionSource }) {
+  if (!source.mediaDescription) return null;
+  return (
+    <p className="theory-media-note">
+      <strong>Opis filmu, opracowanie redakcji.</strong> {source.mediaDescription}
+    </p>
   );
 }
 export function EmptyState({

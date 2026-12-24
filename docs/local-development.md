@@ -74,7 +74,7 @@ The displayed application cost is calculated from configured rates. Review those
 | -------------------------- | ------------------------------------------------------- | ------------------------------------------------------------- |
 | `npm run check`            | Format, TypeScript, lint and unit/content/archive tests | Dependencies and generated Prisma client                      |
 | `npm run format:check`     | Formatting consistency                                  | Dependencies                                                  |
-| `npm run build`            | Browser production build                                | Dependencies                                                  |
+| `npm run build`            | Browser build and bundled API and site initialization   | Dependencies and generated Prisma client                      |
 | `npm run test:integration` | API/PostgreSQL and runtime boundaries                   | Project PostgreSQL; sandbox image for runtime cases           |
 | `npm run test:api`         | API security, content versions and AI accounting        | Project PostgreSQL with permission to create a test database  |
 | `npm run test:checker`     | Alternative solutions and isolated runtime checks       | Docker and the sandbox image                                  |
@@ -82,7 +82,7 @@ The displayed application cost is calculated from configured rates. Review those
 
 API integration tests create a randomly named `zdaj_api_test_*` database and remove that specific database afterward. Use the project development PostgreSQL, not a production database. The local development user must be allowed to create a test database. Never point tests at an unrelated shared server.
 
-`npm run test:e2e` starts its own API on port 3101 and Vite on port 5174. It reads the development `DATABASE_URL` from the environment or `.env`, creates temporary session secrets if needed, and disables paid AI calls. It does not reuse unrelated servers on those ports. Set `E2E_BASE_URL` only to test an already running instance that you manage. The current journeys cover theory, project editing, reload, export/import, exam restrictions and mobile navigation; they do not need a checking worker.
+`npm run test:e2e` starts its own API on port 3101 and Vite on port 5174. It reads the development `DATABASE_URL` from the environment or `.env`, creates temporary session secrets if needed, and disables paid AI calls. The API is bundled first and runs like in production; `npm run dev` runs it from the TypeScript sources. It does not reuse unrelated servers on those ports. Set `E2E_BASE_URL` only to test an already running instance that you manage. The current journeys cover theory, project editing, reload, export/import, exam restrictions and mobile navigation; they do not need a checking worker.
 
 GitHub Actions installs Chromium with its operating system dependencies. For an optional local run by a developer, install its browser first:
 

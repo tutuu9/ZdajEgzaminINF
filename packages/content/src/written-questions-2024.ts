@@ -21,7 +21,7 @@ interface WrittenQuestion {
 }
 
 // The PDF contains the questions and options. The answers and explanations below
-// are platform editorial work. Question 6 uses conflicting source file extensions.
+// are platform editorial work.
 const questions: WrittenQuestion[] = [
   {
     number: 1,
@@ -43,7 +43,7 @@ const questions: WrittenQuestion[] = [
     number: 2,
     page: 2,
     crop: [0.42118, 0.55269],
-    topic: 'html',
+    topic: 'html-css',
     title: 'Znacznik kodu',
     answer: 'c',
     explanation:
@@ -59,7 +59,7 @@ const questions: WrittenQuestion[] = [
     number: 3,
     page: 2,
     crop: [0.57725, 0.72478],
-    topic: 'html',
+    topic: 'html-css',
     title: 'Poziomy nagłówków',
     answer: 'b',
     explanation:
@@ -75,7 +75,7 @@ const questions: WrittenQuestion[] = [
     number: 4,
     page: 2,
     crop: [0.74787, 0.88993],
-    topic: 'html',
+    topic: 'html-css',
     title: 'Cel odnośnika',
     answer: 'b',
     explanation:
@@ -91,7 +91,7 @@ const questions: WrittenQuestion[] = [
     number: 5,
     page: 3,
     crop: [0.0399, 0.18196],
-    topic: 'html',
+    topic: 'html-css',
     title: 'Alternatywa tekstowa obrazu',
     answer: 'a',
     explanation:
@@ -104,10 +104,26 @@ const questions: WrittenQuestion[] = [
     ],
   },
   {
+    number: 6,
+    page: 3,
+    crop: [0.20496, 0.35386],
+    topic: 'html-css',
+    title: 'Miniatura z zachowaniem proporcji',
+    answer: 'b',
+    explanation:
+      'Gdy podasz tylko jeden wymiar, przeglądarka dobierze drugi z proporcji obrazu. Uwaga do zapisu źródłowego: treść zadania wymienia plik rysunek.jpg, a wszystkie odpowiedzi rysunek.png. Nie zmienia to wyboru odpowiedzi, ale na własnej stronie nazwa i rozszerzenie muszą zgadzać się z plikiem.',
+    reasons: [
+      'Bez podanego rozmiaru obraz wyświetli się w oryginalnym rozmiarze 200 × 100 px.',
+      'Szerokość 50 px daje wysokość 25 px, czyli te same proporcje 2:1.',
+      'Rozmiar 25 × 50 px odwraca proporcje i zniekształca obraz.',
+      'Rozmiar 25 × 25 px to kwadrat, a oryginał ma proporcje 2:1.',
+    ],
+  },
+  {
     number: 7,
     page: 3,
     crop: [0.37686, 0.5098],
-    topic: 'css',
+    topic: 'html-css',
     title: 'Wyrównanie w pionie',
     answer: 'a',
     explanation:
@@ -123,7 +139,7 @@ const questions: WrittenQuestion[] = [
     number: 8,
     page: 4,
     crop: [0.05629, 0.6072],
-    topic: 'css',
+    topic: 'html-css',
     title: 'Obramowanie i odstępy',
     answer: 'c',
     explanation:
@@ -170,7 +186,7 @@ const questions: WrittenQuestion[] = [
     number: 11,
     page: 5,
     crop: [0.66678, 0.84701],
-    topic: 'css',
+    topic: 'html-css',
     title: 'Wspólny styl wybranych elementów',
     answer: 'a',
     explanation:
@@ -503,7 +519,7 @@ const questions: WrittenQuestion[] = [
     number: 32,
     page: 11,
     crop: [0.0399, 0.1878],
-    topic: 'html',
+    topic: 'html-css',
     title: 'Dołączanie pliku JavaScript',
     answer: 'b',
     explanation: 'Atrybut src elementu script wskazuje przeglądarce plik, z którego ma pobrać kod.',
@@ -644,10 +660,14 @@ const questions: WrittenQuestion[] = [
   },
 ];
 
+// Version 1 of these questions named topics that the site does not have, so a learner who
+// chose HTML i CSS never received them. Version 2 changes only the topic.
+const topicCorrected = new Set([2, 3, 4, 5, 7, 8, 11, 32]);
+
 export const writtenQuestions2024: QuestionRevision[] = questions.map(
   ({ number, page, crop: [top, bottom], topic, title, answer, explanation, reasons }) => ({
     id: 'cke-inf03-2024-q' + String(number).padStart(2, '0'),
-    version: 1,
+    version: topicCorrected.has(number) ? 2 : 1,
     topicId: topic,
     level: 'intermediate',
     prompt: 'Arkusz CKE 2024 · ' + title,

@@ -44,7 +44,8 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: 'npm run start --workspace @zdaj/api',
+          // The same bundle as in production.
+          command: 'npm run build --workspace @zdaj/api && npm run start --workspace @zdaj/api',
           url: `http://127.0.0.1:${apiPort}/api/v1/health`,
           env: testEnvironment,
           reuseExistingServer: false,

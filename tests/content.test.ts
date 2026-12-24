@@ -99,26 +99,22 @@ describe('published CKE INF.03 learning set', () => {
     }
   });
   it('preserves exact published example identity, fixed A–D letters and reviewed crop bounds', () => {
-    expect(officialQuestions).toHaveLength(65);
-    expect(new Set(officialQuestions.map((question) => question.id)).size).toBe(65);
+    expect(officialQuestions).toHaveLength(67);
+    expect(new Set(officialQuestions.map((question) => question.id)).size).toBe(67);
     const sources = [
       {
         id: 'cke-inf03-informator-2022',
         url: 'https://bip.cke.gov.pl/attachments/download/8580',
         firstPage: 6,
         lastPage: 17,
-        numbers: Array.from({ length: 26 }, (_, index) => index + 1).filter(
-          (number) => number !== 12,
-        ),
+        numbers: Array.from({ length: 26 }, (_, index) => index + 1),
       },
       {
         id: 'cke-inf03-written-2024',
         url: 'https://cke.gov.pl/images/_EGZAMIN_ZAWODOWY/Formula_2019/Przykladowe_zadania/Pisemny/inf_03_pisemny.pdf',
         firstPage: 2,
         lastPage: 13,
-        numbers: Array.from({ length: 40 }, (_, index) => index + 1).filter(
-          (number) => number !== 6,
-        ),
+        numbers: Array.from({ length: 40 }, (_, index) => index + 1),
       },
       {
         id: 'cke-inf03-informatyk-2022',
@@ -150,6 +146,30 @@ describe('published CKE INF.03 learning set', () => {
       expect(toPublicQuestion(question)).not.toHaveProperty('correctOptionId');
       expect(toPublicQuestion(question)).not.toHaveProperty('explanation');
     }
+  });
+
+  it('files every question under a topic that learners can choose', () => {
+    const topicIds = new Set(topics.map((topic) => topic.id));
+    for (const question of officialQuestions)
+      expect(topicIds.has(question.topicId), question.id).toBe(true);
+    // Version 1 of these is already published with another topic and must stay as it was.
+    const corrected = officialQuestions.filter(
+      ({ id, version }) => id.startsWith('cke-inf03-2024-') && version === 2,
+    );
+    expect(corrected.map(({ source }) => source!.questionNumber)).toEqual([
+      2, 3, 4, 5, 7, 8, 11, 32,
+    ]);
+  });
+
+  it('discloses what the two harder-to-show source questions need', () => {
+    const video = officialQuestions.find(({ id }) => id === 'cke-inf03-2022-q12')!;
+    expect(video.correctOptionId).toBe('b');
+    expect(toPublicQuestion(video).source?.mediaDescription).toContain('Ilustracja wprowadzenia');
+    expect(officialQuestions.filter(({ source }) => source?.mediaDescription)).toEqual([video]);
+    const thumbnail = officialQuestions.find(({ id }) => id === 'cke-inf03-2024-q06')!;
+    expect(thumbnail.correctOptionId).toBe('b');
+    expect(thumbnail.explanation).toContain('rysunek.jpg');
+    expect(thumbnail.explanation).toContain('rysunek.png');
   });
 
   it('explains why the router example uses an editorial answer', () => {

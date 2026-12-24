@@ -50,6 +50,33 @@ export async function published<T>(kind: string): Promise<T[]> {
     })
     .map((row) => row.payload as T);
 }
+/** Changes with every publication: publishing adds a published row and stamps its date. */
+async function contentStamp(): Promise<string> {
+  const { _count, _max } = await db.contentRevision.aggregate({
+    where: { status: 'published' },
+    _count: { _all: true },
+    _max: { publishedAt: true },
+  });
+  return `${_count._all}:${_max.publishedAt?.getTime() ?? 0}`;
+}
+const contentCache = new Map<string, { stamp: string; value: Promise<unknown> }>();
+/**
+ * Keeps one public view derived from published content. Reading every stored revision for each
+ * visitor is the most expensive request of the site, while the content changes only when it is
+ * published. The stamp is read first, so a publication during `load` only causes one more load.
+ * The value is shared between requests: callers must not modify it.
+ */
+export async function cachedContent<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const stamp = await contentStamp();
+  const hit = contentCache.get(key);
+  if (hit?.stamp === stamp) return hit.value as Promise<T>;
+  const value = load();
+  contentCache.set(key, { stamp, value });
+  value.catch(() => {
+    if (contentCache.get(key)?.value === value) contentCache.delete(key);
+  });
+  return value;
+}
 export async function taskVersion(id: string, version?: number): Promise<TaskVersion> {
   const row = await db.contentRevision.findFirst({
     where: { kind: 'task', key: id, status: 'published', ...(version ? { version } : {}) },
@@ -77,13 +104,18 @@ export function isCkeQuestion(question: QuestionRevision): boolean {
     source.url === question.source?.url,
   );
 }
-export async function bootstrap(): Promise<Bootstrap> {
-  const [tasks, lessons, catalog, questions, options] = await Promise.all([
+/** Current published CKE questions with their keys; never sent to a learner as they are. */
+export function ckeQuestionPool(): Promise<QuestionRevision[]> {
+  return cachedContent('cke-questions', async () =>
+    (await published<QuestionRevision>('question')).filter(isCkeQuestion),
+  );
+}
+async function publicContent(): Promise<Omit<Bootstrap, 'features'>> {
+  const [tasks, lessons, catalog, ckeQuestions] = await Promise.all([
     published<TaskVersion>('task'),
     published<Lesson>('lesson'),
     published<CatalogEntry>('catalog'),
-    published<QuestionRevision>('question'),
-    settings(),
+    ckeQuestionPool(),
   ]);
   const levels = { beginner: 0, intermediate: 1, advanced: 2 };
   tasks.sort(
@@ -101,7 +133,6 @@ export async function bootstrap(): Promise<Bootstrap> {
       lessonOrder(a) - lessonOrder(b) ||
       a.title.localeCompare(b.title, 'pl'),
   );
-  const ckeQuestions = questions.filter(isCkeQuestion);
   const reviewQuestionIds = ckeQuestions.map((question) => question.id);
   const publicTasks = tasks.filter(isCkeTask).map(toPublicTask);
   const paperAvailable = (catalogId: string) =>
@@ -116,7 +147,6 @@ export async function bootstrap(): Promise<Bootstrap> {
         task.sourceCatalogId === riverPostPractice.source.catalogId &&
         task.version === riverPostPractice.taskVersion,
     );
-  const workerReady = options.checkingEnabled && (await workerAvailable());
   return {
     topics,
     tasks: publicTasks,
@@ -148,6 +178,16 @@ export async function bootstrap(): Promise<Bootstrap> {
     ...(sqlPracticeAvailable(sqlOrderByPractice) ? { orderByPractice: sqlOrderByPractice } : {}),
     ...(sqlPracticeAvailable(sqlAliasPractice) ? { aliasPractice: sqlAliasPractice } : {}),
     ...(postPracticeAvailable ? { postPractice: riverPostPractice } : {}),
+  };
+}
+export async function bootstrap(): Promise<Bootstrap> {
+  const [content, options] = await Promise.all([
+    cachedContent('bootstrap', publicContent),
+    settings(),
+  ]);
+  const workerReady = options.checkingEnabled && (await workerAvailable());
+  return {
+    ...content,
     features: {
       aiAvailable: options.aiEnabled && Boolean(config.deepseekKey),
       checkingAvailable: workerReady && !config.publicRuntimePilot,

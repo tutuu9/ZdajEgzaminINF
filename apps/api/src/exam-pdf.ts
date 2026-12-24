@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
+import type { Request, Response } from 'express';
 import { informaticsInformatorSource, writtenExam2024Source } from '@zdaj/content';
 
 interface ReviewedExamSource {
@@ -140,27 +141,54 @@ export const REVIEWED_EXAM_PDFS: Readonly<Record<string, ReviewedExamSource>> = 
 });
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 25_000;
+const STALE_RETRY_MS = 5 * 60_000;
 let activeDownloads = 0;
 
+interface BriefCacheOptions<T> {
+  /** Upper bound of the summed `weigh` results, e.g. bytes held in memory. */
+  maxWeight?: number;
+  weigh?: (value: T) => number;
+  /** Failures for which an expired value is still served. Without it none is. */
+  staleIf?: (error: unknown) => boolean;
+}
 /**
- * Joins simultaneous loads of one key and keeps a few results in memory for a short time.
+ * Joins simultaneous loads of one key and keeps a few results in memory for a limited time.
  * Failures are never kept, so the next request tries the source again.
  */
-export function createBriefCache<T>(ttlMs: number, maxEntries: number) {
+export function createBriefCache<T>(
+  ttlMs: number,
+  maxEntries: number,
+  { maxWeight = Infinity, weigh = () => 0, staleIf = () => false }: BriefCacheOptions<T> = {},
+) {
   const ready = new Map<string, { value: T; expires: number }>();
   const pending = new Map<string, Promise<T>>();
+  const weight = () => [...ready.values()].reduce((sum, { value }) => sum + weigh(value), 0);
   return async (key: string, load: () => Promise<T>): Promise<T> => {
     const hit = ready.get(key);
-    if (hit && hit.expires > Date.now()) return hit.value;
-    ready.delete(key);
+    if (hit) {
+      // Map keeps insertion order, so the first key is the least recently used one.
+      ready.delete(key);
+      ready.set(key, hit);
+      if (hit.expires > Date.now()) return hit.value;
+    }
     const running = pending.get(key);
     if (running) return running;
     const job = load()
       .then((value) => {
+        ready.delete(key);
         ready.set(key, { value, expires: Date.now() + ttlMs });
-        // Map keeps insertion order, so the first key is the oldest.
-        while (ready.size > maxEntries) ready.delete(ready.keys().next().value!);
+        while (ready.size > maxEntries || (ready.size > 1 && weight() > maxWeight))
+          ready.delete(ready.keys().next().value!);
         return value;
+      })
+      .catch((error: unknown) => {
+        if (hit && staleIf(error)) {
+          // Ask the source again in a while instead of making every learner wait for it.
+          hit.expires = Date.now() + Math.min(ttlMs, STALE_RETRY_MS);
+          return hit.value;
+        }
+        ready.delete(key);
+        throw error;
       })
       .finally(() => pending.delete(key));
     pending.set(key, job);
@@ -169,12 +197,18 @@ export function createBriefCache<T>(ttlMs: number, maxEntries: number) {
 }
 // Every theory question is a crop of one pinned document. Without this, each learner who
 // opens a question starts another multi-megabyte download and the third one is refused.
-const pinnedSheets = createBriefCache<Buffer>(10 * 60_000, 3);
+// The three theory documents take about 18 MB. When the source is unreachable or busy, a copy
+// with the reviewed checksum is still correct; a changed document is refused, not hidden.
+const pinnedSheets = createBriefCache<Buffer>(6 * 3_600_000, 20, {
+  maxWeight: 32 * 1024 * 1024,
+  weigh: (bytes) => bytes.byteLength,
+  staleIf: (error) => error instanceof HttpException && [429, 503].includes(error.getStatus()),
+});
 
 /**
  * Returns the exact reviewed source bytes without rewriting them. Nothing is written to
- * disk. Only documents pinned by SHA-256 are held in memory, briefly: their bytes cannot
- * differ between requests. Unpinned sources are fetched every time.
+ * disk. Only documents pinned by SHA-256 are held in memory, up to 32 MB for a few hours:
+ * their bytes cannot differ between requests. Unpinned sources are fetched every time.
  */
 export async function originalExamSheet(id: string) {
   const source = Object.hasOwn(REVIEWED_EXAM_PDFS, id) ? REVIEWED_EXAM_PDFS[id] : undefined;
@@ -185,16 +219,29 @@ export async function originalExamSheet(id: string) {
     : await downloadExamSheet(source);
   return { bytes, source };
 }
+/** One repeat after a failed connection, which the source refuses now and then. */
+async function fetchSheet(url: string) {
+  // Both attempts share one deadline, so the learner never waits longer than before.
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  const attempt = () =>
+    fetch(url, { redirect: 'manual', signal, headers: { Accept: 'application/pdf' } });
+  try {
+    return await attempt();
+  } catch (error) {
+    if (signal.aborted || !(error instanceof TypeError)) throw error;
+    return attempt();
+  }
+}
 async function downloadExamSheet(source: ReviewedExamSource) {
   if (activeDownloads >= 2)
     throw new HttpException('Trwa pobieranie innych arkuszy. Spróbuj ponownie za chwilę.', 429);
   activeDownloads++;
   try {
-    const response = await fetch(source.url, {
-      redirect: 'manual',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { Accept: 'application/pdf' },
-    });
+    const response = await fetchSheet(source.url);
+    if (response.status >= 500) {
+      await response.body?.cancel();
+      throw new Error(`The source answered with status ${response.status}.`);
+    }
     const contentType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
     const length = Number(response.headers.get('content-length') ?? '0');
     if (
@@ -244,4 +291,48 @@ async function downloadExamSheet(source: ReviewedExamSource) {
   } finally {
     activeDownloads--;
   }
+}
+
+/**
+ * Sends a reviewed document. A pinned one also answers single byte ranges from memory, so a
+ * theory question loads the pages it shows instead of a whole multi-megabyte informator.
+ * An unpinned one is downloaded for each request, therefore it is only sent whole.
+ */
+export function sendExamSheet(
+  req: Request,
+  res: Response,
+  id: string,
+  { bytes, source }: Awaited<ReturnType<typeof originalExamSheet>>,
+) {
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader(
+    'Content-Disposition',
+    `inline; filename="${id.replace(/[^a-zA-Z0-9._-]/g, '_')}-original.pdf"`,
+  );
+  res.setHeader('X-Pdf-Source-Url', source.url);
+  res.setHeader('X-Pdf-Provenance', source.provenance);
+  res.setHeader('Cache-Control', 'no-store');
+  if (!source.sha256) {
+    res.send(bytes);
+    return;
+  }
+  // The reviewed checksum identifies the bytes; without it Express would hash them every time.
+  const etag = `"${source.sha256}"`;
+  res.setHeader('ETag', etag);
+  res.setHeader('Accept-Ranges', 'bytes');
+  const ifRange = req.get('If-Range');
+  const ranges = ifRange && ifRange !== etag ? undefined : req.range(bytes.length);
+  if (ranges === -1) {
+    res.status(416).setHeader('Content-Range', `bytes */${bytes.length}`);
+    res.end();
+    return;
+  }
+  const range = Array.isArray(ranges) && ranges.type === 'bytes' && ranges.length === 1;
+  if (!range) {
+    res.send(bytes);
+    return;
+  }
+  const { start, end } = ranges[0]!;
+  res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${bytes.length}`);
+  res.send(bytes.subarray(start, end + 1));
 }

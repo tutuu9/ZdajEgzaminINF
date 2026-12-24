@@ -186,7 +186,7 @@ describe('progress backup shape validation', () => {
         })),
       },
     };
-    expect(questions).toHaveLength(65);
+    expect(questions).toHaveLength(67);
     expect(validateBackupAttempts([attempt])).toEqual([attempt]);
   });
   it('preserves official question references and rejects unsafe source links or crop coordinates', () => {

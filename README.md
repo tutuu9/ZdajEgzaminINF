@@ -4,7 +4,7 @@
 
 A Polish learning workshop for the vocational qualification **INF.03**, with a path toward INF.04. Read an original examination sheet, work locally, and practise with published CKE theory examples.
 
-New assignments use **17 original CKE practical papers and 65 published CKE theory questions**, supported by 12 explanatory lessons. Practical PDFs from third-party archives are explicitly labelled as such. Earlier authored assignments and questions are retained for older attempts and checker fixtures.
+New assignments use **17 original CKE practical papers and 67 published CKE theory questions**, supported by 12 explanatory lessons. Practical PDFs from third-party archives are explicitly labelled as such. Earlier authored assignments and questions are retained for older attempts and checker fixtures.
 
 [Latest release notes](docs/releases/v3.0.0.md).
 
@@ -44,7 +44,7 @@ A saved plan, attempt or completed lesson opens `/nauka` directly on the next vi
 - Light, dark and system colour themes, with a saved browser preference and a picker in the navigation and project workspace. Original examination PDFs and learner previews keep their own colours.
 - [51 reviewed FAQ answers](docs/faq.md) in eight categories, with search, direct links, source references and dated examination rules. The XAMPP and MariaDB category includes Windows screenshots, Apache, PHP and database troubleshooting, and a local rehearsal with a downloadable SQL sample. Administrators publish new immutable revisions through ordinary fields.
 - Eight independent thematic courses cover HTML/CSS, JavaScript, PHP with SQL, relational SQL, raster graphics, CSS layouts, JavaScript calculators and JavaScript galleries. Each includes short exercises and a final project based on part of a reviewed CKE paper.
-- Theory practice uses 26 distinct examples from the two 2022 informators and 39 tasks from CKE's 2024 sample paper. Learners can choose a topic, take a short set or work through all 65 questions. The platform supplies checked answers for the 2024 paper and documents discrepancies in the printed keys. [Theory sources](docs/sources.md#published-theory-examples)
+- Theory practice contains every INF.03 written task that CKE has published: 27 distinct examples from the two 2022 informators and 40 tasks from the 2024 sample paper. CKE does not publish past written sessions. Learners can choose a topic, take a short set or work through all 67 questions. The platform supplies checked answers for the 2024 paper and documents discrepancies in the printed keys. [Theory sources](docs/sources.md#published-theory-examples)
 - **Test jak na egzaminie** draws 40 public CKE questions for a 60-minute training series in the layout described in the CKE informator. Learners can answer in any order, see which answers are missing and submit after answering every question.
 - **Co nowego** lists the published releases in Polish. The public server also provides `robots.txt` and `sitemap.xml`.
 - Browser-local progress, draft recovery and a portable backup. Student registration and cross-device synchronisation are not included.

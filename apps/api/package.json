@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts"
+    "build": "node ../../scripts/bundle-server.mjs src/main.ts",
+    "start": "node --max-old-space-size=384 dist/main.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",

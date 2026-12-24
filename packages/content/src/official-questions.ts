@@ -14,13 +14,15 @@ interface PublishedExample {
   title: string;
   explanation: string;
   reasons: [string, string, string, string];
+  mediaDescription?: string;
 }
 
 /**
  * Original question text and options are displayed from the reviewed PDF crop.
  * These labels and explanations are separate platform commentary, not CKE text.
  * The source includes its answer key: learning/practice only, never hidden-key exam.
- * Example 12 requires an embedded video and is deliberately not offered.
+ * Example 12 refers to a video embedded in the PDF, which the page viewer cannot play, so it
+ * carries the platform's own description of that video.
  */
 const examples: PublishedExample[] = [
   {
@@ -208,6 +210,25 @@ const examples: PublishedExample[] = [
       '500 + 10 + 10 daje 520 px.',
       'C nie odpowiada sumie szerokości i poziomego paddingu.',
       'D nie odpowiada sumie szerokości i poziomego paddingu.',
+    ],
+  },
+  {
+    number: 12,
+    page: 10,
+    top: 0.62405,
+    bottom: 0.91247,
+    answer: 'b',
+    topic: 'graphics-security',
+    title: 'Ilustracja artykułu w Joomla!',
+    mediaDescription:
+      'W formularzu „Artykuły: Utwórz artykuł” wpisane są już tytuł i treść. Użytkownik wybiera kategorię „Aktualności” i włącza opcję „Wyróżnione”. W zakładce „Obrazki i łącza” wskazuje plik kotek.jpg w polu „Ilustracja wprowadzenia”. Pole „Ilustracja pełnego tekstu” oraz łącza A, B i C zostawia puste, a następnie zapisuje artykuł.',
+    explanation:
+      'Joomla! ma dwa osobne pola na obraz. Ilustracja wprowadzenia pojawia się przy zapowiedzi artykułu na stronach przeglądów, a ilustracja pełnego tekstu w widoku całego artykułu. Na filmie wypełniono tylko pierwsze pole.',
+    reasons: [
+      'Do wyświetlenia obrazu także w całym artykule trzeba wypełnić pole „Ilustracja pełnego tekstu”.',
+      'Wypełniono tylko ilustrację wprowadzenia, więc obraz pojawi się na stronach przeglądów.',
+      'Pola łączy A, B i C pozostały puste.',
+      'Obrazu nie wstawiono do treści w edytorze artykułu.',
     ],
   },
   {
@@ -472,6 +493,7 @@ const informatorQuestions: QuestionRevision[] = examples.map((example) => ({
     questionNumber: example.number,
     top: example.top,
     bottom: example.bottom,
+    ...(example.mediaDescription ? { mediaDescription: example.mediaDescription } : {}),
   },
 }));
 
